@@ -72,6 +72,17 @@ The **cooking pot** is crafted from 7 copper ingots in a cauldron shape. Put it 
 
 Some vanilla foods give smaller buffs too: mushroom stew, beetroot soup, rabbit stew, pumpkin pie, cookies and cooked salmon. You can have one meal buff at a time (two with Master Chef). A new one replaces the oldest. Recipes are in `data/bobquest/recipe/` and buffs in `data/bobquest/data_maps/item/meal_buff.json`, and both can be changed by datapack. The meal icons are placeholder art.
 
+## Coins
+
+There are three coins: **copper**, **silver** (9 copper) and **gold** (9 silver). Nine of a coin craft into the next one up, and one coin crafts back into nine. Prices are counted in copper, and paying makes change for you, so you never have to break coins by hand.
+
+- **Chests:** every generated chest holds 4 to 16 copper.
+- **Mobs:** hostile mobs you kill have a 30% chance to drop 1 or 2 copper. Mobs from spawners drop none.
+- **Distance:** both grow by 1x for every 1000 blocks from world spawn, up to 4x.
+- **Coin exchange:** crafted from 2 gold ingots, an emerald and 3 planks. Right-click it with emeralds to sell them for 3 copper each, up to 16 emeralds per player per day; right-click with a coin to buy an emerald for 9 copper (sneak to buy up to a stack). Right-click empty-handed to see the rates and what you can still sell today.
+
+All of these numbers are in `bobquest-common.toml`. The coin art is placeholder.
+
 ## In-game commands
 
 | Command | Who | What it does |
@@ -95,6 +106,6 @@ Some perks change parts of vanilla that NeoForge has no hook for (anvil costs an
 
 ## Status
 
-Phase 1 (core framework) is in progress. Done: all 12 skills with XP and all their perks, ingredient alchemy, the cooking pot and meal buffs, the perk system and commands, and 86 automated GameTests. Next: coins, discovery popups and the structure pipeline.
+Phase 1 (core framework) is in progress. Done: all 12 skills with XP and all their perks, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, the perk system and commands, and 95 automated GameTests. Next: discovery popups and the structure pipeline.
 
 Built from the official NeoForge MDK (see `TEMPLATE_LICENSE.txt`).

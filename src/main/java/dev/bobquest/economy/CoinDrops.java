@@ -1,0 +1,47 @@
+package dev.bobquest.economy;
+
+import dev.bobquest.Bobquest;
+import dev.bobquest.Config;
+import dev.bobquest.perk.PerkSupport;
+import dev.bobquest.skill.SkillEvents;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+
+/**
+ * Hostile mobs a player kills sometimes drop a few copper, more farther from spawn.
+ * Mobs from spawners drop none, so mob farms don't print money.
+ */
+@EventBusSubscriber(modid = Bobquest.MODID)
+public final class CoinDrops {
+    /** Copper a mob drops at world spawn, before the distance factor. */
+    static final int MIN_MOB_COPPER = 1;
+    static final int MAX_MOB_COPPER = 2;
+
+    private CoinDrops() {
+    }
+
+    @SubscribeEvent
+    static void onDrops(LivingDropsEvent event) {
+        LivingEntity mob = event.getEntity();
+        if (!(mob instanceof Enemy) || !(mob.level() instanceof ServerLevel level)
+                || !(event.getSource().getEntity() instanceof ServerPlayer player)
+                || !SkillEvents.earnsXp(player) || SkillEvents.fromSpawner(mob)
+                || !PerkSupport.roll(mob.getRandom(), Config.MOB_COIN_CHANCE.get())) {
+            return;
+        }
+        int base = MIN_MOB_COPPER + mob.getRandom().nextInt(MAX_MOB_COPPER - MIN_MOB_COPPER + 1);
+        int amount = (int) Math.round(base * Coins.distanceFactor(level, mob.blockPosition()));
+        for (ItemStack stack : Coins.stacksFor(amount)) {
+            ItemEntity item = new ItemEntity(level, mob.getX(), mob.getY(), mob.getZ(), stack);
+            item.setDefaultPickUpDelay();
+            event.getDrops().add(item);
+        }
+    }
+}

@@ -1,0 +1,6 @@
+{
+  "type": "bobquest:chest_coins",
+  "conditions": [],
+  "min_copper": 4,
+  "max_copper": 16
+}

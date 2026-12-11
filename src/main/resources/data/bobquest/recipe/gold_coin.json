@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "bobquest:silver_coin"
+    },
+    {
+      "item": "bobquest:silver_coin"
+    },
+    {
+      "item": "bobquest:silver_coin"
+    },
+    {
+      "item": "bobquest:silver_coin"
+    },
+    {
+      "item": "bobquest:silver_coin"
+    },
+    {
+      "item": "bobquest:silver_coin"
+    },
+    {
+      "item": "bobquest:silver_coin"
+    },
+    {
+      "item": "bobquest:silver_coin"
+    },
+    {
+      "item": "bobquest:silver_coin"
+    }
+  ],
+  "result": {
+    "id": "bobquest:gold_coin",
+    "count": 1
+  }
+}

@@ -407,6 +407,11 @@ public final class SkillEvents {
         return null;
     }
 
+    /** Whether a mob came from a monster spawner. */
+    public static boolean fromSpawner(LivingEntity mob) {
+        return mob.getPersistentData().getBoolean(SPAWNER_TAG);
+    }
+
     private static double mobFactor(LivingEntity target) {
         return target.getPersistentData().getBoolean(SPAWNER_TAG) ? SPAWNER_MOB_FACTOR : 1.0;
     }

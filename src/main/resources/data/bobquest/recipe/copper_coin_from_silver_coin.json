@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "bobquest:silver_coin"
+    }
+  ],
+  "result": {
+    "id": "bobquest:copper_coin",
+    "count": 9
+  }
+}

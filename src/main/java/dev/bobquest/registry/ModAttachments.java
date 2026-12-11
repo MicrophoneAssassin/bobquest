@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 import dev.bobquest.Bobquest;
 import dev.bobquest.alchemy.AlchemyData;
 import dev.bobquest.cooking.CookingData;
+import dev.bobquest.economy.ExchangeData;
 import dev.bobquest.skill.PlacedBlocks;
 import dev.bobquest.skill.SkillData;
 import net.neoforged.bus.api.IEventBus;
@@ -43,6 +44,13 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<CookingData>> COOKING = ATTACHMENTS.register("cooking",
             () -> AttachmentType.builder(CookingData::new)
                     .serialize(CookingData.CODEC)
+                    .copyOnDeath()
+                    .build());
+
+    /** Emeralds sold at coin exchanges today. Kept on death so dying doesn't reset the daily cap. */
+    public static final Supplier<AttachmentType<ExchangeData>> EXCHANGE = ATTACHMENTS.register("exchange",
+            () -> AttachmentType.builder(ExchangeData::new)
+                    .serialize(ExchangeData.CODEC)
                     .copyOnDeath()
                     .build());
 

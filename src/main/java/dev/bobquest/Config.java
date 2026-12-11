@@ -10,5 +10,29 @@ public class Config {
             .comment("Multiplier applied to all skill XP gains.")
             .defineInRange("skillXpMultiplier", 1.0, 0.0, 100.0);
 
+    public static final ModConfigSpec.IntValue EMERALD_SELL_COPPER = BUILDER
+            .comment("Copper coins a coin exchange pays for one emerald.")
+            .defineInRange("emeraldSellCopper", 3, 0, 10000);
+
+    public static final ModConfigSpec.IntValue EMERALD_BUY_COPPER = BUILDER
+            .comment("Copper coins a coin exchange charges for one emerald.")
+            .defineInRange("emeraldBuyCopper", 9, 1, 10000);
+
+    public static final ModConfigSpec.IntValue EMERALDS_PER_DAY = BUILDER
+            .comment("Emeralds each player may sell at coin exchanges per in-game day.")
+            .defineInRange("emeraldsPerDay", 16, 0, 10000);
+
+    public static final ModConfigSpec.DoubleValue MOB_COIN_CHANCE = BUILDER
+            .comment("Chance that a hostile mob killed by a player drops coins. Spawner mobs never do.")
+            .defineInRange("mobCoinChance", 0.3, 0.0, 1.0);
+
+    public static final ModConfigSpec.IntValue COIN_DISTANCE_STEP = BUILDER
+            .comment("Coins from chests and mobs grow by 1x for every this many blocks from world spawn.")
+            .defineInRange("coinDistanceStep", 1000, 1, 1000000);
+
+    public static final ModConfigSpec.DoubleValue COIN_DISTANCE_MAX = BUILDER
+            .comment("Most that distance from spawn can multiply coins by.")
+            .defineInRange("coinDistanceMax", 4.0, 1.0, 100.0);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 }

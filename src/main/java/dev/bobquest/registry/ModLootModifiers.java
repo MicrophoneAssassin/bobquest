@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 import com.mojang.serialization.MapCodec;
 
 import dev.bobquest.Bobquest;
+import dev.bobquest.economy.CoinLootModifier;
 import dev.bobquest.perk.BookwormModifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
@@ -16,6 +17,7 @@ public final class ModLootModifiers {
             DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, Bobquest.MODID);
 
     public static final Supplier<MapCodec<BookwormModifier>> BOOKWORM = MODIFIERS.register("bookworm", () -> BookwormModifier.CODEC);
+    public static final Supplier<MapCodec<CoinLootModifier>> CHEST_COINS = MODIFIERS.register("chest_coins", () -> CoinLootModifier.CODEC);
 
     private ModLootModifiers() {
     }

@@ -7,6 +7,8 @@ import java.util.function.Supplier;
 import dev.bobquest.Bobquest;
 import dev.bobquest.cooking.CookingPotBlock;
 import dev.bobquest.cooking.CookingPotBlockEntity;
+import dev.bobquest.economy.Coin;
+import dev.bobquest.economy.ExchangeBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
@@ -43,6 +45,21 @@ public final class ModBlocks {
     public static final Supplier<BlockEntityType<CookingPotBlockEntity>> COOKING_POT_ENTITY = BLOCK_ENTITIES.register("cooking_pot",
             () -> BlockEntityType.Builder.of(CookingPotBlockEntity::new, COOKING_POT.get()).build(null));
 
+    /** Coin exchange: emeralds for coins and back. */
+    public static final DeferredBlock<ExchangeBlock> EXCHANGE = BLOCKS.register("coin_exchange",
+            () -> new ExchangeBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.5f)
+                    .sound(SoundType.WOOD)));
+    public static final DeferredItem<BlockItem> EXCHANGE_ITEM = ITEMS.registerSimpleBlockItem(EXCHANGE);
+
+    static {
+        for (Coin coin : Coin.values()) {
+            DeferredItem<Item> item = ITEMS.registerSimpleItem(coin.id(), new Item.Properties());
+            coin.bind(item);
+        }
+    }
+
     /** Pot meals, by id. Their buffs are in data/bobquest/data_maps/item/meal_buff.json. */
     public static final Map<String, DeferredItem<Item>> MEALS = new LinkedHashMap<>();
 
@@ -67,6 +84,11 @@ public final class ModBlocks {
     private static void addToCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             event.accept(COOKING_POT_ITEM, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            event.accept(EXCHANGE_ITEM, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+        } else if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
+            for (Coin coin : Coin.values()) {
+                event.accept(coin.item(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            }
         } else if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
             MEALS.values().forEach(meal -> event.accept(meal, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS));
         }

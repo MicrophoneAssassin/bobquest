@@ -1,6 +1,7 @@
 {
   "replace": false,
   "entries": [
-    "bobquest:bookworm"
+    "bobquest:bookworm",
+    "bobquest:chest_coins"
   ]
 }
