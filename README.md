@@ -120,6 +120,6 @@ Some perks change parts of vanilla that NeoForge has no hook for (anvil costs an
 
 ## Status
 
-Phase 1 (core framework) is in progress. Done: all 12 skills with XP and all their perks, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot) with one placeholder structure, the perk system and commands, and 105 automated GameTests. Phase 1's code is done; next is the playtest gate and the group's first builds.
+Phase 1 (core framework) is in progress. Done: all 12 skills with XP and all their perks, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot) with one placeholder structure, the perk system and commands, and 106 automated GameTests. Phase 1's code is done; next is the playtest gate and the group's first builds.
 
 Built from the official NeoForge MDK (see `TEMPLATE_LICENSE.txt`).

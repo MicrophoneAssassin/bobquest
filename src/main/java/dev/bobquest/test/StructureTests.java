@@ -168,6 +168,28 @@ public class StructureTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty")
+    public static void watchtowerChestsHoldCoins(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        StringBuilder values = new StringBuilder();
+        int lowest = Integer.MAX_VALUE;
+        for (long seed = 1; seed <= 20; seed++) {
+            helper.setBlock(pos, Blocks.AIR);
+            helper.setBlock(pos, Blocks.CHEST);
+            var chest = (ChestBlockEntity) helper.getBlockEntity(pos);
+            chest.setLootTable(RUINS, seed * 7919);
+            chest.unpackLootTable(null);
+            int value = 0;
+            for (int slot = 0; slot < chest.getContainerSize(); slot++) {
+                value += dev.bobquest.economy.Coins.value(chest.getItem(slot));
+            }
+            values.append(value).append(' ');
+            lowest = Math.min(lowest, value);
+        }
+        helper.assertTrue(lowest >= 4, "every watchtower chest holds 4+ copper of coins, got " + values);
+        helper.succeed();
+    }
+
     private static StructureBlockInfo info(BlockPos pos, net.minecraft.world.level.block.Block block) {
         return new StructureBlockInfo(pos, block.defaultBlockState(), null);
     }
