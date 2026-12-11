@@ -56,19 +56,19 @@ import java.util.Set;
 public class GeneratedBuildingTests {
     private static final int SEEDS = 60;
 
-    /** Every building type, over many seeds: a door, and every room and piece of furniture reachable on foot from it. */
+    /** Every building type (and shrines), over many seeds: a door, and every room and piece of furniture reachable on foot from it. */
     @GameTest(template = "empty")
     public static void buildingsCanBeWalkedThrough(GameTestHelper helper) {
         List<String> problems = new ArrayList<>();
         for (BuildingType type : BuildingType.values()) {
-            if (!type.walkIn()) {
+            if (!type.walkIn() && type != BuildingType.SHRINE) {
                 continue;
             }
             for (long seed = 1; seed <= SEEDS; seed++) {
                 Blueprint b = type.generate(seed);
                 String where = type.id() + " " + seed + ": ";
                 BlockState door = b.get(b.door().south());
-                if (door == null || !(door.getBlock() instanceof DoorBlock)) {
+                if (type.walkIn() && (door == null || !(door.getBlock() instanceof DoorBlock))) {
                     problems.add(where + "no door behind the door spot");
                     continue;
                 }

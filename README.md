@@ -90,6 +90,23 @@ Each player picks the role they want to play in their party, and anyone can pick
 
 When a party member gets a kill bonus, party members within 32 blocks get half of it, in the skill of the weapon they're holding (Blades, Axes or Archery), or Defense if they hold none. The Feast perk shares meal buffs with party members.
 
+## Shrines
+
+Right-click a shrine's altar to take its blessing. You carry one blessing at a time: praying at another shrine replaces it. It lasts until you die (milk and totems don't remove it) and shows as a status effect.
+
+| Blessing | Effect | Where |
+| --- | --- | --- |
+| Stone | +20% mining speed | Starter tavern |
+| Ward | +2 armor | Starter tavern |
+| Hearth | Heals half a heart every 5 seconds while your hunger bar is above 3 | Starter tavern |
+| Night | Night vision | Wild and town shrines |
+| Wind | +10% speed | Wild and town shrines |
+| Hunt | +10% damage to mobs | Wild and town shrines |
+| Fortune | +50% coins from chests and mobs; each stack in a chest you open has a 20% chance to come doubled | Rarer, 1000+ blocks from the world's centre |
+| Learning | +10% skill XP | Rarer, 1000+ blocks from the world's centre |
+
+Three shrines (Stone, Ward, Hearth) stand in front of the starter tavern in new worlds; `/bobquest spawnshrines` builds them in a world made before shrines existed. Wayside shrines are small stone platforms, under a roof on four pillars or ringed by standing stones, found anywhere in the overworld, and about half of all towns have one. Shrines can't be broken in survival.
+
 ## Sorting chests
 
 Chests, barrels, ender chests and shulker boxes have a **Sort** button in the top-right corner. It merges partial stacks and orders the container by item; your own inventory is left alone.
@@ -115,9 +132,9 @@ The structures that count are in the `bobquest:discoverable` structure tag: vill
 
 The group builds structures in-game and saves them with a structure block; world generation places them across the world. Each copy is re-materialed for its biome (an oak-and-cobblestone build turns spruce in taigas, sandstone in deserts, jungle wood in jungles), weathered by a random amount (mossy and cracked stone, broken windows, burnt-out lights), and its empty chests are filled from a loot table, with coins on top. Every structure is also a discoverable place.
 
-Buildings can also be generated from scratch: code builds a cottage, two-story house, longhouse or watchtower from a seed, each with its own size, materials, roof, windows, chimney and furniture, clearing trees in its way and standing on a footing on slopes. Operators preview one with `/bobquest generate <type> [seed] [weathering]`; above 0.5 weathering it collapses into a ruin. They also generate in the world: ruined watchtowers (anywhere in the overworld) and abandoned homesteads (a lone cottage, house or longhouse in grassland and forest), each built only on fairly level, dry ground and kept away from villages. Towns are built from them too (below).
+Buildings can also be generated from scratch: code builds a cottage, two-story house, longhouse or watchtower from a seed, each with its own size, materials, roof, windows, chimney and furniture, clearing trees in its way and standing on a footing on slopes. Operators preview one with `/bobquest generate <type> [seed] [weathering]`; above 0.5 weathering it collapses into a ruin. They also generate in the world: ruined watchtowers (anywhere in the overworld), wayside shrines, and abandoned homesteads (a lone cottage, house or longhouse in grassland and forest), each built only on fairly level, dry ground and kept away from villages. Towns are built from them too (below).
 
-Structures are defined in `tools/structures.py`; run `python tools/structures.py` after editing it to regenerate the worldgen files. [docs/STRUCTURES.md](docs/STRUCTURES.md) explains how to build and save one, and lists the biome palettes and the current structures. Towns are laid out by code too: the Abandoned Hamlet is a square with a well and lamp posts, two to four roads that follow the ground (some with side roads), and buildings along them with roles, each with its own rooms: a tavern (tables and chairs, a kitchen with a cooking pot, beds to rent) and a smithy (forge, anvil, smithing table, grindstone) nearest the square, often an alchemist (brewing stands, a cauldron, shelves of books), homes, fields further out, and sometimes a lookout tower at the end of a road. Role buildings' chests hold loot for their trade. Every building fits its own patch of dry, gentle ground with its door on the road. `/bobquest town [seed]` builds one in front of you.
+Structures are defined in `tools/structures.py`; run `python tools/structures.py` after editing it to regenerate the worldgen files. [docs/STRUCTURES.md](docs/STRUCTURES.md) explains how to build and save one, and lists the biome palettes and the current structures. Towns are laid out by code too: the Abandoned Hamlet is a square with a well and lamp posts, two to four roads that follow the ground (some with side roads), and buildings along them with roles, each with its own rooms: a tavern (tables and chairs, a kitchen with a cooking pot, beds to rent) and a smithy (forge, anvil, smithing table, grindstone) nearest the square, often an alchemist (brewing stands, a cauldron, shelves of books), half the time a shrine, homes, fields further out, and sometimes a lookout tower at the end of a road. Role buildings' chests hold loot for their trade. Every building fits its own patch of dry, gentle ground with its door on the road. `/bobquest town [seed]` builds one in front of you.
 
 New worlds start with a **starter tavern** at spawn: the ground is levelled, the tavern is built in the biome's materials, its chest holds a small starter kit, and two named chests by the door hold the **Adventurer's Pack** (iron weapons and armor, bow, shield, food, torches, a bed) and the **Crafter's Pack** (iron tools, fishing rod, and what you need to try smithing, enchanting, alchemy, cooking and farming). Each chest fills once, for whoever opens it first; `/bobquest kit` hands out the same packs any time. New players appear inside it, and so does anyone who dies without a bed. It's built once, when the world is created, so existing worlds don't get one; the `starterTavern` config option turns it off. Its build is also a placeholder.
 
@@ -141,6 +158,8 @@ New worlds start with a **starter tavern** at spawn: the ground is levelled, the
 | `/bobquest perk grant <player> <perk\|all>` | Operators | Unlock a perk, or every perk, for free, ignoring level and order |
 | `/bobquest kit <adventurer\|crafter> [player]` | Operators | Hand out a starter pack, the same as the tavern chests |
 | `/bobquest coins <player> <amount>` | Operators | Give coins worth that many copper |
+| `/bobquest bless <blessing> [player]` | Operators | Give a shrine blessing, replacing the current one |
+| `/bobquest spawnshrines` | Operators | Build the three starter tavern shrines in a world made before them |
 | `/bobquest party` | Anyone | Show your party, role and invites |
 | `/bobquest party invite\|accept\|decline <player>` | Anyone | Invite someone, or answer their invite |
 | `/bobquest party leave` | Anyone | Leave your party |
@@ -157,6 +176,6 @@ Some perks change parts of vanilla that NeoForge has no hook for (anvil costs an
 
 ## Status
 
-Phase 1 (core framework) is in progress. Done: all 12 skills with XP and all their perks, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot), generated buildings (cottages, houses, longhouses, watchtowers, and the smithy, tavern and alchemist, previewed with `/bobquest generate`) and generated towns with roads and building roles (`/bobquest town`), a starter tavern at spawn, the skills screen (K), the perk system and commands, and 133 automated GameTests. Phase 1's code is done and was playtested in co-op. Phase 2 has started: parties with a party screen (O), picked roles with buffs, and shared kill XP are in, released as 0.0.4. After the playtest, Timber (tree felling) became the first Woodcutting perk and chests got a Sort button; the starter tavern got two starter packs and operators got testing commands (perk points, free perks, kits, coins).
+Phase 1 (core framework) is in progress. Done: all 12 skills with XP and all their perks, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot), generated buildings (cottages, houses, longhouses, watchtowers, and the smithy, tavern and alchemist, previewed with `/bobquest generate`) and generated towns with roads and building roles (`/bobquest town`), a starter tavern at spawn, the skills screen (K), the perk system and commands, and 141 automated GameTests. Phase 1's code is done and was playtested in co-op. Phase 2 has started: parties with a party screen (O), picked roles with buffs, and shared kill XP are in, released as 0.0.4. After the playtest, Timber (tree felling) became the first Woodcutting perk and chests got a Sort button; the starter tavern got two starter packs and operators got testing commands (perk points, free perks, kits, coins). Shrine blessings are in: eight blessings, three shrines at the starter tavern and the rest in the wild and in towns.
 
 Built from the official NeoForge MDK (see `TEMPLATE_LICENSE.txt`).

@@ -1,0 +1,96 @@
+package dev.bobquest.blessing;
+
+import dev.bobquest.Bobquest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+
+/**
+ * Giving, reading and applying shrine blessings. Stone, Ward and Wind are attribute modifiers on
+ * their effect ({@code registry/ModEffects}); Night and Hearth tick in {@link BlessingEffect};
+ * Hunt is here; Fortune is read by the coin code and Learning by {@code SkillService.grant}.
+ */
+@EventBusSubscriber(modid = Bobquest.MODID)
+public final class Blessings {
+    public static final double STONE_BREAK_SPEED = 0.20;
+    public static final double WARD_ARMOR = 2.0;
+    public static final double WIND_SPEED = 0.10;
+    public static final float HUNT_DAMAGE = 1.10f;
+    /** Coins from chests and mobs are multiplied by this. */
+    public static final double FORTUNE_COINS = 1.5;
+    /** Each stack in a chest has this chance to come doubled. */
+    public static final float FORTUNE_DOUBLE_CHANCE = 0.2f;
+    public static final double LEARNING_XP = 1.10;
+    /** Hearth heals this much (half a heart) every {@link #HEARTH_INTERVAL} ticks while food is above {@link #HEARTH_MIN_FOOD}. */
+    public static final float HEARTH_HEAL = 1.0f;
+    public static final int HEARTH_INTERVAL = 100;
+    public static final int HEARTH_MIN_FOOD = 6;
+    /** Rare blessings (Fortune, Learning) are only found this many blocks or more from the world's centre. */
+    public static final int RARE_DISTANCE = 1000;
+
+    private Blessings() {
+    }
+
+    public static void bind(Blessing blessing, DeferredHolder<MobEffect, BlessingEffect> effect) {
+        blessing.bind(effect);
+    }
+
+    /** The blessing a player carries, or null. */
+    public static Blessing current(LivingEntity entity) {
+        for (Blessing b : Blessing.values()) {
+            if (entity.hasEffect(b.effect())) {
+                return b;
+            }
+        }
+        return null;
+    }
+
+    public static boolean has(LivingEntity entity, Blessing blessing) {
+        return entity.hasEffect(blessing.effect());
+    }
+
+    /**
+     * Gives a blessing, replacing any other. Returns false if the player already carries this one.
+     */
+    public static boolean bless(ServerPlayer player, Blessing blessing) {
+        if (has(player, blessing)) {
+            return false;
+        }
+        for (Blessing other : Blessing.values()) {
+            if (other != blessing) {
+                player.removeEffect(other.effect());
+            }
+        }
+        player.addEffect(new MobEffectInstance(blessing.effect(), MobEffectInstance.INFINITE_DURATION, 0, true, false, true));
+        return true;
+    }
+
+    /** What a shrine says when a player prays at it. */
+    public static Component message(Blessing blessing, boolean granted) {
+        return granted
+                ? Component.translatable("bobquest.shrine.blessed", blessing.title(), blessing.summary())
+                : Component.translatable("bobquest.shrine.already", blessing.title());
+    }
+
+    /** Whether a shrine at this spot may carry a rare blessing. */
+    public static boolean farEnough(BlockPos pos) {
+        return (long) pos.getX() * pos.getX() + (long) pos.getZ() * pos.getZ() >= (long) RARE_DISTANCE * RARE_DISTANCE;
+    }
+
+    /** Hunt: 10% more damage to mobs, melee or ranged. */
+    @SubscribeEvent
+    static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof Player) && event.getSource().getEntity() instanceof ServerPlayer hunter
+                && has(hunter, Blessing.HUNT)) {
+            event.setAmount(event.getAmount() * HUNT_DAMAGE);
+        }
+    }
+}

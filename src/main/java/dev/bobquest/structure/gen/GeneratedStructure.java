@@ -63,11 +63,11 @@ public class GeneratedStructure extends Structure {
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         WorldgenRandom random = context.random();
         BuildingType type = pick(random);
-        long seed = random.nextLong();
-        Direction front = Direction.Plane.HORIZONTAL.getRandomDirection(random);
-        float weathering = Mth.lerp(random.nextFloat(), minWeathering, maxWeathering);
         ChunkPos chunk = context.chunkPos();
         int x = chunk.getMiddleBlockX(), z = chunk.getMiddleBlockZ();
+        long seed = type == BuildingType.SHRINE ? Shrines.seed(random, new BlockPos(x, 0, z)) : random.nextLong();
+        Direction front = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+        float weathering = Mth.lerp(random.nextFloat(), minWeathering, maxWeathering);
 
         Blueprint blueprint = BuildingPlacer.blueprint(type, seed, weathering);
         // Lay it out at height 0 to find its footprint, then check the ground under it.

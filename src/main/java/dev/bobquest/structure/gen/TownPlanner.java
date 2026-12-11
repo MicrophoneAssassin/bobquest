@@ -27,7 +27,8 @@ import java.util.Set;
  * up or down from the square, or run into something already planned.
  *
  * <p>Then the lots: every spot beside a road or the square is a slot, nearest the square first.
- * Each building has a role. The first slots go to the roles a town needs (a tavern, a smithy),
+ * Each building has a role. The first slots go to the roles a town needs (a tavern, a smithy,
+ * often an alchemist, half the time a shrine),
  * the rest to homes, with fields further out and sometimes a lookout tower at the end of a road.
  * A building takes a slot only if its whole footprint misses the roads and the square, keeps a
  * block clear of other buildings, stands on dry ground no steeper than {@code maxSlope}, and its
@@ -61,7 +62,7 @@ public final class TownPlanner {
 
     /** What a building in a town is for; each role has its own kind of building and rooms. */
     public enum Role {
-        WELL, TAVERN, SMITHY, ALCHEMIST, HOME, FARM, LOOKOUT;
+        WELL, TAVERN, SMITHY, ALCHEMIST, SHRINE, HOME, FARM, LOOKOUT;
 
         public String id() {
             return name().toLowerCase(Locale.ROOT);
@@ -73,6 +74,7 @@ public final class TownPlanner {
                 case TAVERN -> BuildingType.TAVERN;
                 case SMITHY -> BuildingType.SMITHY;
                 case ALCHEMIST -> BuildingType.ALCHEMIST;
+                case SHRINE -> BuildingType.SHRINE;
                 case HOME -> random.nextInt(5) < 3 ? BuildingType.COTTAGE : BuildingType.HOUSE;
                 case FARM -> BuildingType.FIELD;
                 case LOOKOUT -> BuildingType.WATCHTOWER;
@@ -294,6 +296,9 @@ public final class TownPlanner {
         if (random.nextInt(3) < 2) {
             needed.add(Role.ALCHEMIST);
         }
+        if (random.nextBoolean()) {
+            needed.add(Role.SHRINE);
+        }
         for (Role role : needed) {
             for (Slot slot : slots) {
                 if (free(slot.x(), slot.z()) && tryLot(role, slot.x(), slot.z(), slot.front())) {
@@ -319,7 +324,7 @@ public final class TownPlanner {
 
     private Candidate candidate(Role role) {
         BuildingType type = role.pick(random);
-        long seed = random.nextLong();
+        long seed = role == Role.SHRINE ? Shrines.seed(random, new BlockPos(cx, 0, cz)) : random.nextLong();
         float w = Mth.clamp(weathering + (random.nextFloat() - 0.5f) * 0.2f, 0, 1);
         return new Candidate(type, seed, w, BuildingPlacer.blueprint(type, seed, w));
     }

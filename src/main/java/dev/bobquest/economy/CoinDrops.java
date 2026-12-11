@@ -1,5 +1,8 @@
 package dev.bobquest.economy;
 
+import dev.bobquest.blessing.Blessing;
+import dev.bobquest.blessing.Blessings;
+
 import dev.bobquest.Bobquest;
 import dev.bobquest.Config;
 import dev.bobquest.perk.PerkSupport;
@@ -37,7 +40,8 @@ public final class CoinDrops {
             return;
         }
         int base = MIN_MOB_COPPER + mob.getRandom().nextInt(MAX_MOB_COPPER - MIN_MOB_COPPER + 1);
-        int amount = (int) Math.round(base * Coins.distanceFactor(level, mob.blockPosition()));
+        double fortune = Blessings.has(player, Blessing.FORTUNE) ? Blessings.FORTUNE_COINS : 1.0;
+        int amount = (int) Math.round(base * fortune * Coins.distanceFactor(level, mob.blockPosition()));
         for (ItemStack stack : Coins.stacksFor(amount)) {
             ItemEntity item = new ItemEntity(level, mob.getX(), mob.getY(), mob.getZ(), stack);
             item.setDefaultPickUpDelay();

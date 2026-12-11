@@ -84,6 +84,10 @@ STRUCTURES = [
                  "minecraft:snowy_plains", "minecraft:cherry_grove", "minecraft:dark_forest"],
          spacing=28, separation=9, terrain="beard_thin",
          palette=True, loot="bobquest:chests/hamlet", exclusion=("minecraft:villages", 6), discoverable=True),
+    dict(name="wayside_shrine", title="Wayside Shrine",
+         buildings=[("shrine", 1)], weathering=(0.0, 0.4), max_slope=2,
+         biomes="#minecraft:is_overworld", spacing=20, separation=6, terrain="beard_thin",
+         palette=True, loot=None, exclusion=("minecraft:villages", 3), discoverable=True),
     dict(name="hamlet", title="Abandoned Hamlet",
          town=True, weathering=(0.1, 0.5), max_slope=3, min_buildings=4,
          biomes=["#minecraft:has_structure/village_plains", "#minecraft:has_structure/village_savanna",
@@ -125,6 +129,10 @@ GENERATED = [
     dict(name="alchemist", title="Alchemist", loot="bobquest:chests/alchemist",
          about="A house with brewing stands, a cauldron and bookshelves; one or two stories. "
                "Its chests hold alchemy ingredients."),
+    dict(name="shrine", title="Shrine", loot=None,
+         about="A 5 by 5 stone platform with a shrine altar, under a slab roof on four pillars or ringed by "
+               "three standing stones. Its blessing is Night, Wind or Hunt, or (rarer, 1000+ blocks from the "
+               "world's centre) Fortune or Learning. Stone, Ward and Hearth shrines stand only at the starter tavern."),
     dict(name="well", title="Well", loot=None,
          about="A 5 by 5 well for a town square: a stone rim round a water shaft, four posts and a roof."),
     dict(name="field", title="Field", loot=None,

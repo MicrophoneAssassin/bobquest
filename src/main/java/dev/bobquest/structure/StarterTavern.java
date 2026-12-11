@@ -1,10 +1,18 @@
 package dev.bobquest.structure;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import dev.bobquest.Bobquest;
 import dev.bobquest.Config;
+import dev.bobquest.blessing.Blessing;
+import dev.bobquest.structure.gen.Blueprint;
+import dev.bobquest.structure.gen.BuildingPlacer;
+import dev.bobquest.structure.gen.BuildingType;
+import dev.bobquest.structure.gen.Shrines;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
@@ -15,6 +23,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -36,13 +45,19 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
  * Builds the starter tavern at spawn when a new world is created, and starts players inside it:
  * on their first join, and on respawn when they have no bed. Vanilla would drop them on the roof,
  * since it spawns players on the highest block. The build is {@code bobquest:starter_tavern}; a
- * data structure block with the metadata {@code spawn} marks where players appear.
+ * data structure block with the metadata {@code spawn} marks where players appear. Three shrines
+ * (Stone, Ward, Hearth) stand in front of it.
  */
 @EventBusSubscriber(modid = Bobquest.MODID)
 public final class StarterTavern {
     public static final String SPAWN_MARKER = "spawn";
     private static final String ARRIVED = Bobquest.MODID + ":arrived";
     private static final int MARGIN = 2;
+    /** Where the spawn marker sits in the tavern build, from its lower corner; its door is at x 4 on the north side. */
+    private static final Vec3i SPAWN_IN_TAVERN = new Vec3i(4, 1, 6);
+    private static final Blessing[] SPAWN_SHRINES = {Blessing.STONE, Blessing.WARD, Blessing.HEARTH};
+    /** Each spawn shrine's door spot, along the tavern's front from its lower corner, four blocks out. */
+    private static final int[] SHRINE_X = {-2, 4, 10};
 
     private StarterTavern() {
     }
@@ -66,6 +81,7 @@ public final class StarterTavern {
             return;
         }
         BlockPos spawn = buildAt(level, level.getSharedSpawnPos());
+        buildShrines(level, spawn);
         data.pending = false;
         data.spawn = spawn;
         data.setDirty();
@@ -138,8 +154,28 @@ public final class StarterTavern {
             ground--;
         }
         BlockPos origin = new BlockPos(site.getX() - size.getX() / 2, ground - 1, site.getZ() - size.getZ() / 2);
-        prepareGround(level, origin, size);
+        prepareGround(level, origin, size, MARGIN, true);
         return place(level, origin);
+    }
+
+    /**
+     * Builds the three spawn shrines (Stone, Ward, Hearth) in a row facing the tavern's front door,
+     * on ground levelled to the tavern's floor. {@code spawn} is where the tavern starts players
+     * ({@link #place}'s result). Returns where the altars stand.
+     */
+    public static List<BlockPos> buildShrines(ServerLevel level, BlockPos spawn) {
+        BlockPos origin = spawn.subtract(SPAWN_IN_TAVERN);
+        prepareGround(level, origin.offset(-4, 0, -10), new Vec3i(17, 6, 10), 0, false);
+        RandomSource random = level.getRandom();
+        List<BlockPos> altars = new ArrayList<>();
+        for (int i = 0; i < SPAWN_SHRINES.length; i++) {
+            long seed = random.nextLong();
+            Blueprint blueprint = Shrines.build(RandomSource.create(seed), SPAWN_SHRINES[i]);
+            BuildingPlacer.Layout layout = BuildingPlacer.layout(blueprint, origin.offset(SHRINE_X[i], 1, -4), Direction.SOUTH);
+            BuildingPlacer.place(level, layout, BuildingType.SHRINE.processors(), 0, seed, null);
+            altars.add(layout.world(Shrines.ALTAR));
+        }
+        return altars;
     }
 
     /** Places the build with its lower corner at {@code origin}. Returns where players should appear. */
@@ -165,12 +201,15 @@ public final class StarterTavern {
         return level.getStructureManager().getOrCreate(Bobquest.id("starter_tavern"));
     }
 
-    /** Clears trees and hills over the footprint (plus a margin) and fills dips under it with dirt. */
-    private static void prepareGround(ServerLevel level, BlockPos origin, Vec3i size) {
+    /**
+     * Clears trees and hills over the footprint (plus a margin) and fills dips under it with dirt,
+     * topped with grass outside a building.
+     */
+    private static void prepareGround(ServerLevel level, BlockPos origin, Vec3i size, int margin, boolean building) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (int x = -MARGIN; x < size.getX() + MARGIN; x++) {
-            for (int z = -MARGIN; z < size.getZ() + MARGIN; z++) {
-                boolean inside = x >= 0 && z >= 0 && x < size.getX() && z < size.getZ();
+        for (int x = -margin; x < size.getX() + margin; x++) {
+            for (int z = -margin; z < size.getZ() + margin; z++) {
+                boolean inside = building && x >= 0 && z >= 0 && x < size.getX() && z < size.getZ();
                 for (int y = 1; y < size.getY() + 8; y++) {
                     pos.set(origin.getX() + x, origin.getY() + y, origin.getZ() + z);
                     if (!level.getBlockState(pos).isAir()) {

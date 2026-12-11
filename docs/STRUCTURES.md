@@ -27,6 +27,7 @@ shared by its seed; the chat message has a clickable command to build it again. 
 | `smithy` | `bobquest:chests/smithy` | A town smithy: a forge (blast furnace under the chimney), anvil, smithing table, grindstone, a quenching tub and the smith's bed. Its chests use the smithy loot. |
 | `tavern` | `bobquest:chests/tavern` | A long hall with tables and chairs, a kitchen corner with a cooking pot and a smoker, barrels, and beds to rent (in the loft when there is one). Its chests use the tavern loot. |
 | `alchemist` | `bobquest:chests/alchemist` | A house with brewing stands, a cauldron and bookshelves; one or two stories. Its chests hold alchemy ingredients. |
+| `shrine` | none | A 5 by 5 stone platform with a shrine altar, under a slab roof on four pillars or ringed by three standing stones. Its blessing is Night, Wind or Hunt, or (rarer, 1000+ blocks from the world's centre) Fortune or Learning. Stone, Ward and Hearth shrines stand only at the starter tavern. |
 | `well` | none | A 5 by 5 well for a town square: a stone rim round a water shaft, four posts and a roof. |
 | `field` | none | A fenced field of one crop, 7 or 9 wide, watered by a channel, with a gate at the front. |
 
@@ -119,6 +120,7 @@ this way any more: they are laid out by code, see Towns above.
 |---|---|---|---|---|---|---|---|
 | Ruined Watchtower | generated: `watchtower` | `#minecraft:is_overworld` | 24 (min 8) | 55%–95% | `bobquest:chests/ruins` | `minecraft:villages` by 4 chunks | generated |
 | Abandoned Homestead | generated: `cottage`, `house`, `longhouse` | `minecraft:plains`, `minecraft:sunflower_plains`, `minecraft:meadow`, `minecraft:forest`, `minecraft:flower_forest`, `minecraft:birch_forest`, `minecraft:savanna`, `minecraft:taiga`, `minecraft:snowy_plains`, `minecraft:cherry_grove`, `minecraft:dark_forest` | 28 (min 9) | 20%–75% | `bobquest:chests/hamlet` | `minecraft:villages` by 6 chunks | generated |
+| Wayside Shrine | generated: `shrine` | `#minecraft:is_overworld` | 20 (min 6) | 0%–40% | none | `minecraft:villages` by 3 chunks | generated |
 | Abandoned Hamlet | town: square, roads, buildings by role | `#minecraft:has_structure/village_plains`, `#minecraft:has_structure/village_savanna`, `#minecraft:has_structure/village_snowy`, `#minecraft:has_structure/village_taiga`, `#minecraft:has_structure/village_desert`, `minecraft:meadow`, `minecraft:forest`, `minecraft:birch_forest`, `minecraft:cherry_grove` | 36 (min 12) | 10%–50% | `bobquest:chests/hamlet` | `minecraft:villages` by 10 chunks | generated town |
 
 ## Special builds
@@ -127,4 +129,4 @@ These are placed by the mod's code rather than spread by world generation.
 
 | Build | File | Where | Loot | Status |
 |---|---|---|---|---|
-| Starter Tavern | `starter_tavern` | At spawn in each new world. New players, and players without a bed, start inside it. | `bobquest:chests/starter_tavern` (plus two kit chests with `bobquest:kits/adventurer` and `kits/crafter`) | placeholder build |
+| Starter Tavern | `starter_tavern` | At spawn in each new world. New players, and players without a bed, start inside it. | `bobquest:chests/starter_tavern` | placeholder build |

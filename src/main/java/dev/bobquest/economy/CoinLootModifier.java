@@ -4,8 +4,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import dev.bobquest.blessing.Blessing;
+import dev.bobquest.blessing.Blessings;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -17,6 +20,7 @@ import net.neoforged.neoforge.common.loot.LootModifier;
 /**
  * Adds coins to every generated chest (any loot table under {@code chests/}): between
  * {@code min_copper} and {@code max_copper}, times the distance factor where the chest stands.
+ * A player with the Fortune blessing who opens it gets more coins, and stackable items may come doubled.
  */
 public class CoinLootModifier extends LootModifier {
     public static final MapCodec<CoinLootModifier> CODEC = RecordCodecBuilder.mapCodec(instance -> codecStart(instance).and(instance.group(
@@ -39,8 +43,18 @@ public class CoinLootModifier extends LootModifier {
         if (origin == null || !context.getQueriedLootTableId().getPath().startsWith("chests/")) {
             return loot;
         }
+        boolean fortune = context.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof Player player
+                && Blessings.has(player, Blessing.FORTUNE);
+        if (fortune) {
+            for (ItemStack stack : loot) {
+                if (stack.isStackable() && context.getRandom().nextFloat() < Blessings.FORTUNE_DOUBLE_CHANCE) {
+                    stack.setCount(Math.min(stack.getMaxStackSize(), stack.getCount() * 2));
+                }
+            }
+        }
         int base = minCopper + context.getRandom().nextInt(maxCopper - minCopper + 1);
-        int amount = (int) Math.round(base * Coins.distanceFactor(context.getLevel(), BlockPos.containing(origin)));
+        double factor = Coins.distanceFactor(context.getLevel(), BlockPos.containing(origin)) * (fortune ? Blessings.FORTUNE_COINS : 1.0);
+        int amount = (int) Math.round(base * factor);
         loot.addAll(Coins.stacksFor(amount));
         return loot;
     }

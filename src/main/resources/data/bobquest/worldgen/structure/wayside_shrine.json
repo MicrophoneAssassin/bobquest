@@ -1,0 +1,17 @@
+{
+  "type": "bobquest:generated",
+  "biomes": "#minecraft:is_overworld",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin",
+  "buildings": [
+    {
+      "type": "shrine",
+      "weight": 1
+    }
+  ],
+  "min_weathering": 0.0,
+  "max_weathering": 0.4,
+  "max_slope": 2,
+  "processors": "bobquest:wayside_shrine"
+}

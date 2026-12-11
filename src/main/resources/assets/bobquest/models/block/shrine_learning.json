@@ -1,0 +1,6 @@
+{
+  "parent": "bobquest:block/shrine_base",
+  "textures": {
+    "gem": "minecraft:block/lapis_block"
+  }
+}

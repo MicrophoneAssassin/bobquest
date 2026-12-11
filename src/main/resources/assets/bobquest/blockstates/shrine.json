@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "blessing=stone": {
+      "model": "bobquest:block/shrine_stone"
+    },
+    "blessing=night": {
+      "model": "bobquest:block/shrine_night"
+    },
+    "blessing=fortune": {
+      "model": "bobquest:block/shrine_fortune"
+    },
+    "blessing=ward": {
+      "model": "bobquest:block/shrine_ward"
+    },
+    "blessing=wind": {
+      "model": "bobquest:block/shrine_wind"
+    },
+    "blessing=hunt": {
+      "model": "bobquest:block/shrine_hunt"
+    },
+    "blessing=learning": {
+      "model": "bobquest:block/shrine_learning"
+    },
+    "blessing=hearth": {
+      "model": "bobquest:block/shrine_hearth"
+    }
+  }
+}

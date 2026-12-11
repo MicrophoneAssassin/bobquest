@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 import dev.bobquest.Bobquest;
+import dev.bobquest.blessing.ShrineBlock;
 import dev.bobquest.cooking.CookingPotBlock;
 import dev.bobquest.cooking.CookingPotBlockEntity;
 import dev.bobquest.economy.Coin;
@@ -52,6 +53,16 @@ public final class ModBlocks {
                     .strength(2.5f)
                     .sound(SoundType.WOOD)));
     public static final DeferredItem<BlockItem> EXCHANGE_ITEM = ITEMS.registerSimpleBlockItem(EXCHANGE);
+
+    /** A shrine altar; its blessing is a block state property. Unbreakable outside creative. */
+    public static final DeferredBlock<ShrineBlock> SHRINE = BLOCKS.register("shrine",
+            () -> new ShrineBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .strength(-1.0f, 3600000.0f)
+                    .noLootTable()
+                    .lightLevel(state -> 7)
+                    .sound(SoundType.STONE)
+                    .noOcclusion()));
 
     static {
         for (Coin coin : Coin.values()) {

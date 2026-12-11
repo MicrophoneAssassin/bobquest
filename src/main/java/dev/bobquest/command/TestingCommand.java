@@ -1,5 +1,12 @@
 package dev.bobquest.command;
 
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import dev.bobquest.blessing.Blessing;
+import dev.bobquest.blessing.Blessings;
+import dev.bobquest.structure.StarterTavern;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+
 import java.util.List;
 
 import com.mojang.brigadier.CommandDispatcher;
@@ -38,6 +45,8 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * /bobquest perk grant <player> <perk|all>    unlock perks for free, ignoring level and order
  * /bobquest kit <adventurer|crafter> [player] hand out a starter kit (the same as the tavern chests)
  * /bobquest coins <player> <amount>           give coins, worth that many copper
+ * /bobquest bless <blessing> [player]         give a shrine blessing, replacing the current one
+ * /bobquest spawnshrines                      build the three starter tavern shrines (for worlds made before them)
  */
 @EventBusSubscriber(modid = Bobquest.MODID)
 public final class TestingCommand {
@@ -46,6 +55,11 @@ public final class TestingCommand {
             id -> Component.translatable("bobquest.command.unknown_perk", id));
     private static final DynamicCommandExceptionType UNKNOWN_KIT = new DynamicCommandExceptionType(
             id -> Component.translatable("bobquest.command.unknown_kit", id));
+
+    private static final DynamicCommandExceptionType UNKNOWN_BLESSING = new DynamicCommandExceptionType(
+            id -> Component.translatable("bobquest.command.unknown_blessing", id));
+    private static final SimpleCommandExceptionType NO_TAVERN = new SimpleCommandExceptionType(
+            Component.translatable("bobquest.command.no_tavern"));
 
     private TestingCommand() {
     }
@@ -82,7 +96,18 @@ public final class TestingCommand {
                         .requires(src -> src.hasPermission(2))
                         .then(Commands.argument("player", EntityArgument.player())
                                 .then(Commands.argument("amount", IntegerArgumentType.integer(1, 1_000_000))
-                                        .executes(TestingCommand::coins)))));
+                                        .executes(TestingCommand::coins))))
+                .then(Commands.literal("bless")
+                        .requires(src -> src.hasPermission(2))
+                        .then(Commands.argument("blessing", StringArgumentType.word())
+                                .suggests((ctx, b) -> SharedSuggestionProvider.suggest(
+                                        java.util.Arrays.stream(Blessing.values()).map(Blessing::id), b))
+                                .executes(ctx -> bless(ctx, ctx.getSource().getPlayerOrException()))
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .executes(ctx -> bless(ctx, EntityArgument.getPlayer(ctx, "player"))))))
+                .then(Commands.literal("spawnshrines")
+                        .requires(src -> src.hasPermission(2))
+                        .executes(TestingCommand::spawnShrines)));
     }
 
     private static int points(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
@@ -154,6 +179,25 @@ public final class TestingCommand {
             player.getInventory().placeItemBackInInventory(stack);
         }
         return stacks.size();
+    }
+
+    private static int bless(CommandContext<CommandSourceStack> ctx, ServerPlayer player) throws CommandSyntaxException {
+        String id = StringArgumentType.getString(ctx, "blessing");
+        Blessing blessing = java.util.Arrays.stream(Blessing.values()).filter(b -> b.id().equals(id)).findFirst()
+                .orElseThrow(() -> UNKNOWN_BLESSING.create(id));
+        Blessings.bless(player, blessing);
+        ctx.getSource().sendSuccess(() -> Component.translatable("bobquest.command.bless",
+                player.getDisplayName(), blessing.title()), true);
+        return 1;
+    }
+
+    private static int spawnShrines(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerLevel level = ctx.getSource().getServer().overworld();
+        BlockPos spawn = StarterTavern.spawn(level).orElseThrow(NO_TAVERN::create);
+        List<BlockPos> altars = StarterTavern.buildShrines(level, spawn);
+        ctx.getSource().sendSuccess(() -> Component.translatable("bobquest.command.spawnshrines",
+                altars.getFirst().getX(), altars.getFirst().getY(), altars.getFirst().getZ()), true);
+        return altars.size();
     }
 
     private static int coins(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {

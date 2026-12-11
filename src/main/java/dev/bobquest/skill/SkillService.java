@@ -1,5 +1,8 @@
 package dev.bobquest.skill;
 
+import dev.bobquest.blessing.Blessing;
+import dev.bobquest.blessing.Blessings;
+
 import dev.bobquest.Config;
 import dev.bobquest.perk.Perks;
 import dev.bobquest.registry.ModAttachments;
@@ -39,6 +42,9 @@ public final class SkillService {
     public static long grant(ServerPlayer player, Skill skill, double baseXp) {
         SkillData data = data(player);
         double bonus = data.hasPerk(Perks.capstone(skill).id()) ? CAPSTONE_XP_BONUS : 1.0;
+        if (Blessings.has(player, Blessing.LEARNING)) {
+            bonus *= Blessings.LEARNING_XP;
+        }
         long amount = Math.round(baseXp * bonus * Config.SKILL_XP_MULTIPLIER.get());
         if (amount <= 0) {
             return 0;

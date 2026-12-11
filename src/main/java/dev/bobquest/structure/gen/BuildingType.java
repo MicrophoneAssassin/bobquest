@@ -25,6 +25,7 @@ public enum BuildingType implements StringRepresentable {
     SMITHY(Houses::smithy, true),
     TAVERN(Houses::tavern, true),
     ALCHEMIST(Houses::alchemist, true),
+    SHRINE(Shrines::wild, false),
     WELL(Yards::well, false),
     FIELD(Yards::field, false);
 
@@ -38,7 +39,7 @@ public enum BuildingType implements StringRepresentable {
         this.walkIn = walkIn;
     }
 
-    /** A building with a front door and rooms, as opposed to a well or a field. */
+    /** A building with a front door and rooms, as opposed to a shrine, a well or a field. */
     public boolean walkIn() {
         return walkIn;
     }
