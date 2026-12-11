@@ -90,6 +90,10 @@ Each player picks the role they want to play in their party, and anyone can pick
 
 When a party member gets a kill bonus, party members within 32 blocks get half of it, in the skill of the weapon they're holding (Blades, Axes or Archery), or Defense if they hold none. The Feast perk shares meal buffs with party members.
 
+## Sorting chests
+
+Chests, barrels, ender chests and shulker boxes have a **Sort** button in the top-right corner. It merges partial stacks and orders the container by item; your own inventory is left alone.
+
 ## Coins
 
 There are three coins: **copper**, **silver** (9 copper) and **gold** (9 silver). Nine of a coin craft into the next one up, and one coin crafts back into nine. Prices are counted in copper, and paying makes change for you, so you never have to break coins by hand.
@@ -149,6 +153,6 @@ Some perks change parts of vanilla that NeoForge has no hook for (anvil costs an
 
 ## Status
 
-Phase 1 (core framework) is in progress. Done: all 12 skills with XP and all their perks, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot), generated buildings (cottages, houses, longhouses, watchtowers, and the smithy, tavern and alchemist, previewed with `/bobquest generate`) and generated towns with roads and building roles (`/bobquest town`), a starter tavern at spawn, the skills screen (K), the perk system and commands, and 130 automated GameTests. Phase 1's code is done. Phase 2 has started: parties with a party screen (O), picked roles with buffs, and shared kill XP are in, released as 0.0.4.
+Phase 1 (core framework) is in progress. Done: all 12 skills with XP and all their perks, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot), generated buildings (cottages, houses, longhouses, watchtowers, and the smithy, tavern and alchemist, previewed with `/bobquest generate`) and generated towns with roads and building roles (`/bobquest town`), a starter tavern at spawn, the skills screen (K), the perk system and commands, and 131 automated GameTests. Phase 1's code is done and was playtested in co-op. Phase 2 has started: parties with a party screen (O), picked roles with buffs, and shared kill XP are in, released as 0.0.4. After the playtest, Timber (tree felling) became the first Woodcutting perk and chests got a Sort button.
 
 Built from the official NeoForge MDK (see `TEMPLATE_LICENSE.txt`).

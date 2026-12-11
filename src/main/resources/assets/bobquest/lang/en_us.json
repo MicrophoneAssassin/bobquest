@@ -320,8 +320,8 @@
   "perk.bobquest.mining.heart_of_the_mountain.desc": "+25% Mining XP, and 25% of ore drops come out already smelted.",
   "perk_side.bobquest.woodcutting.a": "Forester",
   "perk_side.bobquest.woodcutting.b": "Lumberjack",
-  "perk.bobquest.woodcutting.lumberjacks_instinct": "Lumberjack's Instinct",
-  "perk.bobquest.woodcutting.lumberjacks_instinct.desc": "Chop logs 15% faster.",
+  "perk.bobquest.woodcutting.timber": "Timber",
+  "perk.bobquest.woodcutting.timber.desc": "Chopping a tree's log with an axe fells the whole tree. Sneak to chop just one.",
   "perk.bobquest.woodcutting.replanter": "Replanter",
   "perk.bobquest.woodcutting.replanter.desc": "Chopping the bottom log of a tree plants a sapling in its place.",
   "perk.bobquest.woodcutting.sharp_axe": "Sharp Axe",
@@ -330,8 +330,8 @@
   "perk.bobquest.woodcutting.forager.desc": "Leaves you break drop more apples and sticks.",
   "perk.bobquest.woodcutting.double_logs": "Double Logs",
   "perk.bobquest.woodcutting.double_logs.desc": "20% chance for logs to drop double.",
-  "perk.bobquest.woodcutting.timber": "Timber",
-  "perk.bobquest.woodcutting.timber.desc": "Chopping a tree's log with an axe fells the whole tree. Sneak to chop just one.",
+  "perk.bobquest.woodcutting.lumberjacks_instinct": "Lumberjack's Instinct",
+  "perk.bobquest.woodcutting.lumberjacks_instinct.desc": "Chop logs 15% faster.",
   "perk.bobquest.woodcutting.arborist": "Arborist",
   "perk.bobquest.woodcutting.arborist.desc": "Use an empty hand on a sapling to make it grow, at a small hunger cost.",
   "perk.bobquest.woodcutting.clean_cut": "Clean Cut",
@@ -457,5 +457,7 @@
   "perk.bobquest.cooking.trail_rations": "Trail Rations",
   "perk.bobquest.cooking.trail_rations.desc": "You get hungry 15% slower.",
   "perk.bobquest.cooking.master_chef": "Master Chef",
-  "perk.bobquest.cooking.master_chef.desc": "+25% Cooking XP, and you can have two meal buffs at once."
+  "perk.bobquest.cooking.master_chef.desc": "+25% Cooking XP, and you can have two meal buffs at once.",
+  "bobquest.sort": "Sort",
+  "bobquest.sort.tooltip": "Sort this container: merge stacks and order them by item."
 }

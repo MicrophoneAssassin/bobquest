@@ -51,12 +51,12 @@ public final class PerkList {
     public static final String MINING_GEM_FINDER = "mining.gem_finder";
     public static final String MINING_WIDE_DIG = "mining.wide_dig";
     public static final String MINING_HEART_OF_THE_MOUNTAIN = "mining.heart_of_the_mountain";
-    public static final String WOODCUTTING_LUMBERJACKS_INSTINCT = "woodcutting.lumberjacks_instinct";
+    public static final String WOODCUTTING_TIMBER = "woodcutting.timber";
     public static final String WOODCUTTING_REPLANTER = "woodcutting.replanter";
     public static final String WOODCUTTING_SHARP_AXE = "woodcutting.sharp_axe";
     public static final String WOODCUTTING_FORAGER = "woodcutting.forager";
     public static final String WOODCUTTING_DOUBLE_LOGS = "woodcutting.double_logs";
-    public static final String WOODCUTTING_TIMBER = "woodcutting.timber";
+    public static final String WOODCUTTING_LUMBERJACKS_INSTINCT = "woodcutting.lumberjacks_instinct";
     public static final String WOODCUTTING_ARBORIST = "woodcutting.arborist";
     public static final String WOODCUTTING_CLEAN_CUT = "woodcutting.clean_cut";
     public static final String WOODCUTTING_HEART_OF_THE_FOREST = "woodcutting.heart_of_the_forest";
@@ -161,12 +161,12 @@ public final class PerkList {
             new Perk(MINING_GEM_FINDER, Skill.MINING, PerkSlot.A3, true),
             new Perk(MINING_WIDE_DIG, Skill.MINING, PerkSlot.B3, true),
             new Perk(MINING_HEART_OF_THE_MOUNTAIN, Skill.MINING, PerkSlot.CAP, true),
-            new Perk(WOODCUTTING_LUMBERJACKS_INSTINCT, Skill.WOODCUTTING, PerkSlot.ROOT, true),
+            new Perk(WOODCUTTING_TIMBER, Skill.WOODCUTTING, PerkSlot.ROOT, true),
             new Perk(WOODCUTTING_REPLANTER, Skill.WOODCUTTING, PerkSlot.A1, true),
             new Perk(WOODCUTTING_SHARP_AXE, Skill.WOODCUTTING, PerkSlot.B1, true),
             new Perk(WOODCUTTING_FORAGER, Skill.WOODCUTTING, PerkSlot.A2, true),
             new Perk(WOODCUTTING_DOUBLE_LOGS, Skill.WOODCUTTING, PerkSlot.MID, true),
-            new Perk(WOODCUTTING_TIMBER, Skill.WOODCUTTING, PerkSlot.B2, true),
+            new Perk(WOODCUTTING_LUMBERJACKS_INSTINCT, Skill.WOODCUTTING, PerkSlot.B2, true),
             new Perk(WOODCUTTING_ARBORIST, Skill.WOODCUTTING, PerkSlot.A3, true),
             new Perk(WOODCUTTING_CLEAN_CUT, Skill.WOODCUTTING, PerkSlot.B3, true),
             new Perk(WOODCUTTING_HEART_OF_THE_FOREST, Skill.WOODCUTTING, PerkSlot.CAP, true),

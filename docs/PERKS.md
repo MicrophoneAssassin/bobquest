@@ -105,14 +105,14 @@ Side A: **Forester**. Side B: **Lumberjack**.
 
 | Slot | Level | Perk | Unlocked from | Effect | Active |
 | --- | --- | --- | --- | --- | --- |
-| Root | 0 | Lumberjack's Instinct | (start) | Chop logs 15% faster. | Yes |
-| A1 | 10 | Replanter | Lumberjack's Instinct | Chopping the bottom log of a tree plants a sapling in its place. | Yes |
-| B1 | 10 | Sharp Axe | Lumberjack's Instinct | Axes chop logs 25% faster. | Yes |
+| Root | 0 | Timber | (start) | Chopping a tree's log with an axe fells the whole tree. Sneak to chop just one. | Yes |
+| A1 | 10 | Replanter | Timber | Chopping the bottom log of a tree plants a sapling in its place. | Yes |
+| B1 | 10 | Sharp Axe | Timber | Axes chop logs 25% faster. | Yes |
 | A2 | 20 | Forager | Replanter | Leaves you break drop more apples and sticks. | Yes |
 | Middle | 20 | Double Logs | Replanter or Sharp Axe | 20% chance for logs to drop double. | Yes |
-| B2 | 20 | Timber | Sharp Axe | Chopping a tree's log with an axe fells the whole tree. Sneak to chop just one. | Yes |
+| B2 | 20 | Lumberjack's Instinct | Sharp Axe | Chop logs 15% faster. | Yes |
 | A3 | 30 | Arborist | Forager or Double Logs | Use an empty hand on a sapling to make it grow, at a small hunger cost. | Yes |
-| B3 | 30 | Clean Cut | Double Logs or Timber | Felled trees drop their leaves too. | Yes |
+| B3 | 30 | Clean Cut | Double Logs or Lumberjack's Instinct | Felled trees drop their leaves too. | Yes |
 | Capstone | 50 | Heart of the Forest | Arborist or Clean Cut | +25% Woodcutting XP. | Yes |
 
 ## Farming

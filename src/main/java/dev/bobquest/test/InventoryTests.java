@@ -1,0 +1,48 @@
+package dev.bobquest.test;
+
+import dev.bobquest.Bobquest;
+import dev.bobquest.inventory.ContainerSort;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+// Run with: gradlew runGameTestServer
+@GameTestHolder(Bobquest.MODID)
+@PrefixGameTestTemplate(false)
+public class InventoryTests {
+
+    @GameTest(template = "empty")
+    public static void sortMergesAndOrdersChest(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.getInventory().clearContent();
+        player.getInventory().setItem(0, new ItemStack(Items.DIRT, 5));
+        SimpleContainer chest = new SimpleContainer(27);
+        chest.setItem(3, new ItemStack(Items.STONE, 40));
+        chest.setItem(7, new ItemStack(Items.DIAMOND, 2));
+        chest.setItem(12, new ItemStack(Items.STONE, 40));
+        chest.setItem(20, new ItemStack(Items.DIAMOND_SWORD));
+        chest.setItem(26, new ItemStack(Items.DIAMOND_SWORD));
+
+        ContainerSort.sort(ChestMenu.threeRows(1, player.getInventory(), chest));
+
+        helper.assertTrue(chest.getItem(0).is(Items.STONE) && chest.getItem(0).getCount() == 64, "full stone stack first");
+        helper.assertTrue(chest.getItem(1).is(Items.STONE) && chest.getItem(1).getCount() == 16, "stone remainder next");
+        helper.assertTrue(chest.getItem(2).is(Items.DIAMOND) && chest.getItem(2).getCount() == 2, "diamonds after stone");
+        helper.assertTrue(chest.getItem(3).is(Items.DIAMOND_SWORD) && chest.getItem(4).is(Items.DIAMOND_SWORD),
+                "unstackable swords kept apart");
+        for (int i = 5; i < 27; i++) {
+            helper.assertTrue(chest.getItem(i).isEmpty(), "slot " + i + " empty after sort");
+        }
+        helper.assertTrue(player.getInventory().getItem(0).is(Items.DIRT) && player.getInventory().getItem(0).getCount() == 5,
+                "player inventory untouched");
+        helper.succeed();
+    }
+}
