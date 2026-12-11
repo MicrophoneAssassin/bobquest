@@ -44,11 +44,14 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * /bobquest reset <player>                        operators: wipe a player's skills
  * /bobquest xprate [multiplier]                   operators: show or change the XP multiplier live
  * /bobquest generate <type> [seed] [weathering]  operators: build a generated building in front of you
+ * /bobquest town [seed] [weathering]             operators: plan and build a whole town in front of you
  */
 @EventBusSubscriber(modid = Bobquest.MODID)
 public final class BobquestCommand {
     private static final DynamicCommandExceptionType UNKNOWN_BUILDING = new DynamicCommandExceptionType(
             id -> Component.translatable("bobquest.command.unknown_building", id));
+    private static final com.mojang.brigadier.exceptions.SimpleCommandExceptionType NO_TOWN_SITE =
+            new com.mojang.brigadier.exceptions.SimpleCommandExceptionType(Component.translatable("bobquest.command.town_no_site"));
     private static final DynamicCommandExceptionType UNKNOWN_SKILL = new DynamicCommandExceptionType(
             id -> Component.translatable("bobquest.command.unknown_skill", id));
 
@@ -111,7 +114,43 @@ public final class BobquestCommand {
                                         .executes(ctx -> generate(ctx, LongArgumentType.getLong(ctx, "seed"), 0))
                                         .then(Commands.argument("weathering", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0, 1))
                                                 .executes(ctx -> generate(ctx, LongArgumentType.getLong(ctx, "seed"),
-                                                        com.mojang.brigadier.arguments.FloatArgumentType.getFloat(ctx, "weathering"))))))));
+                                                        com.mojang.brigadier.arguments.FloatArgumentType.getFloat(ctx, "weathering")))))))
+                .then(Commands.literal("town")
+                        .requires(src -> src.hasPermission(2))
+                        .executes(ctx -> town(ctx, ctx.getSource().getLevel().getRandom().nextInt(1_000_000), 0.2f))
+                        .then(Commands.argument("seed", LongArgumentType.longArg())
+                                .executes(ctx -> town(ctx, LongArgumentType.getLong(ctx, "seed"), 0.2f))
+                                .then(Commands.argument("weathering", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0, 1))
+                                        .executes(ctx -> town(ctx, LongArgumentType.getLong(ctx, "seed"),
+                                                com.mojang.brigadier.arguments.FloatArgumentType.getFloat(ctx, "weathering")))))));
+    }
+
+    /** Plans a town round a spot ahead of the caller, on the ground as it is, and builds it. */
+    private static int town(CommandContext<CommandSourceStack> ctx, long seed, float weathering) throws CommandSyntaxException {
+        CommandSourceStack source = ctx.getSource();
+        var level = source.getLevel();
+        var structure = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
+                .get(Bobquest.id("hamlet"));
+        if (!(structure instanceof dev.bobquest.structure.gen.TownStructure towns)) {
+            throw NO_TOWN_SITE.create();
+        }
+        net.minecraft.core.Direction facing = net.minecraft.core.Direction.fromYRot(source.getRotation().y);
+        BlockPos center = BlockPos.containing(source.getPosition()).relative(facing, 14);
+        var town = towns.plan(seed, center.getX(), center.getZ(), new dev.bobquest.structure.gen.TownStructure.LiveGround(level), weathering);
+        if (town == null) {
+            throw NO_TOWN_SITE.create();
+        }
+        towns.placeWhole(level, town);
+        String roles = Arrays.stream(dev.bobquest.structure.gen.TownPlanner.Role.values())
+                .filter(role -> town.count(role) > 0)
+                .map(role -> role.id() + " " + town.count(role))
+                .collect(java.util.stream.Collectors.joining(", "));
+        String again = "/bobquest town " + seed + " " + weathering;
+        source.sendSuccess(() -> Component.translatable("bobquest.command.town", seed, roles,
+                Component.literal(again).withStyle(style -> style.withColor(ChatFormatting.AQUA)
+                        .withClickEvent(new net.minecraft.network.chat.ClickEvent(
+                                net.minecraft.network.chat.ClickEvent.Action.SUGGEST_COMMAND, again)))), true);
+        return 1;
     }
 
     /** Builds a generated building a few blocks in front of the caller, its door facing them. */

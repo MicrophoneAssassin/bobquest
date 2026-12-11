@@ -1,15 +1,12 @@
 {
-  "type": "minecraft:jigsaw",
+  "type": "bobquest:town",
   "biomes": "#bobquest:has_structure/hamlet",
   "step": "surface_structures",
   "spawn_overrides": {},
-  "terrain_adaptation": "beard_thin",
-  "start_pool": "bobquest:hamlet/start",
-  "size": 5,
-  "start_height": {
-    "absolute": -1
-  },
-  "project_start_to_heightmap": "WORLD_SURFACE_WG",
-  "max_distance_from_center": 64,
-  "use_expansion_hack": false
+  "terrain_adaptation": "none",
+  "min_weathering": 0.1,
+  "max_weathering": 0.5,
+  "max_slope": 3,
+  "min_buildings": 4,
+  "processors": "bobquest:hamlet"
 }

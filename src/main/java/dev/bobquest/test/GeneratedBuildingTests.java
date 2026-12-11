@@ -55,6 +55,9 @@ public class GeneratedBuildingTests {
     public static void buildingsCanBeWalkedThrough(GameTestHelper helper) {
         List<String> problems = new ArrayList<>();
         for (BuildingType type : BuildingType.values()) {
+            if (!type.walkIn()) {
+                continue;
+            }
             for (long seed = 1; seed <= SEEDS; seed++) {
                 Blueprint b = type.generate(seed);
                 String where = type.id() + " " + seed + ": ";
@@ -98,6 +101,9 @@ public class GeneratedBuildingTests {
     @GameTest(template = "empty")
     public static void ruinsLoseTheirTopButKeepTheirFloor(GameTestHelper helper) {
         for (BuildingType type : BuildingType.values()) {
+            if (!type.walkIn()) {
+                continue;
+            }
             Blueprint b = type.generate(11);
             int top = b.max().getY();
             long floor = b.blocks().keySet().stream().filter(p -> p.getY() == 0).count();

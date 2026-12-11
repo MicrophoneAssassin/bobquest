@@ -18,17 +18,26 @@ import java.util.function.Function;
  * written by tools/structures.py.
  */
 public enum BuildingType implements StringRepresentable {
-    COTTAGE(Houses::cottage),
-    HOUSE(Houses::house),
-    LONGHOUSE(Houses::longhouse),
-    WATCHTOWER(Towers::watchtower);
+    COTTAGE(Houses::cottage, true),
+    HOUSE(Houses::house, true),
+    LONGHOUSE(Houses::longhouse, true),
+    WATCHTOWER(Towers::watchtower, true),
+    WELL(Yards::well, false),
+    FIELD(Yards::field, false);
 
     public static final Codec<BuildingType> CODEC = StringRepresentable.fromEnum(BuildingType::values);
 
     private final Function<RandomSource, Blueprint> generator;
+    private final boolean walkIn;
 
-    BuildingType(Function<RandomSource, Blueprint> generator) {
+    BuildingType(Function<RandomSource, Blueprint> generator, boolean walkIn) {
         this.generator = generator;
+        this.walkIn = walkIn;
+    }
+
+    /** A building with a front door and rooms, as opposed to a well or a field. */
+    public boolean walkIn() {
+        return walkIn;
     }
 
     public String id() {

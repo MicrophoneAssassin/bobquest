@@ -24,6 +24,8 @@ shared by its seed; the chat message has a clickable command to build it again. 
 | `house` | `bobquest:chests/hamlet` | Two stories joined by a ladder, often a stone ground floor; kitchen below, beds above. |
 | `longhouse` | `bobquest:chests/hamlet` | A long hall 11 to 15 wide with several beds, sometimes with a loft. |
 | `watchtower` | `bobquest:chests/ruins` | A stone shaft 10 to 15 high with a ladder, arrow slits and an overhanging lookout, topped with battlements or a pyramid roof. |
+| `well` | none | A 5 by 5 well for a town square: a stone rim round a water shaft, four posts and a roof. |
+| `field` | none | A fenced field of one crop, 7 or 9 wide, watered by a channel, with a gate at the front. |
 
 In world generation, a place made of a generated building (the Ruined Watchtower and the Abandoned
 Homestead below) picks a building type, seed, facing and weathering for each copy, then checks the
@@ -32,6 +34,29 @@ water, that copy is skipped. The building is built chunk by chunk as the world g
 door at ground level. Each place can also keep a distance from vanilla villages (its exclusion zone).
 `/place structure bobquest:<name>` places one where you stand, `/locate structure bobquest:<name>`
 finds the nearest.
+
+## Towns
+
+`/bobquest town [seed] [weathering]` (operators) lays out a whole town on the ground in front of
+you and builds it; the chat message lists its buildings and has a command to build it again. In
+world generation the Abandoned Hamlet is a town. A town is planned in this order:
+
+1. **The square**: 9 by 9, paved with cobblestone and stone bricks, a lamp post at each corner and
+   a well in the middle. The ground there must be dry and level within 2 blocks, or no town
+   generates at that spot.
+2. **Roads**: two to four, three blocks wide, run out from the square's sides, and long ones may
+   grow a side road. Roads follow the ground; one stops where it would climb more than a block in
+   a step, reach water, or run into something. Over water a road cell becomes planks.
+3. **Lots**: every spot beside a road or the square is a slot, nearest the square first. Each
+   building has a **role**: the first slots go to a tavern (a longhouse) and a smithy (a cottage
+   for now), the rest to homes (cottages and houses), with fields further out and sometimes a
+   lookout tower at the end of the longest road. A building takes a slot only if it misses the
+   roads, keeps a block from other buildings, stands on dry ground within the town's `max_slope`,
+   and its door is within a block of the road's height. Its front door faces the road.
+
+Each building's weathering varies a little round the town's, so a town at the top of its range
+has some ruins. A weathered town also has grass breaking through its roads. Rooms for each role
+(the smithy's forge, the tavern's tables) come next.
 
 ## Saved builds
 
@@ -58,42 +83,11 @@ For the starter tavern, also place a structure block in **Data** mode with the n
 the floor where players should appear (it isn't placed in the world). Keep the build under about
 15 by 15 blocks, since the ground around it is cleared and levelled.
 
-### Towns and other places made of pieces
+### Places made of several pieces
 
-A town is several builds joined at **jigsaw blocks** (`/give @s jigsaw`). World generation starts
-from a start piece, then at each jigsaw block picks a piece from a **pool** and attaches it by one
-of that piece's own jigsaw blocks, until it runs out of room or steps. The Abandoned Hamlet works
-like this:
-
-| Pool | Pieces | Attaches by | Notes |
-|---|---|---|---|
-| `bobquest:hamlet/start` | `hamlet/square` | — | sunk one block, so its floor is the ground |
-| `bobquest:hamlet/streets` | `hamlet/street`, `hamlet/crossroads` | name `bobquest:street` | follow the terrain; ends become `street_ends` |
-| `bobquest:hamlet/street_ends` | `hamlet/street_end` | name `bobquest:street` | follow the terrain |
-| `bobquest:hamlet/houses` | `hamlet/house_small`, `hamlet/house_long`, `hamlet/stall`, sometimes nothing | name `bobquest:building` | |
-
-To make a new house (or stall, well, garden) for the hamlet:
-
-1. Build it as usual, front door facing the street side of the save box.
-2. Put a jigsaw block just outside the door, **one block above the bottom layer**, with its arrow
-   pointing out toward the street. The bottom layer sits in the ground (replacing the grass), so
-   that layer is the foundation and the floor.
-3. In the jigsaw block set **Name** `bobquest:building`, **Target name** `minecraft:empty`,
-   **Target pool** `minecraft:empty`, and **Turns into** `minecraft:air` (or the block that
-   should be there). Leave the rest.
-4. Save it with a structure block as `bobquest:hamlet/<name>` and send it in, saying which pool
-   it belongs to. Keep it within about 9 blocks deep so houses on both sides of a street fit.
-
-A street piece has a jigsaw at its back named `bobquest:street`, one at its front with target
-`bobquest:street` and pool `bobquest:hamlet/streets`, and one on each side with target
-`bobquest:building` and pool `bobquest:hamlet/houses`; street jigsaws sit in the path layer and
-turn into `minecraft:dirt_path`. Streets are one block high: only the path layer, which is laid
-over the ground wherever it goes. A new town type works the same way with its own pools; tell
-Claude the pieces and how they connect, and `tools/structures.py` gets a new entry. The script
-checks every jigsaw's pool and target names when it runs, so typos show up there.
-
-Try a town with `/place structure bobquest:hamlet`, or a single piece and its neighbours with
-`/place jigsaw bobquest:hamlet/start minecraft:empty 5` (pool, target, depth).
+A structure can also be several saved builds joined at **jigsaw blocks**, using `pools` in
+`tools/structures.py` (the script checks every jigsaw's pool and target names). Towns don't work
+this way any more: they are laid out by code, see Towns above.
 
 ### Trying one out
 
@@ -122,7 +116,7 @@ Try a town with `/place structure bobquest:hamlet`, or a single piece and its ne
 |---|---|---|---|---|---|---|---|
 | Ruined Watchtower | generated: `watchtower` | `#minecraft:is_overworld` | 24 (min 8) | 55%–95% | `bobquest:chests/ruins` | `minecraft:villages` by 4 chunks | generated |
 | Abandoned Homestead | generated: `cottage`, `house`, `longhouse` | `minecraft:plains`, `minecraft:sunflower_plains`, `minecraft:meadow`, `minecraft:forest`, `minecraft:flower_forest`, `minecraft:birch_forest`, `minecraft:savanna`, `minecraft:taiga`, `minecraft:snowy_plains`, `minecraft:cherry_grove`, `minecraft:dark_forest` | 28 (min 9) | 20%–75% | `bobquest:chests/hamlet` | `minecraft:villages` by 6 chunks | generated |
-| Abandoned Hamlet | `hamlet/crossroads`, `hamlet/house_long`, `hamlet/house_small`, `hamlet/square`, `hamlet/stall`, `hamlet/street`, `hamlet/street_end` | `#minecraft:has_structure/village_plains`, `#minecraft:has_structure/village_savanna`, `#minecraft:has_structure/village_snowy`, `#minecraft:has_structure/village_taiga`, `#minecraft:has_structure/village_desert`, `minecraft:meadow`, `minecraft:forest`, `minecraft:birch_forest`, `minecraft:cherry_grove` | 36 (min 12) | 10%–50% | `bobquest:chests/hamlet` | `minecraft:villages` by 10 chunks | placeholder build |
+| Abandoned Hamlet | town: square, roads, buildings by role | `#minecraft:has_structure/village_plains`, `#minecraft:has_structure/village_savanna`, `#minecraft:has_structure/village_snowy`, `#minecraft:has_structure/village_taiga`, `#minecraft:has_structure/village_desert`, `minecraft:meadow`, `minecraft:forest`, `minecraft:birch_forest`, `minecraft:cherry_grove` | 36 (min 12) | 10%–50% | `bobquest:chests/hamlet` | `minecraft:villages` by 10 chunks | generated town |
 
 ## Special builds
 

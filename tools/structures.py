@@ -65,6 +65,11 @@ PALETTES = [
 # the building is also a collapsed ruin. max_slope: the most the ground under it may rise or fall,
 # in blocks; steeper sites, and sites over water, are skipped.
 #
+# Towns laid out by code (dev.bobquest.structure.gen.TownPlanner) use town=True: a square with a well,
+# roads, and generated buildings with roles along them. weathering is picked per town, max_slope is
+# per building, and min_buildings is the fewest buildings a site must fit for a town to generate.
+# Towns use terrain "none": each building clears and footings its own site, and roads follow the ground.
+#
 # exclusion: (structure set, chunks) keeps copies at least that far from that set's copies
 # (vanilla allows one set), e.g. ("minecraft:villages", 8).
 STRUCTURES = [
@@ -80,21 +85,13 @@ STRUCTURES = [
          spacing=28, separation=9, terrain="beard_thin",
          palette=True, loot="bobquest:chests/hamlet", exclusion=("minecraft:villages", 6), discoverable=True),
     dict(name="hamlet", title="Abandoned Hamlet",
-         pools={
-             "start": dict(pieces=[("hamlet/square", 1)]),
-             "streets": dict(pieces=[("hamlet/street", 5), ("hamlet/crossroads", 1)],
-                             projection="terrain_matching", fallback="street_ends"),
-             "street_ends": dict(pieces=[("hamlet/street_end", 1)], projection="terrain_matching"),
-             "houses": dict(pieces=[("hamlet/house_small", 4), ("hamlet/house_long", 2), ("hamlet/stall", 2),
-                                    (None, 1)]),
-         },
-         size=5, reach=64, start_y=-1,
+         town=True, weathering=(0.1, 0.5), max_slope=3, min_buildings=4,
          biomes=["#minecraft:has_structure/village_plains", "#minecraft:has_structure/village_savanna",
                  "#minecraft:has_structure/village_snowy", "#minecraft:has_structure/village_taiga",
                  "#minecraft:has_structure/village_desert", "minecraft:meadow", "minecraft:forest",
                  "minecraft:birch_forest", "minecraft:cherry_grove"],
-         spacing=36, separation=12, terrain="beard_thin", exclusion=("minecraft:villages", 10),
-         palette=True, weathering=(0.1, 0.5), loot="bobquest:chests/hamlet", discoverable=True, placeholder=True),
+         spacing=36, separation=12, terrain="none", exclusion=("minecraft:villages", 10),
+         palette=True, loot="bobquest:chests/hamlet", discoverable=True),
 ]
 
 # Builds placed by code rather than spread by world generation; only their processor list is written.
@@ -119,13 +116,17 @@ GENERATED = [
     dict(name="watchtower", title="Watchtower", loot="bobquest:chests/ruins",
          about="A stone shaft 10 to 15 high with a ladder, arrow slits and an overhanging lookout, "
                "topped with battlements or a pyramid roof."),
+    dict(name="well", title="Well", loot=None,
+         about="A 5 by 5 well for a town square: a stone rim round a water shaft, four posts and a roof."),
+    dict(name="field", title="Field", loot=None,
+         about="A fenced field of one crop, 7 or 9 wide, watered by a channel, with a gate at the front."),
 ]
 
 TERRAIN = {"beard_thin", "beard_box", "bury", "encapsulate", "none"}
 
 
 def generated(s):
-    return "buildings" in s
+    return "buildings" in s or s.get("town", False)
 
 
 def pools(s):
@@ -151,7 +152,7 @@ def check():
         assert s["separation"] < s["spacing"], f"{n}: separation must be less than spacing"
         if generated(s):
             kinds = {g["name"] for g in GENERATED}
-            for kind, weight in s["buildings"]:
+            for kind, weight in s.get("buildings", []):
                 assert kind in kinds, f"{n}: unknown building type {kind}; types are {sorted(kinds)}"
                 assert weight >= 1
             lo, hi = s["weathering"]
@@ -235,6 +236,21 @@ def write_worldgen():
             placement["exclusion_zone"] = {"other_set": s["exclusion"][0], "chunk_count": s["exclusion"][1]}
         write_json(DATA / f"worldgen/structure_set/{n}.json", {
             "structures": [{"structure": f"bobquest:{n}", "weight": 1}], "placement": placement})
+        if s.get("town"):
+            write_json(DATA / f"worldgen/structure/{n}.json", {
+                "type": "bobquest:town",
+                "biomes": biomes,
+                "step": "surface_structures",
+                "spawn_overrides": {},
+                "terrain_adaptation": s["terrain"],
+                "min_weathering": s["weathering"][0],
+                "max_weathering": s["weathering"][1],
+                "max_slope": s["max_slope"],
+                "min_buildings": s["min_buildings"],
+                "processors": f"bobquest:{n}",
+            })
+            write_json(DATA / f"worldgen/processor_list/{n}.json", processors(dict(s, weathering=None)))
+            continue
         if generated(s):
             write_json(DATA / f"worldgen/structure/{n}.json", {
                 "type": "bobquest:generated",
@@ -323,6 +339,29 @@ door at ground level. Each place can also keep a distance from vanilla villages 
 `/place structure bobquest:<name>` places one where you stand, `/locate structure bobquest:<name>`
 finds the nearest.
 
+## Towns
+
+`/bobquest town [seed] [weathering]` (operators) lays out a whole town on the ground in front of
+you and builds it; the chat message lists its buildings and has a command to build it again. In
+world generation the Abandoned Hamlet is a town. A town is planned in this order:
+
+1. **The square**: 9 by 9, paved with cobblestone and stone bricks, a lamp post at each corner and
+   a well in the middle. The ground there must be dry and level within 2 blocks, or no town
+   generates at that spot.
+2. **Roads**: two to four, three blocks wide, run out from the square's sides, and long ones may
+   grow a side road. Roads follow the ground; one stops where it would climb more than a block in
+   a step, reach water, or run into something. Over water a road cell becomes planks.
+3. **Lots**: every spot beside a road or the square is a slot, nearest the square first. Each
+   building has a **role**: the first slots go to a tavern (a longhouse) and a smithy (a cottage
+   for now), the rest to homes (cottages and houses), with fields further out and sometimes a
+   lookout tower at the end of the longest road. A building takes a slot only if it misses the
+   roads, keeps a block from other buildings, stands on dry ground within the town's `max_slope`,
+   and its door is within a block of the road's height. Its front door faces the road.
+
+Each building's weathering varies a little round the town's, so a town at the top of its range
+has some ruins. A weathered town also has grass breaking through its roads. Rooms for each role
+(the smithy's forge, the tavern's tables) come next.
+
 ## Saved builds
 
 ### Building one
@@ -348,42 +387,11 @@ For the starter tavern, also place a structure block in **Data** mode with the n
 the floor where players should appear (it isn't placed in the world). Keep the build under about
 15 by 15 blocks, since the ground around it is cleared and levelled.
 
-### Towns and other places made of pieces
+### Places made of several pieces
 
-A town is several builds joined at **jigsaw blocks** (`/give @s jigsaw`). World generation starts
-from a start piece, then at each jigsaw block picks a piece from a **pool** and attaches it by one
-of that piece's own jigsaw blocks, until it runs out of room or steps. The Abandoned Hamlet works
-like this:
-
-| Pool | Pieces | Attaches by | Notes |
-|---|---|---|---|
-| `bobquest:hamlet/start` | `hamlet/square` | — | sunk one block, so its floor is the ground |
-| `bobquest:hamlet/streets` | `hamlet/street`, `hamlet/crossroads` | name `bobquest:street` | follow the terrain; ends become `street_ends` |
-| `bobquest:hamlet/street_ends` | `hamlet/street_end` | name `bobquest:street` | follow the terrain |
-| `bobquest:hamlet/houses` | `hamlet/house_small`, `hamlet/house_long`, `hamlet/stall`, sometimes nothing | name `bobquest:building` | |
-
-To make a new house (or stall, well, garden) for the hamlet:
-
-1. Build it as usual, front door facing the street side of the save box.
-2. Put a jigsaw block just outside the door, **one block above the bottom layer**, with its arrow
-   pointing out toward the street. The bottom layer sits in the ground (replacing the grass), so
-   that layer is the foundation and the floor.
-3. In the jigsaw block set **Name** `bobquest:building`, **Target name** `minecraft:empty`,
-   **Target pool** `minecraft:empty`, and **Turns into** `minecraft:air` (or the block that
-   should be there). Leave the rest.
-4. Save it with a structure block as `bobquest:hamlet/<name>` and send it in, saying which pool
-   it belongs to. Keep it within about 9 blocks deep so houses on both sides of a street fit.
-
-A street piece has a jigsaw at its back named `bobquest:street`, one at its front with target
-`bobquest:street` and pool `bobquest:hamlet/streets`, and one on each side with target
-`bobquest:building` and pool `bobquest:hamlet/houses`; street jigsaws sit in the path layer and
-turn into `minecraft:dirt_path`. Streets are one block high: only the path layer, which is laid
-over the ground wherever it goes. A new town type works the same way with its own pools; tell
-Claude the pieces and how they connect, and `tools/structures.py` gets a new entry. The script
-checks every jigsaw's pool and target names when it runs, so typos show up there.
-
-Try a town with `/place structure bobquest:hamlet`, or a single piece and its neighbours with
-`/place jigsaw bobquest:hamlet/start minecraft:empty 5` (pool, target, depth).
+A structure can also be several saved builds joined at **jigsaw blocks**, using `pools` in
+`tools/structures.py` (the script checks every jigsaw's pool and target names). Towns don't work
+this way any more: they are laid out by code, see Towns above.
 
 ### Trying one out
 
@@ -400,7 +408,7 @@ Try a town with `/place structure bobquest:hamlet`, or a single piece and its ne
 
 def write_doc():
     table = "| Type | Loot | What it is |\n|---|---|---|\n" + "".join(
-        f"| `{g['name']}` | `{g['loot']}` | {g['about']} |\n" for g in GENERATED)
+        f"| `{g['name']}` | " + (f"`{g['loot']}`" if g["loot"] else "none") + f" | {g['about']} |\n" for g in GENERATED)
     lines = [GUIDE.replace("GENERATED_TABLE", table)]
     for biomes, swaps in PALETTES:
         lines.append(f"| `{biomes}` | " + ", ".join(f"{a} → {b}" for a, b in swaps.items()) + " |\n")
@@ -408,12 +416,13 @@ def write_doc():
     lines.append("| Place | Builds | Biomes | Spacing (chunks) | Weathering | Loot | Keeps away from | Status |\n")
     lines.append("|---|---|---|---|---|---|---|---|\n")
     for s in STRUCTURES:
-        pieces = ("generated: " + ", ".join(f"`{k}`" for k, _ in s["buildings"])) if generated(s) \
+        pieces = "town: square, roads, buildings by role" if s.get("town") \
+            else ("generated: " + ", ".join(f"`{k}`" for k, _ in s["buildings"])) if generated(s) \
             else ", ".join(f"`{p}`" for p in templates(s))
         weathering = f"{s['weathering'][0]:.0%}–{s['weathering'][1]:.0%}" if s["weathering"] else "none"
         loot = f"`{s['loot']}`" if s["loot"] else "none"
         away = f"`{s['exclusion'][0]}` by {s['exclusion'][1]} chunks" if "exclusion" in s else "—"
-        status = "generated" if generated(s) else "placeholder build" if s["placeholder"] else "built by the group"
+        status = "generated town" if s.get("town") else "generated" if generated(s) else "placeholder build" if s["placeholder"] else "built by the group"
         biomes = ", ".join(f"`{b}`" for b in s["biomes"]) if isinstance(s["biomes"], list) else f"`{s['biomes']}`"
         lines.append(f"| {s['title']} | {pieces} | {biomes} | {s['spacing']} (min {s['separation']}) | "
                      f"{weathering} | {loot} | {away} | {status} |\n")

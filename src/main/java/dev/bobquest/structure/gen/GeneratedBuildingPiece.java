@@ -75,6 +75,14 @@ public class GeneratedBuildingPiece extends StructurePiece {
         return type;
     }
 
+    public long seed() {
+        return seed;
+    }
+
+    public float weathering() {
+        return weathering;
+    }
+
     @Override
     public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
             BoundingBox chunkBox, ChunkPos chunkPos, BlockPos pivot) {

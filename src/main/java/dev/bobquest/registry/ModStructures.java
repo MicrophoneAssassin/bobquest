@@ -3,6 +3,8 @@ package dev.bobquest.registry;
 import dev.bobquest.Bobquest;
 import dev.bobquest.structure.gen.GeneratedBuildingPiece;
 import dev.bobquest.structure.gen.GeneratedStructure;
+import dev.bobquest.structure.gen.TownStructure;
+import dev.bobquest.structure.gen.TownSurfacePiece;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
@@ -20,6 +22,10 @@ public final class ModStructures {
             TYPES.register("generated", () -> () -> GeneratedStructure.CODEC);
     public static final Supplier<StructurePieceType> GENERATED_BUILDING =
             PIECES.register("generated_building", () -> (StructurePieceType) GeneratedBuildingPiece::new);
+    public static final Supplier<StructureType<TownStructure>> TOWN =
+            TYPES.register("town", () -> () -> TownStructure.CODEC);
+    public static final Supplier<StructurePieceType> TOWN_SURFACE =
+            PIECES.register("town_surface", () -> (StructurePieceType) TownSurfacePiece::new);
 
     private ModStructures() {
     }
