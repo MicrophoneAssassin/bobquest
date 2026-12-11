@@ -89,6 +89,12 @@ The first time you step inside a structure, its name appears on screen with a ch
 
 The structures that count are in the `bobquest:discoverable` structure tag: villages, outposts, temples, the witch hut, igloos, shipwrecks, ocean ruins and monuments, mansions, strongholds, ancient cities, trail ruins, trial chambers, fortresses, bastions and end cities. Mineshafts, ruined portals, buried treasure and nether fossils don't count. Names come from `place.<namespace>.<path>` lang keys, or from the structure's id in title case if there is none.
 
+## Structures
+
+The group builds structures in-game and saves them with a structure block; world generation places them across the world. Each copy is re-materialed for its biome (an oak-and-cobblestone build turns spruce in taigas, sandstone in deserts, jungle wood in jungles), weathered by a random amount (mossy and cracked stone, broken windows, burnt-out lights), and its empty chests are filled from a loot table, with coins on top. Every structure is also a discoverable place.
+
+Structures are defined in `tools/structures.py`; run `python tools/structures.py` after editing it to regenerate the worldgen files. [docs/STRUCTURES.md](docs/STRUCTURES.md) explains how to build and save one, and lists the biome palettes and the current structures. For now there is one, a ruined watchtower, and its build is a placeholder until the group makes the real one.
+
 ## In-game commands
 
 | Command | Who | What it does |
@@ -114,6 +120,6 @@ Some perks change parts of vanilla that NeoForge has no hook for (anvil costs an
 
 ## Status
 
-Phase 1 (core framework) is in progress. Done: all 12 skills with XP and all their perks, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the perk system and commands, and 99 automated GameTests. Next: the structure pipeline.
+Phase 1 (core framework) is in progress. Done: all 12 skills with XP and all their perks, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot) with one placeholder structure, the perk system and commands, and 105 automated GameTests. Phase 1's code is done; next is the playtest gate and the group's first builds.
 
 Built from the official NeoForge MDK (see `TEMPLATE_LICENSE.txt`).

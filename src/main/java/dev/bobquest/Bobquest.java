@@ -8,6 +8,7 @@ import dev.bobquest.registry.ModAttachments;
 import dev.bobquest.registry.ModBlocks;
 import dev.bobquest.registry.ModLootModifiers;
 import dev.bobquest.registry.ModPotions;
+import dev.bobquest.registry.ModProcessors;
 import dev.bobquest.registry.ModRecipes;
 import dev.bobquest.registry.ModDataMaps;
 import net.minecraft.resources.ResourceLocation;
@@ -30,6 +31,7 @@ public class Bobquest {
         ModPotions.register(modEventBus);
         ModBlocks.register(modEventBus);
         ModRecipes.register(modEventBus);
+        ModProcessors.register(modEventBus);
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
 

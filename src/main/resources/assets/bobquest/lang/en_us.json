@@ -372,5 +372,6 @@
   "perk.bobquest.cooking.trail_rations": "Trail Rations",
   "perk.bobquest.cooking.trail_rations.desc": "You get hungry 15% slower.",
   "perk.bobquest.cooking.master_chef": "Master Chef",
-  "perk.bobquest.cooking.master_chef.desc": "+25% Cooking XP, and you can have two meal buffs at once."
+  "perk.bobquest.cooking.master_chef.desc": "+25% Cooking XP, and you can have two meal buffs at once.",
+  "place.bobquest.ruined_watchtower": "Ruined Watchtower"
 }

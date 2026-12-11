@@ -9,6 +9,7 @@ Minecraft 1.21.1, NeoForge 21.1.268 (ModDevGradle), Java 21. Mod id `bobquest`, 
 .\gradlew.bat runGameTestServer    # all GameTests; look for "All N required tests passed"
 .\gradlew.bat build                # jar in build/libs
 python tools/perks.py              # regenerate PerkList.java, perk lang entries and docs/PERKS.md
+python tools/structures.py         # regenerate worldgen JSON, place names and docs/STRUCTURES.md
 ```
 
 Minecraft sources for looking up vanilla code: `build/moddev/artifacts/neoforge-21.1.268-sources.jar`.
@@ -21,9 +22,11 @@ Minecraft sources for looking up vanilla code: `build/moddev/artifacts/neoforge-
 - `cooking/`: the cooking pot block, its `bobquest:cooking_pot` recipe type (`data/bobquest/recipe/`), and meal buffs (the `meal_buff` item data map, tracked per player in `ModAttachments.COOKING`).
 - `discovery/`: discovering places. `Discovery` checks each player once a second against the `bobquest:discoverable` structure tag and shows a vanilla title card; `DiscoveryData` (`ModAttachments.DISCOVERY`) keeps each player's `Place`s (dimension, structure, start chunk) for the coming map.
 - `economy/`: coins (`Coin`, worth 1/9/81 copper; `Coins` counts, pays with change and hands out), chest coins (`CoinLootModifier`), mob coins (`CoinDrops`), and the coin exchange block with its per-player daily emerald cap (`ModAttachments.EXCHANGE`). Tunable numbers are in `Config`.
+- `structure/`: structure processors used by generated structures: `BiomePaletteProcessor` (word swaps per biome, via `BlockSwaps`), `WeatheringProcessor` (random aging per piece) and `ChestLootProcessor` (fills empty chests). Registered in `registry/ModProcessors`.
 - `registry/`: blocks, items, block entities, recipe types, potions, attachments and data maps.
 - `mixin/` + `src/main/resources/bobquest.mixins.json`: only for places NeoForge has no event (anvil, enchanting table, smithing table). `AnvilScreenMixin` is client-only and can't be covered by GameTests.
 - `test/`: GameTests, one class per group of skills.
+- `tools/structures.py`: the single source of truth for generated structures. It writes `data/bobquest/worldgen/{structure,structure_set,template_pool,processor_list}`, the `bobquest:generated_places` tag (part of `discoverable`), place names and `docs/STRUCTURES.md`. Builds are `.nbt` files in `data/bobquest/structure/`. Never edit the generated JSON by hand.
 - `tools/perks.py`: the single source of truth for perks. Set a perk's `active` flag to `True` there once its effect is built, then rerun it.
 - Access transformer: `src/main/resources/META-INF/accesstransformer.cfg`.
 
