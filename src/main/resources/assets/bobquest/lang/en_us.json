@@ -9,6 +9,7 @@
   "bobquest.configuration.mobCoinChance": "Mob Coin Chance",
   "bobquest.configuration.coinDistanceStep": "Coin Distance Step",
   "bobquest.configuration.coinDistanceMax": "Coin Distance Max",
+  "bobquest.configuration.starterTavern": "Starter Tavern",
   "item.bobquest.copper_coin": "Copper Coin",
   "item.bobquest.silver_coin": "Silver Coin",
   "item.bobquest.gold_coin": "Gold Coin",

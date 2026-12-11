@@ -34,5 +34,9 @@ public class Config {
             .comment("Most that distance from spawn can multiply coins by.")
             .defineInRange("coinDistanceMax", 4.0, 1.0, 100.0);
 
+    public static final ModConfigSpec.BooleanValue STARTER_TAVERN = BUILDER
+            .comment("Build a starter tavern at spawn when a new world is created, and start new players inside it.")
+            .define("starterTavern", true);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 }

@@ -95,6 +95,8 @@ The group builds structures in-game and saves them with a structure block; world
 
 Structures are defined in `tools/structures.py`; run `python tools/structures.py` after editing it to regenerate the worldgen files. [docs/STRUCTURES.md](docs/STRUCTURES.md) explains how to build and save one, and lists the biome palettes and the current structures. For now there is one, a ruined watchtower, and its build is a placeholder until the group makes the real one.
 
+New worlds start with a **starter tavern** at spawn: the ground is levelled, the tavern is built in the biome's materials, and its chest holds a small starter kit. New players appear inside it, and so does anyone who dies without a bed. It's built once, when the world is created, so existing worlds don't get one; the `starterTavern` config option turns it off. Its build is also a placeholder.
+
 ## In-game commands
 
 | Command | Who | What it does |
@@ -120,6 +122,6 @@ Some perks change parts of vanilla that NeoForge has no hook for (anvil costs an
 
 ## Status
 
-Phase 1 (core framework) is in progress. Done: all 12 skills with XP and all their perks, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot) with one placeholder structure, the perk system and commands, and 106 automated GameTests. Phase 1's code is done; next is the playtest gate and the group's first builds.
+Phase 1 (core framework) is in progress. Done: all 12 skills with XP and all their perks, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot) with one placeholder structure, a starter tavern at spawn, the perk system and commands, and 109 automated GameTests. Phase 1's code is done; next is the playtest gate and the group's first builds.
 
 Built from the official NeoForge MDK (see `TEMPLATE_LICENSE.txt`).

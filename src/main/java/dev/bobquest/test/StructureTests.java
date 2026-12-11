@@ -190,6 +190,50 @@ public class StructureTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty_huge")
+    public static void tavernHasASpawnInside(GameTestHelper helper) {
+        BlockPos origin = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos spawn = dev.bobquest.structure.StarterTavern.place(helper.getLevel(), origin);
+        helper.assertValueEqual(spawn, origin.offset(4, 1, 6), "spawn at the data marker");
+        helper.assertTrue(helper.getLevel().getBlockState(spawn).isAir(), "the marker isn't placed");
+        helper.assertTrue(helper.getLevel().getBlockState(spawn.above()).isAir(), "room to stand");
+        helper.assertFalse(helper.getLevel().getBlockState(spawn.below()).isAir(), "a floor to stand on");
+        var chest = (ChestBlockEntity) helper.getLevel().getBlockEntity(origin.offset(3, 1, 9));
+        helper.assertTrue(chest != null, "starter chest placed");
+        helper.assertValueEqual(chest.getLootTable(), ResourceKey.create(Registries.LOOT_TABLE, Bobquest.id("chests/starter_tavern")),
+                "starter chest loot");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void newPlayersStartInTheTavern(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos spawn = helper.absolutePos(new BlockPos(1, 1, 1));
+        dev.bobquest.structure.StarterTavern.setSpawn(level, spawn);
+        try {
+            var player = helper.makeMockServerPlayerInLevel();
+            helper.assertValueEqual(player.blockPosition(), spawn, "joined inside the tavern");
+            helper.assertFalse(dev.bobquest.structure.StarterTavern.welcome(player), "only on the first visit");
+        } finally {
+            dev.bobquest.structure.StarterTavern.setSpawn(level, null);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_tavern")
+    public static void tavernIsBuiltOnTheGround(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos site = helper.absolutePos(new BlockPos(8, 0, 9));
+        // A tree trunk right where the tavern goes.
+        level.setBlockAndUpdate(site, Blocks.OAK_LOG.defaultBlockState());
+        level.setBlockAndUpdate(site.above(), Blocks.OAK_LOG.defaultBlockState());
+        BlockPos spawn = dev.bobquest.structure.StarterTavern.buildAt(level, site, site.getY() + 5); // below the test's barrier ceiling
+        helper.assertFalse(level.getBlockState(spawn.below()).isAir(), "floor under the spawn");
+        helper.assertTrue(level.getBlockState(spawn).isAir() && level.getBlockState(spawn.above()).isAir(), "room to stand");
+        helper.assertValueEqual(spawn.getY(), site.getY(), "built at ground level, not on the tree");
+        helper.succeed();
+    }
+
     private static StructureBlockInfo info(BlockPos pos, net.minecraft.world.level.block.Block block) {
         return new StructureBlockInfo(pos, block.defaultBlockState(), null);
     }
