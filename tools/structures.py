@@ -59,11 +59,26 @@ PALETTES = [
 # reach how far from the start pieces may go (max 128). start_y -1 sinks the start piece into the
 # ground by one block, so its bottom layer replaces the ground instead of sitting on it.
 # biomes may also be a list; the script then writes the tag bobquest:has_structure/<name>.
+#
+# Places made of one generated building (see GENERATED below) use buildings instead of pieces:
+# [(type, weight)], one picked per copy. weathering is then picked per copy in code, and above 0.5
+# the building is also a collapsed ruin. max_slope: the most the ground under it may rise or fall,
+# in blocks; steeper sites, and sites over water, are skipped.
+#
+# exclusion: (structure set, chunks) keeps copies at least that far from that set's copies
+# (vanilla allows one set), e.g. ("minecraft:villages", 8).
 STRUCTURES = [
     dict(name="ruined_watchtower", title="Ruined Watchtower",
-         pieces=[("ruined_watchtower", 1)],
+         buildings=[("watchtower", 1)], weathering=(0.55, 0.95), max_slope=4,
          biomes="#minecraft:is_overworld", spacing=24, separation=8, terrain="beard_thin",
-         palette=True, weathering=(0.2, 0.7), loot="bobquest:chests/ruins", discoverable=True, placeholder=True),
+         palette=True, loot="bobquest:chests/ruins", exclusion=("minecraft:villages", 4), discoverable=True),
+    dict(name="homestead", title="Abandoned Homestead",
+         buildings=[("cottage", 4), ("house", 1), ("longhouse", 1)], weathering=(0.2, 0.75), max_slope=3,
+         biomes=["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:forest",
+                 "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:savanna", "minecraft:taiga",
+                 "minecraft:snowy_plains", "minecraft:cherry_grove", "minecraft:dark_forest"],
+         spacing=28, separation=9, terrain="beard_thin",
+         palette=True, loot="bobquest:chests/hamlet", exclusion=("minecraft:villages", 6), discoverable=True),
     dict(name="hamlet", title="Abandoned Hamlet",
          pools={
              "start": dict(pieces=[("hamlet/square", 1)]),
@@ -78,7 +93,7 @@ STRUCTURES = [
                  "#minecraft:has_structure/village_snowy", "#minecraft:has_structure/village_taiga",
                  "#minecraft:has_structure/village_desert", "minecraft:meadow", "minecraft:forest",
                  "minecraft:birch_forest", "minecraft:cherry_grove"],
-         spacing=36, separation=12, terrain="beard_thin",
+         spacing=36, separation=12, terrain="beard_thin", exclusion=("minecraft:villages", 10),
          palette=True, weathering=(0.1, 0.5), loot="bobquest:chests/hamlet", discoverable=True, placeholder=True),
 ]
 
@@ -109,8 +124,14 @@ GENERATED = [
 TERRAIN = {"beard_thin", "beard_box", "bury", "encapsulate", "none"}
 
 
+def generated(s):
+    return "buildings" in s
+
+
 def pools(s):
     """The structure's pools; a plain pieces list is a single rigid start pool."""
+    if generated(s):
+        return {}
     if "pools" in s:
         return s["pools"]
     return {"start": dict(pieces=s["pieces"])}
@@ -128,6 +149,14 @@ def check():
         names.add(n)
         assert s["terrain"] in TERRAIN, f"{n}: terrain must be one of {sorted(TERRAIN)}"
         assert s["separation"] < s["spacing"], f"{n}: separation must be less than spacing"
+        if generated(s):
+            kinds = {g["name"] for g in GENERATED}
+            for kind, weight in s["buildings"]:
+                assert kind in kinds, f"{n}: unknown building type {kind}; types are {sorted(kinds)}"
+                assert weight >= 1
+            lo, hi = s["weathering"]
+            assert 0 <= lo <= hi <= 1, f"{n}: weathering must be 0 to 1, low first"
+            continue
         assert 1 <= s.get("size", 1) <= 20, f"{n}: size must be 1 to 20"
         assert s.get("reach", 80) <= 128, f"{n}: reach must be at most 128"
         p = pools(s)
@@ -200,6 +229,27 @@ def write_worldgen():
         if isinstance(biomes, list):
             write_json(DATA / f"tags/worldgen/biome/has_structure/{n}.json", {"values": biomes})
             biomes = f"#bobquest:has_structure/{n}"
+        placement = {"type": "minecraft:random_spread", "spacing": s["spacing"], "separation": s["separation"],
+                     "salt": zlib.crc32(n.encode()) & 0x7FFFFFFF}
+        if "exclusion" in s:
+            placement["exclusion_zone"] = {"other_set": s["exclusion"][0], "chunk_count": s["exclusion"][1]}
+        write_json(DATA / f"worldgen/structure_set/{n}.json", {
+            "structures": [{"structure": f"bobquest:{n}", "weight": 1}], "placement": placement})
+        if generated(s):
+            write_json(DATA / f"worldgen/structure/{n}.json", {
+                "type": "bobquest:generated",
+                "biomes": biomes,
+                "step": "surface_structures",
+                "spawn_overrides": {},
+                "terrain_adaptation": s["terrain"],
+                "buildings": [{"type": kind, "weight": w} for kind, w in s["buildings"]],
+                "min_weathering": s["weathering"][0],
+                "max_weathering": s["weathering"][1],
+                "max_slope": s["max_slope"],
+                "processors": f"bobquest:{n}",
+            })
+            write_json(DATA / f"worldgen/processor_list/{n}.json", processors(dict(s, weathering=None)))
+            continue
         write_json(DATA / f"worldgen/structure/{n}.json", {
             "type": "minecraft:jigsaw",
             "biomes": biomes,
@@ -212,11 +262,6 @@ def write_worldgen():
             "project_start_to_heightmap": "WORLD_SURFACE_WG",
             "max_distance_from_center": s.get("reach", 80),
             "use_expansion_hack": False,
-        })
-        write_json(DATA / f"worldgen/structure_set/{n}.json", {
-            "structures": [{"structure": f"bobquest:{n}", "weight": 1}],
-            "placement": {"type": "minecraft:random_spread", "spacing": s["spacing"], "separation": s["separation"],
-                          "salt": zlib.crc32(n.encode()) & 0x7FFFFFFF},
         })
         for pool_name, pool in pools(s).items():
             projection = pool.get("projection", "rigid")
@@ -270,6 +315,14 @@ shared by its seed; the chat message has a clickable command to build it again. 
   chests and barrels from its loot table.
 
 GENERATED_TABLE
+In world generation, a place made of a generated building (the Ruined Watchtower and the Abandoned
+Homestead below) picks a building type, seed, facing and weathering for each copy, then checks the
+ground under the footprint: if it rises or falls more than the place's `max_slope`, or any of it is
+water, that copy is skipped. The building is built chunk by chunk as the world generates, with its
+door at ground level. Each place can also keep a distance from vanilla villages (its exclusion zone).
+`/place structure bobquest:<name>` places one where you stand, `/locate structure bobquest:<name>`
+finds the nearest.
+
 ## Saved builds
 
 ### Building one
@@ -352,16 +405,18 @@ def write_doc():
     for biomes, swaps in PALETTES:
         lines.append(f"| `{biomes}` | " + ", ".join(f"{a} → {b}" for a, b in swaps.items()) + " |\n")
     lines.append("\n## Structures\n\n")
-    lines.append("| Place | Builds | Biomes | Spacing (chunks) | Weathering | Loot | Status |\n")
-    lines.append("|---|---|---|---|---|---|---|\n")
+    lines.append("| Place | Builds | Biomes | Spacing (chunks) | Weathering | Loot | Keeps away from | Status |\n")
+    lines.append("|---|---|---|---|---|---|---|---|\n")
     for s in STRUCTURES:
-        pieces = ", ".join(f"`{p}`" for p in templates(s))
+        pieces = ("generated: " + ", ".join(f"`{k}`" for k, _ in s["buildings"])) if generated(s) \
+            else ", ".join(f"`{p}`" for p in templates(s))
         weathering = f"{s['weathering'][0]:.0%}–{s['weathering'][1]:.0%}" if s["weathering"] else "none"
         loot = f"`{s['loot']}`" if s["loot"] else "none"
-        status = "placeholder build" if s["placeholder"] else "built by the group"
+        away = f"`{s['exclusion'][0]}` by {s['exclusion'][1]} chunks" if "exclusion" in s else "—"
+        status = "generated" if generated(s) else "placeholder build" if s["placeholder"] else "built by the group"
         biomes = ", ".join(f"`{b}`" for b in s["biomes"]) if isinstance(s["biomes"], list) else f"`{s['biomes']}`"
         lines.append(f"| {s['title']} | {pieces} | {biomes} | {s['spacing']} (min {s['separation']}) | "
-                     f"{weathering} | {loot} | {status} |\n")
+                     f"{weathering} | {loot} | {away} | {status} |\n")
     lines.append("\n## Special builds\n\nThese are placed by the mod's code rather than spread by world generation.\n\n")
     lines.append("| Build | File | Where | Loot | Status |\n|---|---|---|---|---|\n")
     for s in SPECIAL:

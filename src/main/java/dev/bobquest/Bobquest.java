@@ -33,6 +33,7 @@ public class Bobquest {
         ModBlocks.register(modEventBus);
         ModRecipes.register(modEventBus);
         ModProcessors.register(modEventBus);
+        dev.bobquest.registry.ModStructures.register(modEventBus);
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
 

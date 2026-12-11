@@ -25,6 +25,14 @@ shared by its seed; the chat message has a clickable command to build it again. 
 | `longhouse` | `bobquest:chests/hamlet` | A long hall 11 to 15 wide with several beds, sometimes with a loft. |
 | `watchtower` | `bobquest:chests/ruins` | A stone shaft 10 to 15 high with a ladder, arrow slits and an overhanging lookout, topped with battlements or a pyramid roof. |
 
+In world generation, a place made of a generated building (the Ruined Watchtower and the Abandoned
+Homestead below) picks a building type, seed, facing and weathering for each copy, then checks the
+ground under the footprint: if it rises or falls more than the place's `max_slope`, or any of it is
+water, that copy is skipped. The building is built chunk by chunk as the world generates, with its
+door at ground level. Each place can also keep a distance from vanilla villages (its exclusion zone).
+`/place structure bobquest:<name>` places one where you stand, `/locate structure bobquest:<name>`
+finds the nearest.
+
 ## Saved builds
 
 ### Building one
@@ -110,10 +118,11 @@ Try a town with `/place structure bobquest:hamlet`, or a single piece and its ne
 
 ## Structures
 
-| Place | Builds | Biomes | Spacing (chunks) | Weathering | Loot | Status |
-|---|---|---|---|---|---|---|
-| Ruined Watchtower | `ruined_watchtower` | `#minecraft:is_overworld` | 24 (min 8) | 20%–70% | `bobquest:chests/ruins` | placeholder build |
-| Abandoned Hamlet | `hamlet/crossroads`, `hamlet/house_long`, `hamlet/house_small`, `hamlet/square`, `hamlet/stall`, `hamlet/street`, `hamlet/street_end` | `#minecraft:has_structure/village_plains`, `#minecraft:has_structure/village_savanna`, `#minecraft:has_structure/village_snowy`, `#minecraft:has_structure/village_taiga`, `#minecraft:has_structure/village_desert`, `minecraft:meadow`, `minecraft:forest`, `minecraft:birch_forest`, `minecraft:cherry_grove` | 36 (min 12) | 10%–50% | `bobquest:chests/hamlet` | placeholder build |
+| Place | Builds | Biomes | Spacing (chunks) | Weathering | Loot | Keeps away from | Status |
+|---|---|---|---|---|---|---|---|
+| Ruined Watchtower | generated: `watchtower` | `#minecraft:is_overworld` | 24 (min 8) | 55%–95% | `bobquest:chests/ruins` | `minecraft:villages` by 4 chunks | generated |
+| Abandoned Homestead | generated: `cottage`, `house`, `longhouse` | `minecraft:plains`, `minecraft:sunflower_plains`, `minecraft:meadow`, `minecraft:forest`, `minecraft:flower_forest`, `minecraft:birch_forest`, `minecraft:savanna`, `minecraft:taiga`, `minecraft:snowy_plains`, `minecraft:cherry_grove`, `minecraft:dark_forest` | 28 (min 9) | 20%–75% | `bobquest:chests/hamlet` | `minecraft:villages` by 6 chunks | generated |
+| Abandoned Hamlet | `hamlet/crossroads`, `hamlet/house_long`, `hamlet/house_small`, `hamlet/square`, `hamlet/stall`, `hamlet/street`, `hamlet/street_end` | `#minecraft:has_structure/village_plains`, `#minecraft:has_structure/village_savanna`, `#minecraft:has_structure/village_snowy`, `#minecraft:has_structure/village_taiga`, `#minecraft:has_structure/village_desert`, `minecraft:meadow`, `minecraft:forest`, `minecraft:birch_forest`, `minecraft:cherry_grove` | 36 (min 12) | 10%–50% | `bobquest:chests/hamlet` | `minecraft:villages` by 10 chunks | placeholder build |
 
 ## Special builds
 

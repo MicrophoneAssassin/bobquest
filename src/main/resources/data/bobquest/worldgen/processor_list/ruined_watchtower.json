@@ -75,11 +75,6 @@
       ]
     },
     {
-      "processor_type": "bobquest:weathering",
-      "min": 0.2,
-      "max": 0.7
-    },
-    {
       "processor_type": "bobquest:chest_loot",
       "loot_table": "bobquest:chests/ruins"
     }

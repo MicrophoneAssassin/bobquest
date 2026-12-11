@@ -6,6 +6,9 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
 
+import com.mojang.serialization.Codec;
+import net.minecraft.util.StringRepresentable;
+
 import java.util.Locale;
 import java.util.function.Function;
 
@@ -14,11 +17,13 @@ import java.util.function.Function;
  * Biome palette and chest loot come from the processor list {@code bobquest:generated/<name>},
  * written by tools/structures.py.
  */
-public enum BuildingType {
+public enum BuildingType implements StringRepresentable {
     COTTAGE(Houses::cottage),
     HOUSE(Houses::house),
     LONGHOUSE(Houses::longhouse),
     WATCHTOWER(Towers::watchtower);
+
+    public static final Codec<BuildingType> CODEC = StringRepresentable.fromEnum(BuildingType::values);
 
     private final Function<RandomSource, Blueprint> generator;
 
@@ -28,6 +33,11 @@ public enum BuildingType {
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);
+    }
+
+    @Override
+    public String getSerializedName() {
+        return id();
     }
 
     public Blueprint generate(long seed) {

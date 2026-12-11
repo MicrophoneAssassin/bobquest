@@ -400,5 +400,6 @@
   "bobquest.command.unknown_building": "Unknown building type: %s",
   "bobquest.command.generated": "Built a %1$s from seed %2$s. Build it again: %3$s",
   "place.bobquest.ruined_watchtower": "Ruined Watchtower",
+  "place.bobquest.homestead": "Abandoned Homestead",
   "place.bobquest.hamlet": "Abandoned Hamlet"
 }

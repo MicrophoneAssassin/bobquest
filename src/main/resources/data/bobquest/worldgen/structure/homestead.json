@@ -1,0 +1,25 @@
+{
+  "type": "bobquest:generated",
+  "biomes": "#bobquest:has_structure/homestead",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin",
+  "buildings": [
+    {
+      "type": "cottage",
+      "weight": 4
+    },
+    {
+      "type": "house",
+      "weight": 1
+    },
+    {
+      "type": "longhouse",
+      "weight": 1
+    }
+  ],
+  "min_weathering": 0.2,
+  "max_weathering": 0.75,
+  "max_slope": 3,
+  "processors": "bobquest:homestead"
+}

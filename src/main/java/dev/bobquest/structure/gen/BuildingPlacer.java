@@ -3,17 +3,18 @@ package dev.bobquest.structure.gen;
 import dev.bobquest.structure.WeatheringProcessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
@@ -26,33 +27,67 @@ import java.util.Map;
  * replaces the ground one block below that spot. Before placing, trees and hills inside its box
  * are cleared; afterwards its floor layer is extended down to solid ground, so a building on a
  * slope stands on a footing instead of floating.
+ *
+ * <p>World generation places a building one chunk at a time: pass the chunk's box as
+ * {@code limit} and only blocks inside it are touched. The preview command passes no limit.
  */
 public final class BuildingPlacer {
     /** Deepest a footing goes before giving up (over a ravine, say). */
     private static final int MAX_FOOTING = 24;
+    /** How far round the building trees and hills are cleared, and how far above it. */
+    public static final int MARGIN = 1, HEADROOM = 4;
 
     private BuildingPlacer() {
     }
 
-    public record Placed(BlockPos origin, BoundingBox box, StructurePlaceSettings settings, Blueprint blueprint) {
-        /** Where a local blueprint position ended up in the world. */
+    /** Where a blueprint goes: its template, rotation, lowest corner in the world and the template's box. */
+    public record Layout(Blueprint blueprint, StructureTemplate template, Rotation rotation, BlockPos origin, BoundingBox box) {
+        /** Where a local blueprint position ends up in the world. */
         public BlockPos world(BlockPos local) {
-            return origin.offset(StructureTemplate.calculateRelativePosition(settings, local.subtract(blueprint.min())));
+            return origin.offset(StructureTemplate.calculateRelativePosition(
+                    new StructurePlaceSettings().setRotation(rotation), local.subtract(blueprint.min())));
+        }
+
+        /** The template's box plus the cleared margin and headroom. */
+        public BoundingBox clearedBox() {
+            return new BoundingBox(box.minX() - MARGIN, box.minY(), box.minZ() - MARGIN,
+                    box.maxX() + MARGIN, box.maxY() + HEADROOM, box.maxZ() + MARGIN);
+        }
+
+        public int floorY() {
+            return world(new BlockPos(blueprint.door().getX(), 0, blueprint.door().getZ())).getY();
         }
     }
 
-    /** Generates and places a building; above 0.5 weathering it is also partly collapsed. */
-    public static Placed place(ServerLevel level, BuildingType type, long seed, BlockPos doorAt, Direction front, float weathering) {
+    /** A building's blueprint; above 0.5 weathering its top is collapsed into a ruin. */
+    public static Blueprint blueprint(BuildingType type, long seed, float weathering) {
         Blueprint b = type.generate(seed);
         Ruin.collapse(b, RandomSource.create(seed ^ 0x2A11L), weathering);
-        return place(level, b, type.processors(), doorAt, front, weathering, seed);
+        return b;
     }
 
-    public static Placed place(ServerLevel level, Blueprint b, ResourceKey<StructureProcessorList> processorList,
-            BlockPos doorAt, Direction front, float weathering, long seed) {
-        StructureTemplate template = b.toTemplate(level.holderLookup(Registries.BLOCK));
-        StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation(front))
-                .addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
+    public static Layout layout(Blueprint b, BlockPos doorAt, Direction front) {
+        StructureTemplate template = b.toTemplate(BuiltInRegistries.BLOCK.asLookup());
+        Rotation rotation = rotation(front);
+        StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation);
+        BlockPos origin = doorAt.subtract(StructureTemplate.calculateRelativePosition(settings, b.door().subtract(b.min())));
+        return new Layout(b, template, rotation, origin, template.getBoundingBox(settings, origin));
+    }
+
+    /** Generates and places a whole building (the preview command). */
+    public static Layout place(ServerLevel level, BuildingType type, long seed, BlockPos doorAt, Direction front, float weathering) {
+        Layout layout = layout(blueprint(type, seed, weathering), doorAt, front);
+        place(level, layout, type.processors(), weathering, seed, null);
+        return layout;
+    }
+
+    /** Places a laid-out building, or the part of it inside {@code limit} when that isn't null. */
+    public static void place(ServerLevelAccessor level, Layout layout, ResourceKey<StructureProcessorList> processorList,
+            float weathering, long seed, BoundingBox limit) {
+        StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(layout.rotation());
+        if (limit != null) {
+            settings.setBoundingBox(limit);
+        }
         StructureProcessorList list = level.registryAccess().registryOrThrow(Registries.PROCESSOR_LIST).get(processorList);
         if (list != null) {
             list.list().forEach(settings::addProcessor);
@@ -60,19 +95,16 @@ public final class BuildingPlacer {
         if (weathering > 0) {
             settings.addProcessor(new WeatheringProcessor(weathering, weathering));
         }
-        BlockPos min = b.min();
-        BlockPos origin = doorAt.subtract(StructureTemplate.calculateRelativePosition(settings, b.door().subtract(min)));
-        Placed placed = new Placed(origin, template.getBoundingBox(settings, origin), settings, b);
-        int floorY = placed.world(new BlockPos(b.door().getX(), 0, b.door().getZ())).getY();
-
-        clear(level, placed.box(), floorY);
-        template.placeInWorld(level, origin, origin, settings, RandomSource.create(seed), Block.UPDATE_CLIENTS);
-        for (Map.Entry<BlockPos, BlockState> e : b.blocks().entrySet()) {
+        clear(level, layout.clearedBox(), layout.floorY(), limit);
+        layout.template().placeInWorld(level, layout.origin(), layout.origin(), settings, RandomSource.create(seed), Block.UPDATE_CLIENTS);
+        for (Map.Entry<BlockPos, BlockState> e : layout.blueprint().blocks().entrySet()) {
             if (e.getKey().getY() == 0 && e.getValue().isSolid()) {
-                footing(level, placed.world(e.getKey()));
+                BlockPos top = layout.world(e.getKey());
+                if (limit == null || limit.isInside(top)) {
+                    footing(level, top);
+                }
             }
         }
-        return placed;
     }
 
     /** The rotation that turns a blueprint's front (north) to face {@code front}. */
@@ -85,14 +117,14 @@ public final class BuildingPlacer {
         };
     }
 
-    /** Clears everything above the floor inside the box (plus one block round it), and a few blocks higher for treetops. */
-    private static void clear(ServerLevel level, BoundingBox box, int floorY) {
+    /** Clears everything above the floor inside the box. */
+    private static void clear(ServerLevelAccessor level, BoundingBox box, int floorY, BoundingBox limit) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (int x = box.minX() - 1; x <= box.maxX() + 1; x++) {
-            for (int z = box.minZ() - 1; z <= box.maxZ() + 1; z++) {
-                for (int y = floorY + 1; y <= box.maxY() + 4; y++) {
+        for (int x = box.minX(); x <= box.maxX(); x++) {
+            for (int z = box.minZ(); z <= box.maxZ(); z++) {
+                for (int y = floorY + 1; y <= box.maxY(); y++) {
                     pos.set(x, y, z);
-                    if (!level.getBlockState(pos).isAir()) {
+                    if ((limit == null || limit.isInside(pos)) && !level.getBlockState(pos).isAir()) {
                         level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                     }
                 }
@@ -101,7 +133,7 @@ public final class BuildingPlacer {
     }
 
     /** Extends the block at {@code top} downward until it meets solid ground. */
-    private static void footing(ServerLevel level, BlockPos top) {
+    private static void footing(ServerLevelAccessor level, BlockPos top) {
         BlockState state = level.getBlockState(top);
         if (!state.isSolid() || state.hasBlockEntity()) {
             return;

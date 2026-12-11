@@ -4,6 +4,15 @@ import dev.bobquest.Bobquest;
 import dev.bobquest.structure.gen.Blueprint;
 import dev.bobquest.structure.gen.BuildingPlacer;
 import dev.bobquest.structure.gen.BuildingType;
+import dev.bobquest.structure.gen.GeneratedBuildingPiece;
+import dev.bobquest.discovery.Discovery;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import dev.bobquest.structure.gen.Ruin;
 import net.minecraft.util.RandomSource;
 import net.minecraft.core.BlockPos;
@@ -139,6 +148,83 @@ public class GeneratedBuildingTests {
         }
         helper.assertTrue(chests > 0, "the cottage has a chest");
         helper.succeed();
+    }
+
+    /** Generated places in world generation: one building each, its floor at the ground under its door, on gentle ground. */
+    @GameTest(template = "empty")
+    public static void generatedPlacesStandOnGoodSites(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        ChunkGenerator generator = level.getChunkSource().getGenerator();
+        ChunkPos here = new ChunkPos(helper.absolutePos(BlockPos.ZERO));
+        for (String name : List.of("homestead", "ruined_watchtower")) {
+            ResourceKey<Structure> key = ResourceKey.create(Registries.STRUCTURE, Bobquest.id(name));
+            Structure structure = registry.getOrThrow(key);
+            int valid = 0, tried = 60;
+            for (int i = 0; i < tried; i++) {
+                StructureStart start = structure.generate(level.registryAccess(), generator, generator.getBiomeSource(),
+                        level.getChunkSource().randomState(), level.getStructureManager(), level.getSeed(),
+                        new ChunkPos(here.x + i * 5, here.z - i * 4), 0, level, biome -> true);
+                if (!start.isValid()) {
+                    continue;
+                }
+                valid++;
+                helper.assertValueEqual(start.getPieces().size(), 1, name + " is one building");
+                var piece = (GeneratedBuildingPiece) start.getPieces().getFirst();
+                var layout = piece.layout();
+                BlockPos door = layout.world(layout.blueprint().door());
+                int ground = generator.getBaseHeight(door.getX(), door.getZ(), Heightmap.Types.WORLD_SURFACE_WG, level,
+                        level.getChunkSource().randomState());
+                helper.assertValueEqual(layout.floorY(), ground - 1, name + " floor replaces the ground at its door");
+                helper.assertTrue(registry.getHolderOrThrow(key).is(Discovery.DISCOVERABLE), name + " is a discoverable place");
+            }
+            helper.assertTrue(valid > 0, name + " finds somewhere to stand in " + tried + " tries");
+        }
+        helper.succeed();
+    }
+
+    /** World generation builds a piece one chunk at a time; the result matches building it whole. */
+    @GameTest(template = "empty_pair")
+    public static void chunkByChunkMatchesWhole(GameTestHelper helper) {
+        helper.forEveryBlockInStructure(pos -> {
+            if (pos.getY() <= 2) {
+                helper.setBlock(pos, Blocks.STONE);
+            }
+        });
+        ServerLevel level = helper.getLevel();
+        long seed = 5;
+        BlockPos doorA = helper.absolutePos(new BlockPos(10, 3, 2)), doorB = helper.absolutePos(new BlockPos(30, 3, 2));
+        GeneratedBuildingPiece a = piece(BuildingType.HOUSE, seed, doorA), b = piece(BuildingType.HOUSE, seed, doorB);
+        ChunkGenerator generator = level.getChunkSource().getGenerator();
+        a.postProcess(level, level.structureManager(), generator, level.getRandom(), BoundingBox.infinite(), new ChunkPos(doorA), doorA);
+        int splitX = doorB.getX(), splitZ = doorB.getZ() + 4, big = 30_000_000;
+        for (int qx = 0; qx < 2; qx++) {
+            for (int qz = 0; qz < 2; qz++) {
+                BoundingBox quarter = new BoundingBox(qx == 0 ? -big : splitX, level.getMinBuildHeight(), qz == 0 ? -big : splitZ,
+                        qx == 0 ? splitX - 1 : big, level.getMaxBuildHeight(), qz == 0 ? splitZ - 1 : big);
+                b.postProcess(level, level.structureManager(), generator, level.getRandom(), quarter, new ChunkPos(doorB), doorB);
+            }
+        }
+        List<String> differences = new ArrayList<>();
+        for (int x = 0; x < 20; x++) {
+            for (int y = 0; y < 26; y++) {
+                for (int z = 0; z < 20; z++) {
+                    var inA = helper.getBlockState(new BlockPos(x, y, z)).getBlock();
+                    var inB = helper.getBlockState(new BlockPos(x + 20, y, z)).getBlock();
+                    if (inA != inB && inA != Blocks.STRUCTURE_BLOCK) {
+                        differences.add(x + "," + y + "," + z + " " + inA + " vs " + inB);
+                    }
+                }
+            }
+        }
+        helper.assertTrue(differences.isEmpty(), differences.size() + " differences, first: " + differences.stream().limit(5).toList());
+        helper.assertTrue(helper.getBlockState(new BlockPos(10, 3, 3)).getBlock() instanceof DoorBlock, "the house is there");
+        helper.succeed();
+    }
+
+    private static GeneratedBuildingPiece piece(BuildingType type, long seed, BlockPos doorAt) {
+        var layout = BuildingPlacer.layout(BuildingPlacer.blueprint(type, seed, 0), doorAt, Direction.NORTH);
+        return new GeneratedBuildingPiece(type, seed, doorAt, Direction.NORTH, 0, type.processors(), layout);
     }
 
     // Walking: a spot is standable if it and the block above are open and there is floor or a ladder.
