@@ -6,17 +6,28 @@ import dev.bobquest.Bobquest;
 import dev.bobquest.skill.PlacedBlocks;
 import dev.bobquest.skill.SkillData;
 import net.neoforged.bus.api.IEventBus;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.network.payload.SyncAttachmentsPayload;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 public final class ModAttachments {
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Bobquest.MODID);
 
-    /** Player skill XP. copyOnDeath = no death penalty. */
+    /**
+     * Player skill XP and perks. copyOnDeath = no death penalty. Synced only to the
+     * player it belongs to, so speed perks also apply on their client.
+     * After changing it in place, call {@code player.syncData(SKILLS.get())}.
+     */
     public static final Supplier<AttachmentType<SkillData>> SKILLS = ATTACHMENTS.register("skills",
-            () -> AttachmentType.builder(SkillData::new).serialize(SkillData.CODEC).copyOnDeath().build());
+            () -> AttachmentType.builder(SkillData::new)
+                    .serialize(SkillData.CODEC)
+                    .copyOnDeath()
+                    .sync(ModAttachments::syncsToOwner, SkillData.STREAM_CODEC)
+                    .build());
 
     /** Per-chunk record of player-placed and fluid-made blocks. */
     public static final Supplier<AttachmentType<PlacedBlocks>> PLACED_BLOCKS = ATTACHMENTS.register("placed_blocks",
@@ -29,5 +40,13 @@ public final class ModAttachments {
 
     public static void register(IEventBus modBus) {
         ATTACHMENTS.register(modBus);
+    }
+
+    /**
+     * Skill data goes only to its own player. GameTest mock players have a fake connection
+     * that refuses mod payloads, so they are skipped.
+     */
+    private static boolean syncsToOwner(IAttachmentHolder holder, ServerPlayer to) {
+        return holder == to && to.connection != null && to.connection.hasChannel(SyncAttachmentsPayload.TYPE);
     }
 }

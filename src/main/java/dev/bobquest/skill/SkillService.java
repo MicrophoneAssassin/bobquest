@@ -1,20 +1,35 @@
 package dev.bobquest.skill;
 
 import dev.bobquest.Config;
+import dev.bobquest.perk.Perks;
 import dev.bobquest.registry.ModAttachments;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
 
 /** Grants skill XP and tells the player about it. */
 public final class SkillService {
     private SkillService() {
     }
 
-    public static SkillData data(ServerPlayer player) {
+    /** Capstone perks give +25% XP in their skill. */
+    public static final double CAPSTONE_XP_BONUS = 1.25;
+
+    /** Works on both sides: the client has its own player's data through sync. */
+    public static SkillData data(Player player) {
         return player.getData(ModAttachments.SKILLS);
+    }
+
+    public static boolean hasPerk(Player player, String perkId) {
+        return data(player).hasPerk(perkId);
+    }
+
+    /** Call after changing a player's skill data in place, so their client sees it. */
+    public static void changed(ServerPlayer player) {
+        player.syncData(ModAttachments.SKILLS.get());
     }
 
     /**
@@ -22,11 +37,12 @@ public final class SkillService {
      * Returns the XP actually added (0 at max level or when the multiplier is 0).
      */
     public static long grant(ServerPlayer player, Skill skill, double baseXp) {
-        long amount = Math.round(baseXp * Config.SKILL_XP_MULTIPLIER.get());
+        SkillData data = data(player);
+        double bonus = data.hasPerk(Perks.capstone(skill).id()) ? CAPSTONE_XP_BONUS : 1.0;
+        long amount = Math.round(baseXp * bonus * Config.SKILL_XP_MULTIPLIER.get());
         if (amount <= 0) {
             return 0;
         }
-        SkillData data = data(player);
         long before = data.xp(skill);
         int levelBefore = data.level(skill);
         int perksBefore = data.perkPointsEarned();
@@ -36,6 +52,7 @@ public final class SkillService {
             return 0;
         }
 
+        changed(player);
         int levelAfter = data.level(skill);
         showProgress(player, skill, data, added);
         if (levelAfter > levelBefore) {
@@ -61,7 +78,8 @@ public final class SkillService {
         player.sendSystemMessage(Component.translatable("bobquest.level_up", skill.displayName(), level)
                 .withStyle(ChatFormatting.GOLD));
         if (newPerkPoints > 0) {
-            player.sendSystemMessage(Component.translatable("bobquest.perk_point", newPerkPoints, totalPerkPoints)
+            player.sendSystemMessage(Component.translatable("bobquest.perk_point", newPerkPoints,
+                            data(player).perkPointsUnspent())
                     .withStyle(ChatFormatting.YELLOW));
         }
         player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.75f, 1.0f);

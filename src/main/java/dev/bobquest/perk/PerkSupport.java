@@ -1,0 +1,127 @@
+package dev.bobquest.perk;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import dev.bobquest.registry.ModDataMaps;
+import dev.bobquest.skill.Skill;
+import dev.bobquest.skill.SkillXp;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** Shared helpers for perk effects. */
+public final class PerkSupport {
+    /** Blocks broken this tick that were natural (not placed by a player or made by fluids). */
+    private static final Set<GlobalPos> NATURAL_BREAKS = new HashSet<>();
+
+    /** Extra blocks to break at the end of the tick (vein miner, wide dig, timber). */
+    private static final List<Chain> PENDING_CHAINS = new ArrayList<>();
+
+    /** True while a chain is breaking blocks, so those breaks don't start more chains. */
+    private static boolean chaining;
+
+    /** Tests can force every perk chance to succeed (true) or fail (false). Null means random. */
+    public static Boolean forcedRolls = null;
+
+    private PerkSupport() {
+    }
+
+    private record Chain(ServerPlayer player, ItemStack tool, List<BlockPos> positions, Runnable after) {
+    }
+
+    // ---- Natural breaks: decided when the block breaks, read when its drops are made ----
+
+    public static void markNatural(ServerLevel level, BlockPos pos) {
+        NATURAL_BREAKS.add(GlobalPos.of(level.dimension(), pos.immutable()));
+    }
+
+    public static boolean consumeNatural(ServerLevel level, BlockPos pos) {
+        return NATURAL_BREAKS.remove(GlobalPos.of(level.dimension(), pos));
+    }
+
+    // ---- Chain breaking ----
+
+    public static boolean isChaining() {
+        return chaining;
+    }
+
+    /**
+     * Breaks the positions at the end of this tick, as the player with the tool they hold now.
+     * Waiting lets the block that started the chain finish breaking first, with its own drops.
+     * Each chained block goes through the normal break path: XP, drops and tool wear all apply.
+     */
+    public static void queueChain(ServerPlayer player, List<BlockPos> positions, Runnable after) {
+        if (!positions.isEmpty() || after != null) {
+            PENDING_CHAINS.add(new Chain(player, player.getMainHandItem(), positions, after));
+        }
+    }
+
+    /** Runs queued chains, then forgets this tick's natural breaks. Called at the end of each server tick. */
+    public static void endOfTick() {
+        while (!PENDING_CHAINS.isEmpty()) {
+            List<Chain> chains = new ArrayList<>(PENDING_CHAINS);
+            PENDING_CHAINS.clear();
+            for (Chain chain : chains) {
+                run(chain);
+            }
+        }
+        NATURAL_BREAKS.clear();
+    }
+
+    private static void run(Chain chain) {
+        ServerPlayer player = chain.player();
+        if (player.isRemoved()) {
+            return;
+        }
+        chaining = true;
+        try {
+            for (BlockPos pos : chain.positions()) {
+                if (player.getMainHandItem() != chain.tool() || nearlyBroken(chain.tool())) {
+                    break;
+                }
+                player.gameMode.destroyBlock(pos);
+            }
+            if (chain.after() != null) {
+                chain.after().run();
+            }
+        } finally {
+            chaining = false;
+        }
+    }
+
+    /** Chains stop one use before a tool would break, so perks never destroy a tool. */
+    private static boolean nearlyBroken(ItemStack tool) {
+        return tool.isDamageableItem() && tool.getDamageValue() >= tool.getMaxDamage() - 1;
+    }
+
+    // ---- Block helpers ----
+
+    /** The skill a block gives XP to, or null. */
+    public static Skill skillOf(BlockState state) {
+        SkillXp xp = state.getBlockHolder().getData(ModDataMaps.BLOCK_XP);
+        return xp == null ? null : xp.skill();
+    }
+
+    // ---- Chances and drops ----
+
+    public static boolean roll(RandomSource random, double chance) {
+        if (forcedRolls != null) {
+            return forcedRolls;
+        }
+        return random.nextDouble() < chance;
+    }
+
+    public static ItemEntity dropAt(ServerLevel level, BlockPos pos, ItemStack stack) {
+        ItemEntity item = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack);
+        item.setDefaultPickUpDelay();
+        return item;
+    }
+}

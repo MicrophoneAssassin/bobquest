@@ -33,5 +33,14 @@ XP sources so far: Mining and Woodcutting (block values in `data/bobquest/data_m
 | `/bobquest skill addxp <player> <skill> <xp>` | Operators | Add raw XP |
 | `/bobquest reset <player>` | Operators | Wipe a player's skills |
 | `/bobquest xprate [multiplier]` | Operators | Show or change the XP multiplier live (10 = 10x faster) |
+| `/bobquest perks [player]` | Anyone (self), operators (others) | List unlocked perks and unspent points |
+| `/bobquest perk tree <skill>` | Anyone | Show a skill's perk tree; click a perk to unlock it |
+| `/bobquest perk info <perk>` | Anyone | Show what a perk does and what it needs |
+| `/bobquest perk unlock <perk>` | Anyone | Spend a perk point |
+| `/bobquest perk reset [player]` | Operators | Refund all of a player's perk points |
 
 Built from the official NeoForge MDK (see `TEMPLATE_LICENSE.txt`).
+
+## Perks
+
+Each skill has a tree of 9 perks. You earn 1 perk point for every 10 levels in any skill. A perk needs its skill level and any one connected perk below it. Every capstone gives +25% XP in its skill. All Mining and Woodcutting perk effects work; the other trees' effects are still to come. The full list is in [docs/PERKS.md](docs/PERKS.md).

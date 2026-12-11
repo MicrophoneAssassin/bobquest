@@ -121,6 +121,7 @@ public final class BobquestCommand {
         Skill skill = getSkill(ctx);
         int level = IntegerArgumentType.getInteger(ctx, "level");
         SkillService.data(player).setLevel(skill, level);
+        SkillService.changed(player);
         ctx.getSource().sendSuccess(() -> Component.translatable("bobquest.command.set",
                 player.getDisplayName(), skill.displayName(), level), true);
         return 1;
@@ -132,6 +133,7 @@ public final class BobquestCommand {
         long xp = LongArgumentType.getLong(ctx, "xp");
         SkillData data = SkillService.data(player);
         data.setXp(skill, data.xp(skill) + xp);
+        SkillService.changed(player);
         ctx.getSource().sendSuccess(() -> Component.translatable("bobquest.command.addxp",
                 xp, skill.displayName(), player.getDisplayName(), data.level(skill)), true);
         return 1;
@@ -140,6 +142,7 @@ public final class BobquestCommand {
     private static int reset(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
         SkillService.data(player).reset();
+        SkillService.changed(player);
         ctx.getSource().sendSuccess(() -> Component.translatable("bobquest.command.reset", player.getDisplayName()), true);
         return 1;
     }

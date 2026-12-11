@@ -1,6 +1,9 @@
 package dev.bobquest.skill;
 
 import dev.bobquest.Bobquest;
+import dev.bobquest.perk.MiningPerks;
+import dev.bobquest.perk.PerkSupport;
+import dev.bobquest.perk.WoodcuttingPerks;
 import dev.bobquest.registry.ModAttachments;
 import dev.bobquest.registry.ModDataMaps;
 import net.minecraft.core.BlockPos;
@@ -56,6 +59,10 @@ public final class SkillEvents {
         if (reward != null && reward.xp() > 0 && player.hasCorrectToolForDrops(state)) {
             SkillService.grant(player, reward.skill(), reward.xp());
         }
+        // Natural blocks get perk effects: drop bonuses when the drops are made, and chains.
+        PerkSupport.markNatural(level, pos);
+        MiningPerks.onNaturalBreak(player, level, pos, state);
+        WoodcuttingPerks.onNaturalBreak(player, level, pos, state);
     }
 
     @SubscribeEvent
