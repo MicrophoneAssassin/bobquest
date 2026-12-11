@@ -1,4 +1,4 @@
-package dev.mcrpg;
+package dev.bobquest;
 
 import org.slf4j.Logger;
 
@@ -11,18 +11,18 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 
-@Mod(McRpg.MODID)
-public class McRpg {
-    public static final String MODID = "mcrpg";
+@Mod(Bobquest.MODID)
+public class Bobquest {
+    public static final String MODID = "bobquest";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public McRpg(IEventBus modEventBus, ModContainer modContainer) {
+    public Bobquest(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::commonSetup);
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
-        LOGGER.info("Minecraft RPG loaded");
+        LOGGER.info("Bobquest loaded");
     }
 
     public static ResourceLocation id(String path) {

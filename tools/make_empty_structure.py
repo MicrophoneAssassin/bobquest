@@ -1,4 +1,4 @@
-"""Writes a 3x3x3 all-air structure template used by GameTests (data/mcrpg/structure/empty.nbt)."""
+"""Writes a 3x3x3 all-air structure template used by GameTests (data/bobquest/structure/empty.nbt)."""
 import gzip, struct, sys
 
 def s(v): b = v.encode(); return struct.pack('>H', len(b)) + b

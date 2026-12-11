@@ -1,4 +1,4 @@
-package dev.mcrpg;
+package dev.bobquest;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 
