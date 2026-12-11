@@ -2,6 +2,7 @@ package dev.bobquest.registry;
 
 import dev.bobquest.Bobquest;
 import dev.bobquest.alchemy.IngredientEffect;
+import dev.bobquest.cooking.MealBuff;
 import dev.bobquest.skill.SkillXp;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Item;
@@ -28,11 +29,16 @@ public final class ModDataMaps {
                     .synced(IngredientEffect.CODEC, false)
                     .build();
 
+    /** data/bobquest/data_maps/item/meal_buff.json: foods that give a meal buff when eaten. */
+    public static final DataMapType<Item, MealBuff> MEAL_BUFF =
+            DataMapType.builder(Bobquest.id("meal_buff"), Registries.ITEM, MealBuff.CODEC).build();
+
     private ModDataMaps() {
     }
 
     public static void register(RegisterDataMapTypesEvent event) {
         event.register(BLOCK_XP);
         event.register(INGREDIENT);
+        event.register(MEAL_BUFF);
     }
 }

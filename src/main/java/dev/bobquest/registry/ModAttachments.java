@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 
 import dev.bobquest.Bobquest;
 import dev.bobquest.alchemy.AlchemyData;
+import dev.bobquest.cooking.CookingData;
 import dev.bobquest.skill.PlacedBlocks;
 import dev.bobquest.skill.SkillData;
 import net.neoforged.bus.api.IEventBus;
@@ -36,6 +37,13 @@ public final class ModAttachments {
                     .serialize(AlchemyData.CODEC)
                     .copyOnDeath()
                     .sync(ModAttachments::syncsToOwner, AlchemyData.STREAM_CODEC)
+                    .build());
+
+    /** Meals a player has cooked and their current meal buffs. Kept on death; only the server needs it. */
+    public static final Supplier<AttachmentType<CookingData>> COOKING = ATTACHMENTS.register("cooking",
+            () -> AttachmentType.builder(CookingData::new)
+                    .serialize(CookingData.CODEC)
+                    .copyOnDeath()
                     .build());
 
     /** Per-chunk record of player-placed and fluid-made blocks. */

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "bobquest:block/cooking_pot"
+    },
+    "stage=1": {
+      "model": "bobquest:block/cooking_pot_filled"
+    },
+    "stage=2": {
+      "model": "bobquest:block/cooking_pot_ready"
+    }
+  }
+}

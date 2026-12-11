@@ -17,6 +17,9 @@ Minecraft sources for looking up vanilla code: `build/moddev/artifacts/neoforge-
 
 - `skill/`: skills, the XP curve, per-player data (`ModAttachments.SKILLS`) and `SkillEvents`, which holds every XP source and its constants.
 - `perk/`: one `<Skill>Perks` class per tree. `PerkSupport` has shared helpers: `later()` runs a job at the end of the tick, `roll()` (forced to succeed when `forcedRolls` is set in tests), `dropAt`, `smelted`, `keepModifier`.
+- `alchemy/`: ingredient alchemy. Ingredients and their one effect are the `ingredient` item data map; `AlchemyBrewing` is an `IBrewingRecipe` for the vanilla brewing stand, and ingredient potions store their recipe in custom data so each brewing step rebuilds them. Potion perks apply when a potion is taken out of the stand (`PlayerBrewedPotionEvent`), once per potion.
+- `cooking/`: the cooking pot block, its `bobquest:cooking_pot` recipe type (`data/bobquest/recipe/`), and meal buffs (the `meal_buff` item data map, tracked per player in `ModAttachments.COOKING`).
+- `registry/`: blocks, items, block entities, recipe types, potions, attachments and data maps.
 - `mixin/` + `src/main/resources/bobquest.mixins.json`: only for places NeoForge has no event (anvil, enchanting table, smithing table). `AnvilScreenMixin` is client-only and can't be covered by GameTests.
 - `test/`: GameTests, one class per group of skills.
 - `tools/perks.py`: the single source of truth for perks. Set a perk's `active` flag to `True` there once its effect is built, then rerun it.

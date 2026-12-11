@@ -1,0 +1,20 @@
+{
+  "type": "bobquest:cooking_pot",
+  "ingredients": [
+    {
+      "item": "minecraft:mutton"
+    },
+    {
+      "item": "minecraft:potato"
+    },
+    {
+      "item": "minecraft:brown_mushroom"
+    }
+  ],
+  "result": {
+    "id": "bobquest:miners_broth",
+    "count": 1
+  },
+  "cooking_time": 200,
+  "xp": 60
+}

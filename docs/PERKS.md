@@ -201,12 +201,12 @@ Side A: **Chef**. Side B: **Provisioner**.
 
 | Slot | Level | Perk | Unlocked from | Effect | Active |
 | --- | --- | --- | --- | --- | --- |
-| Root | 0 | Home Cook | (start) | Meal buffs last 10% longer. | Not yet |
-| A1 | 10 | Gourmet | Home Cook | Meal buffs are one level stronger. | Not yet |
-| B1 | 10 | Preserver | Home Cook | Food fills you up 20% more. | Not yet |
-| A2 | 20 | Feast | Gourmet | Meals also buff party members standing nearby. | Not yet |
-| Middle | 20 | Sous Chef | Gourmet or Preserver | Cooking stations work twice as fast for you. | Not yet |
-| B2 | 20 | Iron Stomach | Preserver | Raw and rotten food can't make you sick. | Not yet |
-| A3 | 30 | Signature Dish | Feast or Sous Chef | Your favorite meal's buff lasts until you die. | Not yet |
-| B3 | 30 | Trail Rations | Sous Chef or Iron Stomach | You get hungry 15% slower. | Not yet |
-| Capstone | 50 | Master Chef | Signature Dish or Trail Rations | +25% Cooking XP, and you can have two meal buffs at once. | Not yet |
+| Root | 0 | Home Cook | (start) | Meal buffs last 10% longer. | Yes |
+| A1 | 10 | Gourmet | Home Cook | Meal buffs are one level stronger. | Yes |
+| B1 | 10 | Preserver | Home Cook | Food fills you up 20% more. | Yes |
+| A2 | 20 | Feast | Gourmet | Meals you eat also buff players within 8 blocks. | Yes |
+| Middle | 20 | Sous Chef | Gourmet or Preserver | Cooking pots you fill cook twice as fast. | Yes |
+| B2 | 20 | Iron Stomach | Preserver | Raw and rotten food can't make you sick. | Yes |
+| A3 | 30 | Signature Dish | Feast or Sous Chef | The buff from your most-cooked meal lasts until you die. | Yes |
+| B3 | 30 | Trail Rations | Sous Chef or Iron Stomach | You get hungry 15% slower. | Yes |
+| Capstone | 50 | Master Chef | Signature Dish or Trail Rations | +25% Cooking XP, and you can have two meal buffs at once. | Yes |

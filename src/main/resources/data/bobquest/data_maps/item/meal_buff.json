@@ -1,0 +1,68 @@
+{
+  "values": {
+    "bobquest:hearty_stew": {
+      "effect": "minecraft:health_boost",
+      "seconds": 480
+    },
+    "bobquest:miners_broth": {
+      "effect": "minecraft:haste",
+      "seconds": 480
+    },
+    "bobquest:seaside_chowder": {
+      "effect": "minecraft:luck",
+      "seconds": 480
+    },
+    "bobquest:hunters_ragout": {
+      "effect": "minecraft:speed",
+      "seconds": 480
+    },
+    "bobquest:foragers_salad": {
+      "effect": "minecraft:regeneration",
+      "seconds": 90
+    },
+    "bobquest:spiced_pork": {
+      "effect": "minecraft:strength",
+      "seconds": 300
+    },
+    "bobquest:honey_chicken": {
+      "effect": "minecraft:resistance",
+      "seconds": 300
+    },
+    "bobquest:glowberry_porridge": {
+      "effect": "minecraft:night_vision",
+      "seconds": 480
+    },
+    "bobquest:fireroot_chili": {
+      "effect": "minecraft:fire_resistance",
+      "seconds": 480
+    },
+    "bobquest:kelp_noodle_soup": {
+      "effect": "minecraft:water_breathing",
+      "seconds": 480
+    },
+    "minecraft:mushroom_stew": {
+      "effect": "minecraft:regeneration",
+      "seconds": 20
+    },
+    "minecraft:beetroot_soup": {
+      "effect": "minecraft:absorption",
+      "seconds": 120
+    },
+    "minecraft:rabbit_stew": {
+      "effect": "minecraft:speed",
+      "seconds": 180
+    },
+    "minecraft:pumpkin_pie": {
+      "effect": "minecraft:luck",
+      "seconds": 180
+    },
+    "minecraft:cookie": {
+      "effect": "minecraft:haste",
+      "seconds": 60
+    },
+    "minecraft:cooked_salmon": {
+      "effect": "minecraft:dolphins_grace",
+      "seconds": 30
+    }
+  }
+}

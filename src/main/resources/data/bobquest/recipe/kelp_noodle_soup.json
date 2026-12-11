@@ -1,0 +1,20 @@
+{
+  "type": "bobquest:cooking_pot",
+  "ingredients": [
+    {
+      "item": "minecraft:dried_kelp"
+    },
+    {
+      "tag": "c:foods/raw_fish"
+    },
+    {
+      "item": "minecraft:egg"
+    }
+  ],
+  "result": {
+    "id": "bobquest:kelp_noodle_soup",
+    "count": 1
+  },
+  "cooking_time": 200,
+  "xp": 60
+}

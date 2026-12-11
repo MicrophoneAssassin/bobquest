@@ -4,6 +4,8 @@ import dev.bobquest.Bobquest;
 import dev.bobquest.alchemy.Alchemy;
 import dev.bobquest.alchemy.AlchemyBrewing;
 import dev.bobquest.alchemy.IngredientEffect;
+import dev.bobquest.cooking.CookingPotRecipe;
+import dev.bobquest.cooking.Meals;
 import dev.bobquest.perk.AlchemyPerks;
 import dev.bobquest.perk.FarmingPerks;
 import dev.bobquest.perk.FishingPerks;
@@ -82,6 +84,10 @@ public final class SkillEvents {
     static final double NEW_POTION_XP = 100.0;
     /** Alchemy XP for learning an ingredient's effect. */
     static final double DISCOVER_XP = 50.0;
+    /** Cooking XP per food item taken out of a furnace or smoker. Pot meals give the XP in their recipe. */
+    static final double SMELT_FOOD_XP = 5.0;
+    /** Cooking bonus the first time a player cooks each pot meal. */
+    static final double NEW_MEAL_XP = 100.0;
     /** Mobs from monster spawners give a quarter of the XP. */
     static final double SPAWNER_MOB_FACTOR = 0.25;
 
@@ -206,8 +212,23 @@ public final class SkillEvents {
     @SubscribeEvent
     static void onSmelted(PlayerEvent.ItemSmeltedEvent event) {
         ItemStack smelted = event.getSmelting();
-        if (event.getEntity() instanceof ServerPlayer player && earnsXp(player) && smelted.is(Tags.Items.INGOTS)) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !earnsXp(player)) {
+            return;
+        }
+        if (smelted.is(Tags.Items.INGOTS)) {
             SkillService.grant(player, Skill.SMITHING, SMELT_INGOT_XP * smelted.getCount());
+        } else if (smelted.has(DataComponents.FOOD)) {
+            SkillService.grant(player, Skill.COOKING, SMELT_FOOD_XP * smelted.getCount());
+        }
+    }
+
+    // ---- Cooking ----
+
+    /** A cooking pot finished a batch that this player started. */
+    public static void onPotCooked(ServerPlayer player, CookingPotRecipe recipe, ItemStack meal) {
+        boolean first = Meals.data(player).countCooked(meal.getItem());
+        if (earnsXp(player)) {
+            SkillService.grant(player, Skill.COOKING, recipe.xp() + (first ? NEW_MEAL_XP : 0));
         }
     }
 

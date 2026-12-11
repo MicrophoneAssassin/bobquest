@@ -1,0 +1,74 @@
+package dev.bobquest.registry;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.function.Supplier;
+
+import dev.bobquest.Bobquest;
+import dev.bobquest.cooking.CookingPotBlock;
+import dev.bobquest.cooking.CookingPotBlockEntity;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Blocks, items and block entities. */
+public final class ModBlocks {
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Bobquest.MODID);
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Bobquest.MODID);
+    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Bobquest.MODID);
+
+    public static final DeferredBlock<CookingPotBlock> COOKING_POT = BLOCKS.register("cooking_pot",
+            () -> new CookingPotBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE)
+                    .strength(2.0f, 6.0f)
+                    .requiresCorrectToolForDrops()
+                    .sound(SoundType.COPPER)
+                    .noOcclusion()));
+    public static final DeferredItem<BlockItem> COOKING_POT_ITEM = ITEMS.registerSimpleBlockItem(COOKING_POT);
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<CookingPotBlockEntity>> COOKING_POT_ENTITY = BLOCK_ENTITIES.register("cooking_pot",
+            () -> BlockEntityType.Builder.of(CookingPotBlockEntity::new, COOKING_POT.get()).build(null));
+
+    /** Pot meals, by id. Their buffs are in data/bobquest/data_maps/item/meal_buff.json. */
+    public static final Map<String, DeferredItem<Item>> MEALS = new LinkedHashMap<>();
+
+    static {
+        for (String meal : new String[] {"hearty_stew", "miners_broth", "seaside_chowder", "hunters_ragout", "foragers_salad",
+                "spiced_pork", "honey_chicken", "glowberry_porridge", "fireroot_chili", "kelp_noodle_soup"}) {
+            MEALS.put(meal, ITEMS.registerSimpleItem(meal, new Item.Properties().stacksTo(16)
+                    .food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.8f).build())));
+        }
+    }
+
+    private ModBlocks() {
+    }
+
+    public static void register(IEventBus modBus) {
+        BLOCKS.register(modBus);
+        ITEMS.register(modBus);
+        BLOCK_ENTITIES.register(modBus);
+        modBus.addListener(ModBlocks::addToCreativeTabs);
+    }
+
+    private static void addToCreativeTabs(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
+            event.accept(COOKING_POT_ITEM, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+        } else if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
+            MEALS.values().forEach(meal -> event.accept(meal, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS));
+        }
+    }
+}

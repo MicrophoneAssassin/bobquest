@@ -1,0 +1,20 @@
+{
+  "type": "bobquest:cooking_pot",
+  "ingredients": [
+    {
+      "item": "minecraft:porkchop"
+    },
+    {
+      "item": "minecraft:beetroot"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "result": {
+    "id": "bobquest:spiced_pork",
+    "count": 1
+  },
+  "cooking_time": 200,
+  "xp": 60
+}

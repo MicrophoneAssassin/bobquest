@@ -215,15 +215,15 @@ public final class PerkList {
             new Perk(ALCHEMY_PURITY, Skill.ALCHEMY, PerkSlot.A3, true),
             new Perk(ALCHEMY_TOXICOLOGY, Skill.ALCHEMY, PerkSlot.B3, true),
             new Perk(ALCHEMY_GRAND_ALCHEMIST, Skill.ALCHEMY, PerkSlot.CAP, true),
-            new Perk(COOKING_HOME_COOK, Skill.COOKING, PerkSlot.ROOT, false),
-            new Perk(COOKING_GOURMET, Skill.COOKING, PerkSlot.A1, false),
-            new Perk(COOKING_PRESERVER, Skill.COOKING, PerkSlot.B1, false),
-            new Perk(COOKING_FEAST, Skill.COOKING, PerkSlot.A2, false),
-            new Perk(COOKING_SOUS_CHEF, Skill.COOKING, PerkSlot.MID, false),
-            new Perk(COOKING_IRON_STOMACH, Skill.COOKING, PerkSlot.B2, false),
-            new Perk(COOKING_SIGNATURE_DISH, Skill.COOKING, PerkSlot.A3, false),
-            new Perk(COOKING_TRAIL_RATIONS, Skill.COOKING, PerkSlot.B3, false),
-            new Perk(COOKING_MASTER_CHEF, Skill.COOKING, PerkSlot.CAP, false)
+            new Perk(COOKING_HOME_COOK, Skill.COOKING, PerkSlot.ROOT, true),
+            new Perk(COOKING_GOURMET, Skill.COOKING, PerkSlot.A1, true),
+            new Perk(COOKING_PRESERVER, Skill.COOKING, PerkSlot.B1, true),
+            new Perk(COOKING_FEAST, Skill.COOKING, PerkSlot.A2, true),
+            new Perk(COOKING_SOUS_CHEF, Skill.COOKING, PerkSlot.MID, true),
+            new Perk(COOKING_IRON_STOMACH, Skill.COOKING, PerkSlot.B2, true),
+            new Perk(COOKING_SIGNATURE_DISH, Skill.COOKING, PerkSlot.A3, true),
+            new Perk(COOKING_TRAIL_RATIONS, Skill.COOKING, PerkSlot.B3, true),
+            new Perk(COOKING_MASTER_CHEF, Skill.COOKING, PerkSlot.CAP, true)
     );
 
     private PerkList() {

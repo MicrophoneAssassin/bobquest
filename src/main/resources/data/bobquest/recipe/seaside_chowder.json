@@ -1,0 +1,20 @@
+{
+  "type": "bobquest:cooking_pot",
+  "ingredients": [
+    {
+      "tag": "c:foods/raw_fish"
+    },
+    {
+      "item": "minecraft:potato"
+    },
+    {
+      "item": "minecraft:kelp"
+    }
+  ],
+  "result": {
+    "id": "bobquest:seaside_chowder",
+    "count": 1
+  },
+  "cooking_time": 200,
+  "xp": 60
+}

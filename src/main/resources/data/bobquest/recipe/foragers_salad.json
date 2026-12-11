@@ -1,0 +1,20 @@
+{
+  "type": "bobquest:cooking_pot",
+  "ingredients": [
+    {
+      "item": "minecraft:sweet_berries"
+    },
+    {
+      "item": "minecraft:beetroot"
+    },
+    {
+      "item": "minecraft:dandelion"
+    }
+  ],
+  "result": {
+    "id": "bobquest:foragers_salad",
+    "count": 1
+  },
+  "cooking_time": 200,
+  "xp": 60
+}

@@ -13,6 +13,7 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 
 import dev.bobquest.Bobquest;
 import dev.bobquest.alchemy.Alchemy;
+import dev.bobquest.cooking.Meals;
 import dev.bobquest.Config;
 import dev.bobquest.skill.Skill;
 import dev.bobquest.skill.SkillCurve;
@@ -145,6 +146,7 @@ public final class BobquestCommand {
         SkillService.data(player).reset();
         Alchemy.data(player).reset();
         Alchemy.changed(player);
+        Meals.data(player).reset();
         SkillService.changed(player);
         ctx.getSource().sendSuccess(() -> Component.translatable("bobquest.command.reset", player.getDisplayName()), true);
         return 1;
