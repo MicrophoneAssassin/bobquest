@@ -24,7 +24,21 @@ Design plan: https://claude.ai/artifact/EJcJthC91JSrahH1BfvGC3
 
 12 skills level from 1 to 50 by doing: Blades, Axes, Archery, Defense, Mining, Woodcutting, Farming, Fishing, Smithing, Enchanting, Alchemy and Cooking. Mastering one takes about 20 hours of focused play (about 200,000 XP at about 10,000 XP an hour). Every 10 levels in any skill gives a perk point. There is no death penalty.
 
-XP sources so far: Mining and Woodcutting (block values in `data/bobquest/data_maps/block/block_xp.json`, editable by datapack) and Blades and Axes (melee damage plus a kill bonus). Blocks placed by players or made by lava and water give no XP, and mobs from spawners give a quarter.
+Where XP comes from:
+
+| Skill | XP from |
+| --- | --- |
+| Blades, Axes | Melee damage with a sword or axe, plus a bonus for the kill based on the mob's health |
+| Archery | Arrow and bow damage, plus a kill bonus |
+| Defense | Damage from mobs that you block with a shield, absorb with armor or take |
+| Mining, Woodcutting | Breaking natural blocks; values in `data/bobquest/data_maps/block/block_xp.json`, editable by datapack |
+| Farming | Harvesting grown crops (even ones you planted), melons and pumpkins, and breeding animals |
+| Fishing | Each catch: fish, treasure or junk |
+| Smithing | Crafting gear (more for better materials), taking ingots from a furnace, anvil repairs, netherite upgrades and armor trims |
+| Enchanting | The enchanting table (10 per level of the option you pick) and anvil jobs that change enchantments |
+| Alchemy, Cooking | Not built yet |
+
+Blocks placed by players or made by lava and water give no XP, mobs from spawners give a quarter, and creative mode gives none.
 
 ## In-game commands
 
@@ -41,8 +55,14 @@ XP sources so far: Mining and Woodcutting (block values in `data/bobquest/data_m
 | `/bobquest perk unlock <perk>` | Anyone | Spend a perk point |
 | `/bobquest perk reset [player]` | Operators | Refund all of a player's perk points |
 
-Built from the official NeoForge MDK (see `TEMPLATE_LICENSE.txt`).
-
 ## Perks
 
 Each skill has a tree of 9 perks. You earn 1 perk point for every 10 levels in any skill. A perk needs its skill level and any one connected perk below it. Every capstone gives +25% XP in its skill. All perks work except Alchemy and Cooking, which are still to come. Crafted gear can roll Fine, Superior or Legendary quality with Smithing perks. The full list is in [docs/PERKS.md](docs/PERKS.md).
+
+Some perks change parts of vanilla that NeoForge has no hook for (anvil costs and limits, the enchanting table, the smithing table), using mixins in `src/main/java/dev/bobquest/mixin`.
+
+## Status
+
+Phase 1 (core framework) is in progress. Done: 10 of 12 skills with XP and all their perks, the perk system and commands, and 61 automated GameTests. Next: Alchemy and Cooking, whose perks lean on two features from the design plan, ingredient alchemy and meal buffs. After that: coins, discovery popups and the structure pipeline.
+
+Built from the official NeoForge MDK (see `TEMPLATE_LICENSE.txt`).

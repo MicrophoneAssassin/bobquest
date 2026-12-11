@@ -1,0 +1,41 @@
+# Bobquest: notes for working on the code
+
+Minecraft 1.21.1, NeoForge 21.1.268 (ModDevGradle), Java 21. Mod id `bobquest`, package `dev.bobquest`. Work goes straight onto `main` and is pushed to github.com/MicrophoneAssassin/bobquest.
+
+## Commands
+
+```powershell
+.\gradlew.bat compileJava          # quick check
+.\gradlew.bat runGameTestServer    # all GameTests; look for "All N required tests passed"
+.\gradlew.bat build                # jar in build/libs
+python tools/perks.py              # regenerate PerkList.java, perk lang entries and docs/PERKS.md
+```
+
+Minecraft sources for looking up vanilla code: `build/moddev/artifacts/neoforge-21.1.268-sources.jar`.
+
+## Layout
+
+- `skill/`: skills, the XP curve, per-player data (`ModAttachments.SKILLS`) and `SkillEvents`, which holds every XP source and its constants.
+- `perk/`: one `<Skill>Perks` class per tree. `PerkSupport` has shared helpers: `later()` runs a job at the end of the tick, `roll()` (forced to succeed when `forcedRolls` is set in tests), `dropAt`, `smelted`, `keepModifier`.
+- `mixin/` + `src/main/resources/bobquest.mixins.json`: only for places NeoForge has no event (anvil, enchanting table, smithing table). `AnvilScreenMixin` is client-only and can't be covered by GameTests.
+- `test/`: GameTests, one class per group of skills.
+- `tools/perks.py`: the single source of truth for perks. Set a perk's `active` flag to `True` there once its effect is built, then rerun it.
+- Access transformer: `src/main/resources/META-INF/accesstransformer.cfg`.
+
+## Rules for new skill work
+
+- Each skill: XP sources in `SkillEvents` (only when `earnsXp(player)`, which means survival), perk effects in `perk/<Skill>Perks.java`, then GameTests, then flip `active` in perks.py.
+- No XP from player-placed blocks; reduced XP from spawner mobs.
+- Mechanics may be Skyrim-inspired, but no Skyrim names, lore or art.
+- Commit messages end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- Update README (XP table, status) and the docs after each skill.
+
+## GameTest quirks
+
+- Mock players report `isCreative() == true`; check `player.gameMode.isSurvival()` instead, and call `setGameMode(GameType.SURVIVAL)` in tests.
+- New players are invulnerable for 60 ticks; use `helper.runAfterDelay(61, ...)` before damaging them.
+- All mock players share one name, and they stand near the world origin. The test world is saved between runs, so count only items that appear during the test.
+- Mock players can't receive mod payloads; attachment sync skips them.
+- Events often hand out copies: changing `ItemFishedEvent` drops or a crafted stack after the event has no effect. Spawn extras yourself, or find the real stack with `PerkSupport.later`.
+- Grant perks in tests with `SkillService.data(player).grantPerk(PerkList.X)`.
+- The `/bobquest xprate` test saves the config; `run/config/bobquest-common.toml` should read `skillXpMultiplier = 1.0`.
