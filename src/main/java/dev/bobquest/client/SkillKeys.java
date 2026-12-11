@@ -50,10 +50,12 @@ public final class SkillKeys {
             }
         }
 
-        /** Forget the last server's party when leaving it. */
+        /** Forget the last server's party, charter and nicknames when leaving it. */
         @SubscribeEvent
         static void onLoggingOut(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
             dev.bobquest.network.PartyStatePayload.latest = dev.bobquest.network.PartyStatePayload.EMPTY;
+            dev.bobquest.network.CharterStatePayload.latest = null;
+            dev.bobquest.town.Nicknames.CLIENT.clear();
         }
     }
 }

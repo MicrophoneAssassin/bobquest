@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "bobquest:block/town_charter"
+    },
+    "facing=east": {
+      "model": "bobquest:block/town_charter",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "bobquest:block/town_charter",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "bobquest:block/town_charter",
+      "y": 270
+    }
+  }
+}

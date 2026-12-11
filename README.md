@@ -107,6 +107,26 @@ Right-click a shrine's altar to take its blessing. You carry one blessing at a t
 
 Three shrines (Stone, Ward, Hearth) stand in front of the starter tavern in new worlds; `/bobquest spawnshrines` builds them in a world made before shrines existed. Wayside shrines are small stone platforms, under a roof on four pillars or ringed by standing stones, found anywhere in the overworld, and about half of all towns have one. Shrines can't be broken in survival.
 
+## Towns
+
+Any village can become your group's town. Craft a **Town Charter** (three paper over gold, a banner and gold, with a log under the banner) and place it in a vanilla village or a Bobquest town to claim it, or on open land to found a new town. Name the charter in an anvil first, or type a name on the screen that opens. Charters must be at least 256 blocks apart.
+
+Towns belong to everyone: anyone can deliver to a project, use the town chest and travel. Only the founder (or an operator) renames the town, gives nicknames or breaks the charter, which ends the town and spills its chest. Explosions can't break a charter.
+
+Inside the border, from level 1: no monsters spawn by themselves (spawners still work), mobs can't change blocks (endermen, door-breaking zombies, creeper and ghast blasts, ravagers, withers), explosions not set off by a player break nothing, fire goes out instead of spreading, and nothing tramples farmland. Walking in and out shows the town's name.
+
+Right-click the charter for the town screen. Each level is a project: deliver its items and coins (the **Deliver** button hands over whatever you carry that's still missing), and the town levels up when it's all in.
+
+| Level | Border | Project | Unlocks |
+|---|---|---|---|
+| 1 | 48 blocks | The charter | Protection, name, nicknames |
+| 2 | 64 | 64 logs, 64 cobblestone, 16 torches, 2 silver | Town chest, faster crops |
+| 3 | 80 | 24 iron ingots, 32 bread, 64 stone bricks, 6 silver | Two iron golems (a lost one comes back within 30 seconds), slow healing inside |
+| 4 | 96 | 8 ender pearls, 16 gold ingots, 16 lanterns, 1 gold 6 silver | Waypoint travel between level 4 towns from their charters |
+| 5 | 128 | 8 diamonds, 16 emeralds, 32 hay bales, 3 gold | Two more golems as guards, Hero of the Village (better prices) inside |
+
+The founder can give any player a nickname on the charter screen. While that player is inside the town, the nickname replaces their name over their head and in chat, and shows next to it in the tab list.
+
 ## Sorting chests
 
 Chests, barrels, ender chests and shulker boxes have a **Sort** button in the top-right corner. It merges partial stacks and orders the container by item; your own inventory is left alone.
@@ -160,6 +180,8 @@ New worlds start with a **starter tavern** at spawn: the ground is levelled, the
 | `/bobquest coins <player> <amount>` | Operators | Give coins worth that many copper |
 | `/bobquest bless <blessing> [player]` | Operators | Give a shrine blessing, replacing the current one |
 | `/bobquest spawnshrines` | Operators | Build the three starter tavern shrines in a world made before them |
+| `/bobquest towns` | Anyone | List every claimed town |
+| `/bobquest townlevel <level>` | Operators | Set the level of the town you stand in |
 | `/bobquest party` | Anyone | Show your party, role and invites |
 | `/bobquest party invite\|accept\|decline <player>` | Anyone | Invite someone, or answer their invite |
 | `/bobquest party leave` | Anyone | Leave your party |
@@ -176,6 +198,6 @@ Some perks change parts of vanilla that NeoForge has no hook for (anvil costs an
 
 ## Status
 
-Phases 1 and 2 are done; the latest release is 0.0.5. Phase 1 (the core framework) was playtested in co-op: all 12 skills with XP and all their perks, the skills screen (K) and perk commands, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot), generated buildings (`/bobquest generate`) and towns (`/bobquest town`), and the starter tavern with two starter packs. Phase 2 added parties with a party screen (O), picked roles with buffs and shared kill XP (0.0.4), then shrine blessings, a Sort button on chests and operator testing commands (0.0.5). 141 automated GameTests pass.
+Phases 1 and 2 are done; the latest release is 0.0.5. Phase 1 (the core framework) was playtested in co-op: all 12 skills with XP and all their perks, the skills screen (K) and perk commands, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot), generated buildings (`/bobquest generate`) and towns (`/bobquest town`), and the starter tavern with two starter packs. Phase 2 added parties with a party screen (O), picked roles with buffs and shared kill XP (0.0.4), then shrine blessings, a Sort button on chests and operator testing commands (0.0.5); parties were playtested in co-op. Phase 3 replaces buying a house with claimable towns: a charter, protection from mobs, five levels of projects, a town chest, golems, waypoints and nicknames (not released yet). 151 automated GameTests pass.
 
-Next: a group playtest of parties, roles and shrines, then phase 3 (buying a house, map markers and a journal).
+Next: playtest towns in co-op and release them, then map markers and a journal.

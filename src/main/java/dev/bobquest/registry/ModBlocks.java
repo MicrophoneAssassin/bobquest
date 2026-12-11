@@ -10,6 +10,7 @@ import dev.bobquest.cooking.CookingPotBlock;
 import dev.bobquest.cooking.CookingPotBlockEntity;
 import dev.bobquest.economy.Coin;
 import dev.bobquest.economy.ExchangeBlock;
+import dev.bobquest.town.CharterBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
@@ -64,6 +65,15 @@ public final class ModBlocks {
                     .sound(SoundType.STONE)
                     .noOcclusion()));
 
+    /** Town charter: claims or founds a town. Only its founder can break it; explosions can't. */
+    public static final DeferredBlock<CharterBlock> CHARTER = BLOCKS.register("town_charter",
+            () -> new CharterBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.5f, 3600000.0f)
+                    .sound(SoundType.WOOD)
+                    .noOcclusion()));
+    public static final DeferredItem<BlockItem> CHARTER_ITEM = ITEMS.registerSimpleBlockItem(CHARTER, new Item.Properties().stacksTo(1));
+
     static {
         for (Coin coin : Coin.values()) {
             DeferredItem<Item> item = ITEMS.registerSimpleItem(coin.id(), new Item.Properties());
@@ -96,6 +106,7 @@ public final class ModBlocks {
         if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             event.accept(COOKING_POT_ITEM, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             event.accept(EXCHANGE_ITEM, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            event.accept(CHARTER_ITEM, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
         } else if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             for (Coin coin : Coin.values()) {
                 event.accept(coin.item(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
