@@ -1,6 +1,8 @@
 package dev.bobquest.skill;
 
 import dev.bobquest.Bobquest;
+import dev.bobquest.perk.FarmingPerks;
+import dev.bobquest.perk.FishingPerks;
 import dev.bobquest.perk.MiningPerks;
 import dev.bobquest.perk.PerkSupport;
 import dev.bobquest.perk.WoodcuttingPerks;
@@ -23,10 +25,12 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
+import net.neoforged.neoforge.event.entity.player.ItemFishedEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 
 @EventBusSubscriber(modid = Bobquest.MODID)
@@ -37,6 +41,14 @@ public final class SkillEvents {
     static final double XP_PER_KILL_HEALTH = 2.5;
     /** Defense XP per point of mob damage blocked, absorbed or taken. */
     static final double XP_PER_DEFENDED = 5.0;
+    /** Farming XP for harvesting a fully grown crop. Melons and pumpkins are in the block XP data map. */
+    static final double CROP_XP = 10.0;
+    /** Farming XP for breeding two animals. */
+    static final double BREED_XP = 25.0;
+    /** Fishing XP per catch, by what was caught. */
+    static final double FISH_XP = 60.0;
+    static final double TREASURE_XP = 150.0;
+    static final double JUNK_XP = 20.0;
     /** Mobs from monster spawners give a quarter of the XP. */
     static final double SPAWNER_MOB_FACTOR = 0.25;
 
@@ -56,10 +68,18 @@ public final class SkillEvents {
             return;
         }
         BlockPos pos = event.getPos();
+        BlockState state = event.getState();
+        // Crops are planted by players, but growing them is the work, so grown crops always count.
+        if (FarmingPerks.isMatureCrop(state)) {
+            consumePlaced(level, pos);
+            SkillService.grant(player, Skill.FARMING, CROP_XP);
+            PerkSupport.markNatural(level, pos);
+            FarmingPerks.onHarvest(player, level, pos, state);
+            return;
+        }
         if (consumePlaced(level, pos)) {
             return;
         }
-        BlockState state = event.getState();
         SkillXp reward = state.getBlockHolder().getData(ModDataMaps.BLOCK_XP);
         if (reward != null && reward.xp() > 0 && player.hasCorrectToolForDrops(state)) {
             SkillService.grant(player, reward.skill(), reward.xp());
@@ -108,6 +128,32 @@ public final class SkillEvents {
     public static boolean isPlaced(ServerLevel level, BlockPos pos) {
         LevelChunk chunk = level.getChunkAt(pos);
         return chunk.hasData(ModAttachments.PLACED_BLOCKS) && chunk.getData(ModAttachments.PLACED_BLOCKS).contains(pos);
+    }
+
+    // ---- Farming: breeding ----
+
+    @SubscribeEvent
+    static void onBreed(BabyEntitySpawnEvent event) {
+        if (event.getCausedByPlayer() instanceof ServerPlayer player && earnsXp(player) && event.getChild() != null) {
+            SkillService.grant(player, Skill.FARMING, BREED_XP);
+        }
+    }
+
+    // ---- Fishing ----
+
+    @SubscribeEvent
+    static void onFished(ItemFishedEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !earnsXp(player)) {
+            return;
+        }
+        double xp = 0;
+        for (ItemStack stack : event.getDrops()) {
+            double value = FishingPerks.isFish(stack) ? FISH_XP : FishingPerks.isTreasure(stack) ? TREASURE_XP : JUNK_XP;
+            xp = Math.max(xp, value);
+        }
+        if (xp > 0) {
+            SkillService.grant(player, Skill.FISHING, xp);
+        }
     }
 
     // ---- Combat: blades, axes, archery and defense ----

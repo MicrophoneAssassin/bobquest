@@ -4,7 +4,6 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 import dev.bobquest.skill.Skill;
@@ -26,10 +25,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.SingleRecipeInput;
-import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.Tags;
 
@@ -192,7 +187,7 @@ public final class MiningPerks {
             if (SkillService.hasPerk(player, PerkList.MINING_HEART_OF_THE_MOUNTAIN)) {
                 for (ItemEntity drop : drops) {
                     if (PerkSupport.roll(random, SMELT_CHANCE)) {
-                        smelted(level, drop.getItem()).ifPresent(drop::setItem);
+                        PerkSupport.smelted(level, drop.getItem()).ifPresent(drop::setItem);
                     }
                 }
             }
@@ -206,14 +201,6 @@ public final class MiningPerks {
         } else if (SkillService.hasPerk(player, PerkList.MINING_GEM_FINDER) && PerkSupport.roll(random, GEM_CHANCE)) {
             drops.add(PerkSupport.dropAt(level, pos, randomGem(random)));
         }
-    }
-
-    static Optional<ItemStack> smelted(ServerLevel level, ItemStack stack) {
-        SingleRecipeInput input = new SingleRecipeInput(stack);
-        Optional<RecipeHolder<SmeltingRecipe>> recipe = level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, input, level);
-        return recipe.map(r -> r.value().assemble(input, level.registryAccess()))
-                .filter(result -> !result.isEmpty())
-                .map(result -> result.copyWithCount(result.getCount() * stack.getCount()));
     }
 
     /** Lapis 40%, amethyst 30%, emerald 15%, diamond 15%. */

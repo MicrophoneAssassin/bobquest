@@ -121,15 +121,15 @@ Side A: **Grower**. Side B: **Rancher**.
 
 | Slot | Level | Perk | Unlocked from | Effect | Active |
 | --- | --- | --- | --- | --- | --- |
-| Root | 0 | Farmhand | (start) | 10% chance for harvested crops to drop an extra item. | Not yet |
-| A1 | 10 | Replant | Farmhand | Harvesting a grown crop with a hoe replants it. | Not yet |
-| B1 | 10 | Animal Handler | Farmhand | Animals can breed again twice as soon. | Not yet |
-| A2 | 20 | Bountiful Harvest | Replant | 30% chance for crops to drop double. | Not yet |
-| Middle | 20 | Scythe | Replant or Animal Handler | Hoes harvest a 3x3 area of grown crops. | Not yet |
-| B2 | 20 | Twins | Animal Handler | 20% chance for breeding to make twins. | Not yet |
-| A3 | 30 | Golden Harvest | Bountiful Harvest or Scythe | Rare chance for carrots and apples to come out golden. | Not yet |
-| B3 | 30 | Rancher | Scythe or Twins | Animals drop one more meat or leather. | Not yet |
-| Capstone | 50 | Master Farmer | Golden Harvest or Rancher | +25% Farming XP, and you never trample farmland. | Not yet |
+| Root | 0 | Farmhand | (start) | 10% chance for harvested crops to drop an extra item. | Yes |
+| A1 | 10 | Replant | Farmhand | Harvesting a grown crop with a hoe replants it. | Yes |
+| B1 | 10 | Animal Handler | Farmhand | Animals can breed again twice as soon. | Yes |
+| A2 | 20 | Bountiful Harvest | Replant | 30% chance for crops to drop double. | Yes |
+| Middle | 20 | Scythe | Replant or Animal Handler | Hoes harvest a 3x3 area of grown crops. | Yes |
+| B2 | 20 | Twins | Animal Handler | 20% chance for breeding to make twins. | Yes |
+| A3 | 30 | Golden Harvest | Bountiful Harvest or Scythe | Rare chance for carrots and apples to come out golden. | Yes |
+| B3 | 30 | Rancher | Scythe or Twins | Animals drop one more meat or leather. | Yes |
+| Capstone | 50 | Master Farmer | Golden Harvest or Rancher | +25% Farming XP, and you never trample farmland. | Yes |
 
 ## Fishing
 
@@ -137,15 +137,15 @@ Side A: **Treasure Hunter**. Side B: **Angler**.
 
 | Slot | Level | Perk | Unlocked from | Effect | Active |
 | --- | --- | --- | --- | --- | --- |
-| Root | 0 | Patient Angler | (start) | Fish bite 10% sooner. | Not yet |
-| A1 | 10 | Treasure Sense | Patient Angler | Better chance of treasure catches. | Not yet |
-| B1 | 10 | Big Catch | Patient Angler | 20% chance to catch two fish. | Not yet |
-| A2 | 20 | Sunken Relics | Treasure Sense | Enchanted books turn up more often. | Not yet |
-| Middle | 20 | Deep Waters | Treasure Sense or Big Catch | Fish bite much sooner at night and in the rain. | Not yet |
-| B2 | 20 | Hot Catch | Big Catch | 30% chance fish come out already cooked. | Not yet |
-| A3 | 30 | Lucky Line | Sunken Relics or Deep Waters | Counts as one extra level of Luck of the Sea. | Not yet |
-| B3 | 30 | Netcaster | Deep Waters or Hot Catch | Chance to catch up to three fish at once. | Not yet |
-| Capstone | 50 | Old Salt | Lucky Line or Netcaster | +25% Fishing XP, and a rare chance to reel in a Heart of the Sea. | Not yet |
+| Root | 0 | Patient Angler | (start) | Fish bite 10% sooner. | Yes |
+| A1 | 10 | Treasure Sense | Patient Angler | Better chance of treasure catches. | Yes |
+| B1 | 10 | Big Catch | Patient Angler | 20% chance to catch two fish. | Yes |
+| A2 | 20 | Sunken Relics | Treasure Sense | Enchanted books turn up more often. | Yes |
+| Middle | 20 | Deep Waters | Treasure Sense or Big Catch | Fish bite much sooner at night and in the rain. | Yes |
+| B2 | 20 | Hot Catch | Big Catch | 30% chance fish come out already cooked. | Yes |
+| A3 | 30 | Lucky Line | Sunken Relics or Deep Waters | Counts as one extra level of Luck of the Sea. | Yes |
+| B3 | 30 | Netcaster | Deep Waters or Hot Catch | Chance to catch up to three fish at once. | Yes |
+| Capstone | 50 | Old Salt | Lucky Line or Netcaster | +25% Fishing XP, and a rare chance to reel in a Heart of the Sea. | Yes |
 
 ## Smithing
 

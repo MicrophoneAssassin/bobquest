@@ -43,6 +43,7 @@
   "bobquest.unlock.level_too_low": "%1$s needs %2$s level %3$s.",
   "bobquest.unlock.not_connected": "%1$s needs a connected perk below it first.",
   "bobquest.unlock.no_points": "No perk points left. You earn one every 10 levels in any skill.",
+  "bobquest.last_stand": "Last Stand! You cling to life.",
   "perk_side.bobquest.blades.a": "Duelist",
   "perk_side.bobquest.blades.b": "Bladestorm",
   "perk.bobquest.blades.keen_edge": "Keen Edge",
@@ -282,6 +283,5 @@
   "perk.bobquest.cooking.trail_rations": "Trail Rations",
   "perk.bobquest.cooking.trail_rations.desc": "You get hungry 15% slower.",
   "perk.bobquest.cooking.master_chef": "Master Chef",
-  "perk.bobquest.cooking.master_chef.desc": "+25% Cooking XP, and you can have two meal buffs at once.",
-  "bobquest.last_stand": "Last Stand! You cling to life."
+  "perk.bobquest.cooking.master_chef.desc": "+25% Cooking XP, and you can have two meal buffs at once."
 }

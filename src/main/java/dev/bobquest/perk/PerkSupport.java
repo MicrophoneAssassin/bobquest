@@ -3,6 +3,7 @@ package dev.bobquest.perk;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import dev.bobquest.registry.ModDataMaps;
@@ -21,6 +22,10 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Shared helpers for perk effects. */
@@ -151,6 +156,15 @@ public final class PerkSupport {
             return forcedRolls;
         }
         return random.nextDouble() < chance;
+    }
+
+    /** What the item smelts into, or empty if it doesn't smelt. Keeps the stack's count. */
+    public static Optional<ItemStack> smelted(ServerLevel level, ItemStack stack) {
+        SingleRecipeInput input = new SingleRecipeInput(stack);
+        Optional<RecipeHolder<SmeltingRecipe>> recipe = level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, input, level);
+        return recipe.map(r -> r.value().assemble(input, level.registryAccess()))
+                .filter(result -> !result.isEmpty())
+                .map(result -> result.copyWithCount(result.getCount() * stack.getCount()));
     }
 
     public static ItemEntity dropAt(ServerLevel level, BlockPos pos, ItemStack stack) {

@@ -46,6 +46,7 @@ public final class PerkEvents {
         if (event.getBreaker() instanceof ServerPlayer player) {
             MiningPerks.onDrops(player, level, event.getPos(), event.getState(), event.getDrops());
             WoodcuttingPerks.onDrops(player, level, event.getPos(), event.getState(), event.getDrops());
+            FarmingPerks.onDrops(player, level, event.getPos(), event.getState(), event.getDrops());
         }
     }
 
