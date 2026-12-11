@@ -25,6 +25,9 @@ public final class PerkSupport {
     /** Extra blocks to break at the end of the tick (vein miner, wide dig, timber). */
     private static final List<Chain> PENDING_CHAINS = new ArrayList<>();
 
+    /** Small jobs to run at the end of the tick, after the event that queued them has finished. */
+    private static final List<Runnable> LATER = new ArrayList<>();
+
     /** True while a chain is breaking blocks, so those breaks don't start more chains. */
     private static boolean chaining;
 
@@ -64,8 +67,17 @@ public final class PerkSupport {
         }
     }
 
-    /** Runs queued chains, then forgets this tick's natural breaks. Called at the end of each server tick. */
+    public static void later(Runnable job) {
+        LATER.add(job);
+    }
+
+    /** Runs queued jobs and chains, then forgets this tick's natural breaks. Called at the end of each server tick. */
     public static void endOfTick() {
+        while (!LATER.isEmpty()) {
+            List<Runnable> jobs = new ArrayList<>(LATER);
+            LATER.clear();
+            jobs.forEach(Runnable::run);
+        }
         while (!PENDING_CHAINS.isEmpty()) {
             List<Chain> chains = new ArrayList<>(PENDING_CHAINS);
             PENDING_CHAINS.clear();

@@ -25,15 +25,15 @@ Side A: **Duelist**. Side B: **Bladestorm**.
 
 | Slot | Level | Perk | Unlocked from | Effect | Active |
 | --- | --- | --- | --- | --- | --- |
-| Root | 0 | Keen Edge | (start) | Swords deal 5% more damage. | Not yet |
-| A1 | 10 | Precise Strikes | Keen Edge | Critical hits with swords deal 25% more damage. | Not yet |
-| B1 | 10 | Wide Sweep | Keen Edge | Sweep attacks reach 1 block farther. | Not yet |
-| A2 | 20 | Bleed | Precise Strikes | Sword crits make the target bleed for 1 damage a second for 3 seconds. | Not yet |
-| Middle | 20 | Quick Draw | Precise Strikes or Wide Sweep | Swords attack 10% faster. | Not yet |
-| B2 | 20 | Whirlwind | Wide Sweep | Sweep attacks deal full damage to every target. | Not yet |
-| A3 | 30 | Executioner | Bleed or Quick Draw | Swords deal 50% more damage to targets below 25% health. | Not yet |
-| B3 | 30 | Momentum | Quick Draw or Whirlwind | Each kill gives +10% sword damage for 5 seconds, stacking 3 times. | Not yet |
-| Capstone | 50 | Blade Master | Executioner or Momentum | +25% Blades XP, and sword hits ignore 25% of armor. | Not yet |
+| Root | 0 | Keen Edge | (start) | Swords deal 5% more damage. | Yes |
+| A1 | 10 | Precise Strikes | Keen Edge | Critical hits with swords deal 25% more damage. | Yes |
+| B1 | 10 | Wide Sweep | Keen Edge | Sweep attacks reach 1 block farther. | Yes |
+| A2 | 20 | Bleed | Precise Strikes | Sword crits make the target bleed for 1 damage a second for 3 seconds. | Yes |
+| Middle | 20 | Quick Draw | Precise Strikes or Wide Sweep | Swords attack 10% faster. | Yes |
+| B2 | 20 | Whirlwind | Wide Sweep | Sweep attacks deal full damage to every target. | Yes |
+| A3 | 30 | Executioner | Bleed or Quick Draw | Swords deal 50% more damage to targets below 25% health. | Yes |
+| B3 | 30 | Momentum | Quick Draw or Whirlwind | Each kill gives +10% sword damage for 5 seconds, stacking 3 times. | Yes |
+| Capstone | 50 | Blade Master | Executioner or Momentum | +25% Blades XP, and sword hits ignore 25% of armor. | Yes |
 
 ## Axes
 
@@ -41,15 +41,15 @@ Side A: **Breaker**. Side B: **Berserker**.
 
 | Slot | Level | Perk | Unlocked from | Effect | Active |
 | --- | --- | --- | --- | --- | --- |
-| Root | 0 | Heavy Blows | (start) | Axes deal 5% more damage. | Not yet |
-| A1 | 10 | Shield Breaker | Heavy Blows | Axe hits always disable shields, for 2 seconds longer. | Not yet |
-| B1 | 10 | Cleave | Heavy Blows | Axe hits deal 30% damage to one other nearby enemy. | Not yet |
-| A2 | 20 | Armor Crusher | Shield Breaker | Axe hits lower the target's armor by 2 for 5 seconds. | Not yet |
-| Middle | 20 | Brute Force | Shield Breaker or Cleave | Axe hits knock enemies back farther. | Not yet |
-| B2 | 20 | Berserk | Cleave | Axes deal 20% more damage while you are below half health. | Not yet |
-| A3 | 30 | Sunder | Armor Crusher or Brute Force | Critical axe hits ignore armor. | Not yet |
-| B3 | 30 | Bloodlust | Brute Force or Berserk | Axe kills heal you for 2 hearts. | Not yet |
-| Capstone | 50 | Headsman | Sunder or Bloodlust | +25% Axes XP, and axe kills sometimes drop the mob's head. | Not yet |
+| Root | 0 | Heavy Blows | (start) | Axes deal 5% more damage. | Yes |
+| A1 | 10 | Shield Breaker | Heavy Blows | Axe hits always disable shields, for 2 seconds longer. | Yes |
+| B1 | 10 | Cleave | Heavy Blows | Axe hits deal 30% damage to one other nearby enemy. | Yes |
+| A2 | 20 | Armor Crusher | Shield Breaker | Axe hits lower the target's armor by 2 for 5 seconds. | Yes |
+| Middle | 20 | Brute Force | Shield Breaker or Cleave | Axe hits knock enemies back farther. | Yes |
+| B2 | 20 | Berserk | Cleave | Axes deal 20% more damage while you are below half health. | Yes |
+| A3 | 30 | Sunder | Armor Crusher or Brute Force | Critical axe hits ignore armor. | Yes |
+| B3 | 30 | Bloodlust | Brute Force or Berserk | Axe kills heal you for 2 hearts. | Yes |
+| Capstone | 50 | Headsman | Sunder or Bloodlust | +25% Axes XP, and axe kills sometimes drop the mob's head. | Yes |
 
 ## Archery
 
