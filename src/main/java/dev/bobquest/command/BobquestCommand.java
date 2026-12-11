@@ -16,6 +16,8 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 
 import dev.bobquest.Bobquest;
+import dev.bobquest.structure.gen.BuildingPlacer;
+import dev.bobquest.structure.gen.BuildingType;
 import dev.bobquest.alchemy.Alchemy;
 import dev.bobquest.cooking.Meals;
 import dev.bobquest.Config;
@@ -41,9 +43,12 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * /bobquest skill addxp <player> <skill> <xp>     operators: add raw XP
  * /bobquest reset <player>                        operators: wipe a player's skills
  * /bobquest xprate [multiplier]                   operators: show or change the XP multiplier live
+ * /bobquest generate <type> [seed] [weathering]  operators: build a generated building in front of you
  */
 @EventBusSubscriber(modid = Bobquest.MODID)
 public final class BobquestCommand {
+    private static final DynamicCommandExceptionType UNKNOWN_BUILDING = new DynamicCommandExceptionType(
+            id -> Component.translatable("bobquest.command.unknown_building", id));
     private static final DynamicCommandExceptionType UNKNOWN_SKILL = new DynamicCommandExceptionType(
             id -> Component.translatable("bobquest.command.unknown_skill", id));
 
@@ -95,7 +100,37 @@ public final class BobquestCommand {
                             return 1;
                         })
                         .then(Commands.argument("multiplier", DoubleArgumentType.doubleArg(0, 100))
-                                .executes(BobquestCommand::setXpRate))));
+                                .executes(BobquestCommand::setXpRate)))
+                .then(Commands.literal("generate")
+                        .requires(src -> src.hasPermission(2))
+                        .then(Commands.argument("type", StringArgumentType.word())
+                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+                                        Arrays.stream(BuildingType.values()).map(BuildingType::id), builder))
+                                .executes(ctx -> generate(ctx, ctx.getSource().getLevel().getRandom().nextInt(1_000_000), 0))
+                                .then(Commands.argument("seed", LongArgumentType.longArg())
+                                        .executes(ctx -> generate(ctx, LongArgumentType.getLong(ctx, "seed"), 0))
+                                        .then(Commands.argument("weathering", com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0, 1))
+                                                .executes(ctx -> generate(ctx, LongArgumentType.getLong(ctx, "seed"),
+                                                        com.mojang.brigadier.arguments.FloatArgumentType.getFloat(ctx, "weathering"))))))));
+    }
+
+    /** Builds a generated building a few blocks in front of the caller, its door facing them. */
+    private static int generate(CommandContext<CommandSourceStack> ctx, long seed, float weathering) throws CommandSyntaxException {
+        String id = StringArgumentType.getString(ctx, "type");
+        BuildingType type = BuildingType.byId(id);
+        if (type == null) {
+            throw UNKNOWN_BUILDING.create(id);
+        }
+        CommandSourceStack source = ctx.getSource();
+        net.minecraft.core.Direction facing = net.minecraft.core.Direction.fromYRot(source.getRotation().y);
+        BlockPos doorAt = BlockPos.containing(source.getPosition()).relative(facing, 3);
+        BuildingPlacer.place(source.getLevel(), type, seed, doorAt, facing.getOpposite(), weathering);
+        String again = "/bobquest generate " + type.id() + " " + seed + (weathering > 0 ? " " + weathering : "");
+        source.sendSuccess(() -> Component.translatable("bobquest.command.generated", type.id(), seed,
+                Component.literal(again).withStyle(style -> style.withColor(ChatFormatting.AQUA)
+                        .withClickEvent(new net.minecraft.network.chat.ClickEvent(
+                                net.minecraft.network.chat.ClickEvent.Action.SUGGEST_COMMAND, again)))), true);
+        return 1;
     }
 
     private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> skillArgument() {

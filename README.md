@@ -95,6 +95,8 @@ The structures that count are in the `bobquest:discoverable` structure tag: vill
 
 The group builds structures in-game and saves them with a structure block; world generation places them across the world. Each copy is re-materialed for its biome (an oak-and-cobblestone build turns spruce in taigas, sandstone in deserts, jungle wood in jungles), weathered by a random amount (mossy and cracked stone, broken windows, burnt-out lights), and its empty chests are filled from a loot table, with coins on top. Every structure is also a discoverable place.
 
+Buildings can also be generated from scratch: code builds a cottage, two-story house, longhouse or watchtower from a seed, each with its own size, materials, roof, windows, chimney and furniture, clearing trees in its way and standing on a footing on slopes. Operators preview one with `/bobquest generate <type> [seed] [weathering]`; above 0.5 weathering it collapses into a ruin. These will replace the saved placeholder builds in world generation, and towns will be laid out from them.
+
 Structures are defined in `tools/structures.py`; run `python tools/structures.py` after editing it to regenerate the worldgen files. [docs/STRUCTURES.md](docs/STRUCTURES.md) explains how to build and save one, and lists the biome palettes and the current structures. For now there are two, both with placeholder builds until the group makes the real ones: a ruined watchtower, and an abandoned hamlet, a small town grown from jigsaw pieces (a square with a well, streets that follow the ground, houses and market stalls along them). The guide explains how to add pieces to a town.
 
 New worlds start with a **starter tavern** at spawn: the ground is levelled, the tavern is built in the biome's materials, and its chest holds a small starter kit. New players appear inside it, and so does anyone who dies without a bed. It's built once, when the world is created, so existing worlds don't get one; the `starterTavern` config option turns it off. Its build is also a placeholder.
@@ -126,6 +128,6 @@ Some perks change parts of vanilla that NeoForge has no hook for (anvil costs an
 
 ## Status
 
-Phase 1 (core framework) is in progress. Done: all 12 skills with XP and all their perks, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot, multi-piece towns) with two placeholder structures, a starter tavern at spawn, the skills screen (K), the perk system and commands, and 111 automated GameTests. Phase 1's code is done; next is the playtest gate and the group's first builds.
+Phase 1 (core framework) is in progress. Done: all 12 skills with XP and all their perks, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot, multi-piece towns) with two placeholder structures, generated buildings (four types, previewed with `/bobquest generate`), a starter tavern at spawn, the skills screen (K), the perk system and commands, and 115 automated GameTests. Phase 1's code is done; next is the playtest gate and the group's first builds.
 
 Built from the official NeoForge MDK (see `TEMPLATE_LICENSE.txt`).

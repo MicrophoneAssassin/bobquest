@@ -397,6 +397,8 @@
   "bobquest.screen.status.no_points": "No perk points left. You earn one for every 10 levels in any skill.",
   "bobquest.screen.status.inactive": "Not working yet",
   "bobquest.screen.requires_root": "The first perk in the tree; needs no level",
+  "bobquest.command.unknown_building": "Unknown building type: %s",
+  "bobquest.command.generated": "Built a %1$s from seed %2$s. Build it again: %3$s",
   "place.bobquest.ruined_watchtower": "Ruined Watchtower",
   "place.bobquest.hamlet": "Abandoned Hamlet"
 }
