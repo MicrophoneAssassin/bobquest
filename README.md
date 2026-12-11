@@ -1,3 +1,5 @@
+![Bobquest: a Minecraft RPG mod](docs/banner.webp)
+
 # Bobquest
 
 A NeoForge mod for Minecraft 1.21.1 that adds RPG progression to vanilla: skills that level by doing, perk trees, generated towns and dungeons, and exploration features. It's built for a private server of 4 to 8 players.
