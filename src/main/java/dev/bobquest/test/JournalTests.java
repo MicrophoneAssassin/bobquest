@@ -191,7 +191,7 @@ public class JournalTests {
         BlockPos pos = helper.absolutePos(SPOT);
         Waystones.Waystone w = waystone(helper, player, pos, "Beacon Hill");
         Place place = new Place(level.dimension(), ResourceLocation.withDefaultNamespace("village_plains"),
-                new ChunkPos(pos.offset(20, 0, 20)).toLong());
+                new ChunkPos(pos.offset(inward(pos.getX()), 0, inward(pos.getZ()))).toLong());
         Discovery.discover(player, place);
         Place farAway = new Place(level.dimension(), ResourceLocation.withDefaultNamespace("mansion"),
                 new ChunkPos(pos.offset(5000, 0, 0)).toLong());
@@ -214,6 +214,11 @@ public class JournalTests {
     }
 
     // ---- Helpers ----
+
+    /** 20 blocks towards the middle of the 128-block map a spot is on, so it's never off the edge. */
+    private static int inward(int at) {
+        return Math.floorMod(at + 64, 128) >= 64 ? -20 : 20;
+    }
 
     /** Sets a waystone block and registers it as placed by {@code owner}. */
     static Waystones.Waystone waystone(GameTestHelper helper, ServerPlayer owner, BlockPos pos, String name) {
