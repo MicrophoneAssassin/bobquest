@@ -25,6 +25,9 @@ Big themed updates, each of which could be built in smaller pieces.
 | **Bobquest: Macaroni Time** | Cosmetics, hats | Easy to medium | Simple code; each hat needs a model and texture |
 | **Bobquest: Lads on the Town** | Villager expansion for the town system | Medium to hard | Claimable towns are there to build on; villagers with jobs and routines need new AI |
 | **Bobquest: Re-questing Bobs** | Quest system | Medium to hard | Tracking, rewards and a journal tab are medium; hand-written quests add a lot of writing |
+| **Bobquest: Getting Railed** | Minecarts and trains | Medium to hard | Faster carts, better rails and stations are medium; coupled trains that stay together smoothly in multiplayer are the hard part |
+| **Bobquest: Over Der** | More world structures | Easy to medium | The world generation tools are already there, so places can be added one at a time; the work is designing each one |
+| **Bobquest: Livin' Large** | Furniture | Medium | Simple blocks, but each piece needs a model and texture; seats and storage need a little code |
 
 ## Single features
 
