@@ -26,8 +26,42 @@ For the starter tavern, also place a structure block in **Data** mode with the n
 the floor where players should appear (it isn't placed in the world). Keep the build under about
 15 by 15 blocks, since the ground around it is cleared and levelled.
 
-Bigger places made of several rooms work too, joined with jigsaw blocks; ask Claude when the group
-gets there.
+## Towns and other places made of pieces
+
+A town is several builds joined at **jigsaw blocks** (`/give @s jigsaw`). World generation starts
+from a start piece, then at each jigsaw block picks a piece from a **pool** and attaches it by one
+of that piece's own jigsaw blocks, until it runs out of room or steps. The Abandoned Hamlet works
+like this:
+
+| Pool | Pieces | Attaches by | Notes |
+|---|---|---|---|
+| `bobquest:hamlet/start` | `hamlet/square` | — | sunk one block, so its floor is the ground |
+| `bobquest:hamlet/streets` | `hamlet/street`, `hamlet/crossroads` | name `bobquest:street` | follow the terrain; ends become `street_ends` |
+| `bobquest:hamlet/street_ends` | `hamlet/street_end` | name `bobquest:street` | follow the terrain |
+| `bobquest:hamlet/houses` | `hamlet/house_small`, `hamlet/house_long`, `hamlet/stall`, sometimes nothing | name `bobquest:building` | |
+
+To make a new house (or stall, well, garden) for the hamlet:
+
+1. Build it as usual, front door facing the street side of the save box.
+2. Put a jigsaw block just outside the door, **one block above the bottom layer**, with its arrow
+   pointing out toward the street. The bottom layer sits in the ground (replacing the grass), so
+   that layer is the foundation and the floor.
+3. In the jigsaw block set **Name** `bobquest:building`, **Target name** `minecraft:empty`,
+   **Target pool** `minecraft:empty`, and **Turns into** `minecraft:air` (or the block that
+   should be there). Leave the rest.
+4. Save it with a structure block as `bobquest:hamlet/<name>` and send it in, saying which pool
+   it belongs to. Keep it within about 9 blocks deep so houses on both sides of a street fit.
+
+A street piece has a jigsaw at its back named `bobquest:street`, one at its front with target
+`bobquest:street` and pool `bobquest:hamlet/streets`, and one on each side with target
+`bobquest:building` and pool `bobquest:hamlet/houses`; street jigsaws sit in the path layer and
+turn into `minecraft:dirt_path`. Streets are one block high: only the path layer, which is laid
+over the ground wherever it goes. A new town type works the same way with its own pools; tell
+Claude the pieces and how they connect, and `tools/structures.py` gets a new entry. The script
+checks every jigsaw's pool and target names when it runs, so typos show up there.
+
+Try a town with `/place structure bobquest:hamlet`, or a single piece and its neighbours with
+`/place jigsaw bobquest:hamlet/start minecraft:empty 5` (pool, target, depth).
 
 ## Trying one out
 
@@ -55,6 +89,7 @@ gets there.
 | Place | Builds | Biomes | Spacing (chunks) | Weathering | Loot | Status |
 |---|---|---|---|---|---|---|
 | Ruined Watchtower | `ruined_watchtower` | `#minecraft:is_overworld` | 24 (min 8) | 20%–70% | `bobquest:chests/ruins` | placeholder build |
+| Abandoned Hamlet | `hamlet/crossroads`, `hamlet/house_long`, `hamlet/house_small`, `hamlet/square`, `hamlet/stall`, `hamlet/street`, `hamlet/street_end` | `#minecraft:has_structure/village_plains`, `#minecraft:has_structure/village_savanna`, `#minecraft:has_structure/village_snowy`, `#minecraft:has_structure/village_taiga`, `#minecraft:has_structure/village_desert`, `minecraft:meadow`, `minecraft:forest`, `minecraft:birch_forest`, `minecraft:cherry_grove` | 36 (min 12) | 10%–50% | `bobquest:chests/hamlet` | placeholder build |
 
 ## Special builds
 

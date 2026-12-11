@@ -234,6 +234,33 @@ public class StructureTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty")
+    public static void hamletGrowsStreetsAndHouses(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        ResourceKey<Structure> hamlet = ResourceKey.create(Registries.STRUCTURE, Bobquest.id("hamlet"));
+        Structure structure = registry.getOrThrow(hamlet);
+        ChunkGenerator generator = level.getChunkSource().getGenerator();
+        ChunkPos here = new ChunkPos(helper.absolutePos(BlockPos.ZERO));
+        int mostPieces = 0, houses = 0, streets = 0;
+        for (int i = 0; i < 6; i++) {
+            StructureStart start = structure.generate(level.registryAccess(), generator, generator.getBiomeSource(),
+                    level.getChunkSource().randomState(), level.getStructureManager(), level.getSeed(),
+                    new ChunkPos(here.x + i * 16, here.z), 0, level, biome -> true);
+            helper.assertTrue(start.isValid(), "hamlet generates");
+            mostPieces = Math.max(mostPieces, start.getPieces().size());
+            for (var piece : start.getPieces()) {
+                String element = ((net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece) piece).getElement().toString();
+                if (element.contains("hamlet/house")) houses++;
+                if (element.contains("hamlet/street")) streets++;
+            }
+        }
+        helper.assertTrue(mostPieces >= 8, "a hamlet has a square, streets and buildings, most pieces " + mostPieces);
+        helper.assertTrue(houses > 0 && streets > 0, "hamlets have houses (" + houses + ") and streets (" + streets + ")");
+        helper.assertTrue(registry.getHolderOrThrow(hamlet).is(Discovery.DISCOVERABLE), "hamlets are discoverable places");
+        helper.succeed();
+    }
+
     private static StructureBlockInfo info(BlockPos pos, net.minecraft.world.level.block.Block block) {
         return new StructureBlockInfo(pos, block.defaultBlockState(), null);
     }

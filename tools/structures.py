@@ -18,7 +18,11 @@ Anything older than this script's output is overwritten; edit here, not in the J
 """
 import json
 import pathlib
+import sys
 import zlib
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import nbt  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / "src/main/resources/data/bobquest"
@@ -47,11 +51,35 @@ PALETTES = [
 # terrain: beard_thin (sits on the ground), beard_box, bury (sunk in), encapsulate, or none.
 # palette: re-material by biome. weathering: (min, max) aging, picked per copy. loot: fills empty chests.
 # placeholder: True until the group's build replaces Claude's stand-in.
+#
+# Towns and other multi-piece places use pools instead of pieces: {pool: dict(pieces=[(template or
+# None for "nothing here", weight)], projection="rigid" or "terrain_matching", fallback=pool)}.
+# Generation starts from the "start" pool and follows the jigsaw blocks in each build, which name
+# pools as bobquest:<structure>/<pool>. size is how many jigsaw steps deep it goes (max 20),
+# reach how far from the start pieces may go (max 128). start_y -1 sinks the start piece into the
+# ground by one block, so its bottom layer replaces the ground instead of sitting on it.
+# biomes may also be a list; the script then writes the tag bobquest:has_structure/<name>.
 STRUCTURES = [
     dict(name="ruined_watchtower", title="Ruined Watchtower",
          pieces=[("ruined_watchtower", 1)],
          biomes="#minecraft:is_overworld", spacing=24, separation=8, terrain="beard_thin",
          palette=True, weathering=(0.2, 0.7), loot="bobquest:chests/ruins", discoverable=True, placeholder=True),
+    dict(name="hamlet", title="Abandoned Hamlet",
+         pools={
+             "start": dict(pieces=[("hamlet/square", 1)]),
+             "streets": dict(pieces=[("hamlet/street", 5), ("hamlet/crossroads", 1)],
+                             projection="terrain_matching", fallback="street_ends"),
+             "street_ends": dict(pieces=[("hamlet/street_end", 1)], projection="terrain_matching"),
+             "houses": dict(pieces=[("hamlet/house_small", 4), ("hamlet/house_long", 2), ("hamlet/stall", 2),
+                                    (None, 1)]),
+         },
+         size=5, reach=64, start_y=-1,
+         biomes=["#minecraft:has_structure/village_plains", "#minecraft:has_structure/village_savanna",
+                 "#minecraft:has_structure/village_snowy", "#minecraft:has_structure/village_taiga",
+                 "#minecraft:has_structure/village_desert", "minecraft:meadow", "minecraft:forest",
+                 "minecraft:birch_forest", "minecraft:cherry_grove"],
+         spacing=36, separation=12, terrain="beard_thin",
+         palette=True, weathering=(0.1, 0.5), loot="bobquest:chests/hamlet", discoverable=True, placeholder=True),
 ]
 
 # Builds placed by code rather than spread by world generation; only their processor list is written.
@@ -66,20 +94,65 @@ SPECIAL = [
 TERRAIN = {"beard_thin", "beard_box", "bury", "encapsulate", "none"}
 
 
+def pools(s):
+    """The structure's pools; a plain pieces list is a single rigid start pool."""
+    if "pools" in s:
+        return s["pools"]
+    return {"start": dict(pieces=s["pieces"])}
+
+
+def templates(s):
+    return sorted({piece for pool in pools(s).values() for piece, _ in pool["pieces"] if piece})
+
+
 def check():
     names = set()
     for s in STRUCTURES:
-        assert s["name"] not in names, f"duplicate structure {s['name']}"
-        names.add(s["name"])
-        assert s["terrain"] in TERRAIN, f"{s['name']}: terrain must be one of {sorted(TERRAIN)}"
-        assert s["separation"] < s["spacing"], f"{s['name']}: separation must be less than spacing"
-        for piece, weight in s["pieces"]:
-            path = DATA / "structure" / f"{piece}.nbt"
-            assert path.exists(), f"{s['name']}: missing build {path.relative_to(ROOT)}"
-            assert weight >= 1
+        n = s["name"]
+        assert n not in names, f"duplicate structure {n}"
+        names.add(n)
+        assert s["terrain"] in TERRAIN, f"{n}: terrain must be one of {sorted(TERRAIN)}"
+        assert s["separation"] < s["spacing"], f"{n}: separation must be less than spacing"
+        assert 1 <= s.get("size", 1) <= 20, f"{n}: size must be 1 to 20"
+        assert s.get("reach", 80) <= 128, f"{n}: reach must be at most 128"
+        p = pools(s)
+        assert "start" in p, f"{n}: needs a start pool"
+        for pool_name, pool in p.items():
+            assert pool.get("projection", "rigid") in ("rigid", "terrain_matching"), f"{n}/{pool_name}: bad projection"
+            assert pool.get("fallback") in (None, *p), f"{n}/{pool_name}: fallback {pool['fallback']} isn't a pool"
+            for piece, weight in pool["pieces"]:
+                assert weight >= 1
+                if piece:
+                    path = DATA / "structure" / f"{piece}.nbt"
+                    assert path.exists(), f"{n}: missing build {path.relative_to(ROOT)}"
+        check_jigsaws(s)
     for s in SPECIAL:
         for piece, _ in s["pieces"]:
             assert (DATA / "structure" / f"{piece}.nbt").exists(), f"{s['name']}: missing build {piece}.nbt"
+
+
+def check_jigsaws(s):
+    """Every jigsaw must name one of this structure's pools, and every target must match some jigsaw's name."""
+    n, p = s["name"], pools(s)
+    found = []
+    for piece in templates(s):
+        for pos, orientation, data in nbt.jigsaws(nbt.load(DATA / "structure" / f"{piece}.nbt")):
+            found.append((piece, pos, data))
+    names = {data.get("name") for _, _, data in found}
+    used = {"start"}
+    for piece, pos, data in found:
+        where = f"{n}: jigsaw at {list(pos)} in {piece}.nbt"
+        pool = data.get("pool", "minecraft:empty")
+        if pool != "minecraft:empty":
+            prefix = f"bobquest:{n}/"
+            assert pool.startswith(prefix) and pool[len(prefix):] in p, \
+                f"{where} uses pool {pool}; this structure's pools are " + ", ".join(prefix + k for k in p)
+            used.add(pool[len(prefix):])
+            target = data.get("target", "minecraft:empty")
+            assert target in names, f"{where} targets {target}, but no jigsaw in {n} has that name"
+    used |= {pool.get("fallback") for k, pool in p.items() if k in used} - {None}
+    unused = set(p) - used
+    assert not unused, f"{n}: no jigsaw leads to pool(s) {sorted(unused)}"
 
 
 def write_json(path, value):
@@ -101,24 +174,28 @@ def processors(s):
 
 
 def write_worldgen():
-    for kind in ("structure", "structure_set", "template_pool", "processor_list"):
-        folder = DATA / "worldgen" / kind
+    for folder in [DATA / "worldgen" / kind for kind in ("structure", "structure_set", "template_pool",
+                                                          "processor_list")] + [DATA / "tags/worldgen/biome/has_structure"]:
         if folder.exists():
             for old in folder.rglob("*.json"):
                 old.unlink()
     for s in STRUCTURES:
         n = s["name"]
+        biomes = s["biomes"]
+        if isinstance(biomes, list):
+            write_json(DATA / f"tags/worldgen/biome/has_structure/{n}.json", {"values": biomes})
+            biomes = f"#bobquest:has_structure/{n}"
         write_json(DATA / f"worldgen/structure/{n}.json", {
             "type": "minecraft:jigsaw",
-            "biomes": s["biomes"],
+            "biomes": biomes,
             "step": "surface_structures",
             "spawn_overrides": {},
             "terrain_adaptation": s["terrain"],
             "start_pool": f"bobquest:{n}/start",
-            "size": 1,
-            "start_height": {"absolute": 0},
+            "size": s.get("size", 1),
+            "start_height": {"absolute": s.get("start_y", 0)},
             "project_start_to_heightmap": "WORLD_SURFACE_WG",
-            "max_distance_from_center": 80,
+            "max_distance_from_center": s.get("reach", 80),
             "use_expansion_hack": False,
         })
         write_json(DATA / f"worldgen/structure_set/{n}.json", {
@@ -126,15 +203,18 @@ def write_worldgen():
             "placement": {"type": "minecraft:random_spread", "spacing": s["spacing"], "separation": s["separation"],
                           "salt": zlib.crc32(n.encode()) & 0x7FFFFFFF},
         })
-        write_json(DATA / f"worldgen/template_pool/{n}/start.json", {
-            "fallback": "minecraft:empty",
-            "elements": [{"weight": w, "element": {
-                "element_type": "minecraft:single_pool_element",
-                "location": f"bobquest:{piece}",
-                "processors": f"bobquest:{n}",
-                "projection": "rigid",
-            }} for piece, w in s["pieces"]],
-        })
+        for pool_name, pool in pools(s).items():
+            projection = pool.get("projection", "rigid")
+            fallback = pool.get("fallback")
+            write_json(DATA / f"worldgen/template_pool/{n}/{pool_name}.json", {
+                "fallback": f"bobquest:{n}/{fallback}" if fallback else "minecraft:empty",
+                "elements": [{"weight": w, "element": {
+                    "element_type": "minecraft:single_pool_element",
+                    "location": f"bobquest:{piece}",
+                    "processors": f"bobquest:{n}",
+                    "projection": projection,
+                } if piece else {"element_type": "minecraft:empty_pool_element"}} for piece, w in pool["pieces"]],
+            })
         write_json(DATA / f"worldgen/processor_list/{n}.json", processors(s))
     for s in SPECIAL:
         write_json(DATA / f"worldgen/processor_list/{s['name']}.json", processors(s))
@@ -179,8 +259,42 @@ For the starter tavern, also place a structure block in **Data** mode with the n
 the floor where players should appear (it isn't placed in the world). Keep the build under about
 15 by 15 blocks, since the ground around it is cleared and levelled.
 
-Bigger places made of several rooms work too, joined with jigsaw blocks; ask Claude when the group
-gets there.
+## Towns and other places made of pieces
+
+A town is several builds joined at **jigsaw blocks** (`/give @s jigsaw`). World generation starts
+from a start piece, then at each jigsaw block picks a piece from a **pool** and attaches it by one
+of that piece's own jigsaw blocks, until it runs out of room or steps. The Abandoned Hamlet works
+like this:
+
+| Pool | Pieces | Attaches by | Notes |
+|---|---|---|---|
+| `bobquest:hamlet/start` | `hamlet/square` | — | sunk one block, so its floor is the ground |
+| `bobquest:hamlet/streets` | `hamlet/street`, `hamlet/crossroads` | name `bobquest:street` | follow the terrain; ends become `street_ends` |
+| `bobquest:hamlet/street_ends` | `hamlet/street_end` | name `bobquest:street` | follow the terrain |
+| `bobquest:hamlet/houses` | `hamlet/house_small`, `hamlet/house_long`, `hamlet/stall`, sometimes nothing | name `bobquest:building` | |
+
+To make a new house (or stall, well, garden) for the hamlet:
+
+1. Build it as usual, front door facing the street side of the save box.
+2. Put a jigsaw block just outside the door, **one block above the bottom layer**, with its arrow
+   pointing out toward the street. The bottom layer sits in the ground (replacing the grass), so
+   that layer is the foundation and the floor.
+3. In the jigsaw block set **Name** `bobquest:building`, **Target name** `minecraft:empty`,
+   **Target pool** `minecraft:empty`, and **Turns into** `minecraft:air` (or the block that
+   should be there). Leave the rest.
+4. Save it with a structure block as `bobquest:hamlet/<name>` and send it in, saying which pool
+   it belongs to. Keep it within about 9 blocks deep so houses on both sides of a street fit.
+
+A street piece has a jigsaw at its back named `bobquest:street`, one at its front with target
+`bobquest:street` and pool `bobquest:hamlet/streets`, and one on each side with target
+`bobquest:building` and pool `bobquest:hamlet/houses`; street jigsaws sit in the path layer and
+turn into `minecraft:dirt_path`. Streets are one block high: only the path layer, which is laid
+over the ground wherever it goes. A new town type works the same way with its own pools; tell
+Claude the pieces and how they connect, and `tools/structures.py` gets a new entry. The script
+checks every jigsaw's pool and target names when it runs, so typos show up there.
+
+Try a town with `/place structure bobquest:hamlet`, or a single piece and its neighbours with
+`/place jigsaw bobquest:hamlet/start minecraft:empty 5` (pool, target, depth).
 
 ## Trying one out
 
@@ -203,11 +317,12 @@ def write_doc():
     lines.append("| Place | Builds | Biomes | Spacing (chunks) | Weathering | Loot | Status |\n")
     lines.append("|---|---|---|---|---|---|---|\n")
     for s in STRUCTURES:
-        pieces = ", ".join(f"`{p}`" for p, _ in s["pieces"])
+        pieces = ", ".join(f"`{p}`" for p in templates(s))
         weathering = f"{s['weathering'][0]:.0%}–{s['weathering'][1]:.0%}" if s["weathering"] else "none"
         loot = f"`{s['loot']}`" if s["loot"] else "none"
         status = "placeholder build" if s["placeholder"] else "built by the group"
-        lines.append(f"| {s['title']} | {pieces} | `{s['biomes']}` | {s['spacing']} (min {s['separation']}) | "
+        biomes = ", ".join(f"`{b}`" for b in s["biomes"]) if isinstance(s["biomes"], list) else f"`{s['biomes']}`"
+        lines.append(f"| {s['title']} | {pieces} | {biomes} | {s['spacing']} (min {s['separation']}) | "
                      f"{weathering} | {loot} | {status} |\n")
     lines.append("\n## Special builds\n\nThese are placed by the mod's code rather than spread by world generation.\n\n")
     lines.append("| Build | File | Where | Loot | Status |\n|---|---|---|---|---|\n")

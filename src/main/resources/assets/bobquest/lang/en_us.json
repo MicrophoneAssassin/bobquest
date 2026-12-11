@@ -374,7 +374,6 @@
   "perk.bobquest.cooking.trail_rations.desc": "You get hungry 15% slower.",
   "perk.bobquest.cooking.master_chef": "Master Chef",
   "perk.bobquest.cooking.master_chef.desc": "+25% Cooking XP, and you can have two meal buffs at once.",
-  "place.bobquest.ruined_watchtower": "Ruined Watchtower",
   "key.bobquest.skills": "Skills and Perks",
   "key.categories.bobquest": "Bobquest",
   "bobquest.screen.skills": "Skills",
@@ -397,5 +396,7 @@
   "bobquest.screen.status.not_connected": "Take a connected perk below it first",
   "bobquest.screen.status.no_points": "No perk points left. You earn one for every 10 levels in any skill.",
   "bobquest.screen.status.inactive": "Not working yet",
-  "bobquest.screen.requires_root": "The first perk in the tree; needs no level"
+  "bobquest.screen.requires_root": "The first perk in the tree; needs no level",
+  "place.bobquest.ruined_watchtower": "Ruined Watchtower",
+  "place.bobquest.hamlet": "Abandoned Hamlet"
 }

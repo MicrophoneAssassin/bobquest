@@ -27,7 +27,7 @@ Minecraft sources for looking up vanilla code: `build/moddev/artifacts/neoforge-
 - `client/`: client-only code. `SkillsScreen` (opened with `SkillKeys.OPEN_SKILLS`, K) and `PerkTreeScreen` read the synced `SkillData`; unlocking sends `network/UnlockPerkPayload`, which calls `SkillService.unlockPerk` (shared with the perk command). Screens can't be covered by GameTests.
 - `mixin/` + `src/main/resources/bobquest.mixins.json`: only for places NeoForge has no event (anvil, enchanting table, smithing table). `AnvilScreenMixin` is client-only and can't be covered by GameTests.
 - `test/`: GameTests, one class per group of skills.
-- `tools/structures.py`: the single source of truth for generated structures. It writes `data/bobquest/worldgen/{structure,structure_set,template_pool,processor_list}`, the `bobquest:generated_places` tag (part of `discoverable`), place names and `docs/STRUCTURES.md`. Builds are `.nbt` files in `data/bobquest/structure/`. Never edit the generated JSON by hand.
+- `tools/structures.py`: the single source of truth for generated structures. It writes `data/bobquest/worldgen/{structure,structure_set,template_pool,processor_list}`, the `bobquest:generated_places` tag (part of `discoverable`), place names and `docs/STRUCTURES.md`. Builds are `.nbt` files in `data/bobquest/structure/`. Never edit the generated JSON by hand. Towns use `pools` (jigsaw pieces); the script checks every jigsaw's pool and target names. `tools/nbt.py` reads/writes `.nbt`; `tools/placeholder_builds.py` writes Claude's stand-in hamlet pieces.
 - `tools/perks.py`: the single source of truth for perks. Set a perk's `active` flag to `True` there once its effect is built, then rerun it.
 - Access transformer: `src/main/resources/META-INF/accesstransformer.cfg`.
 

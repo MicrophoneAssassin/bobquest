@@ -1,0 +1,23 @@
+{
+  "fallback": "bobquest:hamlet/street_ends",
+  "elements": [
+    {
+      "weight": 5,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "bobquest:hamlet/street",
+        "processors": "bobquest:hamlet",
+        "projection": "terrain_matching"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "bobquest:hamlet/crossroads",
+        "processors": "bobquest:hamlet",
+        "projection": "terrain_matching"
+      }
+    }
+  ]
+}
