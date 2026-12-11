@@ -111,7 +111,7 @@ Three shrines (Stone, Ward, Hearth) stand in front of the starter tavern in new 
 
 Any village can become your group's town. Craft a **Town Charter** (three paper over gold, a banner and gold, with a log under the banner) and place it in a vanilla village or a Bobquest town to claim it, or on open land to found a new town. Name the charter in an anvil first, or type a name on the screen that opens. Charters must be at least 256 blocks apart.
 
-Towns belong to everyone: anyone can deliver to a project, use the town chest and travel. Only the founder (or an operator) renames the town, gives nicknames or breaks the charter, which ends the town and spills its chest. Explosions can't break a charter.
+Towns belong to everyone: anyone can deliver to a project, use the town chest and travel from the charter. Only the founder (or an operator) renames the town, gives nicknames or breaks the charter, which ends the town and spills its chest. Explosions can't break a charter.
 
 Inside the border, from level 1: no monsters spawn by themselves (spawners still work), mobs can't change blocks (endermen, door-breaking zombies, creeper and ghast blasts, ravagers, withers), explosions not set off by a player break nothing, fire goes out instead of spreading, and nothing tramples farmland. Walking in and out shows the town's name.
 
@@ -121,8 +121,8 @@ Right-click the charter for the town screen. Each level is a project: deliver it
 |---|---|---|---|
 | 1 | 48 blocks | The charter | Protection, name, nicknames |
 | 2 | 64 | 64 logs, 64 cobblestone, 16 torches, 2 silver | Town chest, faster crops |
-| 3 | 80 | 24 iron ingots, 32 bread, 64 stone bricks, 6 silver | Two iron golems (a lost one comes back within 30 seconds), slow healing inside |
-| 4 | 96 | 8 ender pearls, 16 gold ingots, 16 lanterns, 1 gold 6 silver | Waypoint travel between level 4 towns from their charters |
+| 3 | 80 | 24 iron ingots, 32 bread, 64 stone bricks, 6 silver | Two iron golems (a lost one comes back within 30 seconds), slow healing inside, the charter becomes a travel point (see [Journal and travel](#journal-and-travel)) |
+| 4 | 96 | 8 ender pearls, 16 gold ingots, 16 lanterns, 1 gold 6 silver | Wider border |
 | 5 | 128 | 8 diamonds, 16 emeralds, 32 hay bales, 3 gold | Two more golems as guards, Hero of the Village (better prices) inside |
 
 The founder can give any player a nickname on the charter screen. While that player is inside the town, the nickname replaces their name over their head and in chat, and shows next to it in the tab list.
@@ -144,9 +144,29 @@ All of these numbers are in `bobquest-common.toml`. The coin art is placeholder.
 
 ## Discovery
 
-The first time you step inside a structure, its name appears on screen with a chime ("Plains Village", "Discovered"). Each structure counts once per player, and two villages are two places. Discoveries are saved for the map and journal to come.
+The first time you step inside a structure, its name appears on screen with a chime ("Plains Village", "Discovered"). Each structure counts once per player, and two villages are two places. Discoveries go in your journal and on your maps (see below).
 
 The structures that count are in the `bobquest:discoverable` structure tag: villages, outposts, temples, the witch hut, igloos, shipwrecks, ocean ruins and monuments, mansions, strongholds, ancient cities, trail ruins, trial chambers, fortresses, bastions and end cities. Mineshafts, ruined portals, buried treasure and nether fossils don't count. Names come from `place.<namespace>.<path>` lang keys, or from the structure's id in title case if there is none.
+
+## Journal and travel
+
+Press **J** for the journal. It has three tabs, and each line says how far away a thing is and which way (or which dimension it's in):
+
+- **Places:** everything you've discovered. Discoveries are your own; party members don't share them.
+- **Towns:** every claimed town on the server and its level.
+- **Travel:** the travel points you can travel to.
+
+**Fast travel** goes from one travel point to another, and it's free. Travel points are:
+
+- the **starter tavern's waystone**, in front of the tavern, which everyone knows from the start;
+- **waystones** players set: craft one from 7 stone bricks around an ender pearl, with a compass under it, and place it anywhere. Name it in an anvil first, or stand by it, press J and rename it. Only whoever set it (or an operator) can rename it or take it down; explosions can't;
+- the **charter of every level 3 town**; the charter screen's Travel button opens the journal.
+
+You can travel to a point once you've stood next to it ("Travel point found"), or once anyone in your party has. To travel, stand by a waystone or a level 3 charter, open the journal (J, or use the waystone) and press **Go** on the Travel tab.
+
+**Maps:** hold a filled map and it shows your discovered places (villages, mansions, monuments, jungle temples, witch huts and trial chambers with their usual map icons, others as a small target), every town as a green banner and the waystones you know as light blue banners, with their names. The markers follow whoever holds the map.
+
+**Map mods (optional):** with [JourneyMap](https://www.curseforge.com/minecraft/mc-mods/journeymap) installed on the client, the same places, towns and waystones show on its minimap and full map. With [squaremap](https://modrinth.com/plugin/squaremap) on the server, its web map gets a Towns layer (each border as a green circle) and a Waystones layer; discovered places stay off it since they're personal. Bobquest works without either.
 
 ## Structures
 
@@ -198,6 +218,6 @@ Some perks change parts of vanilla that NeoForge has no hook for (anvil costs an
 
 ## Status
 
-Phases 1 and 2 are done; the latest release is 0.0.5. Phase 1 (the core framework) was playtested in co-op: all 12 skills with XP and all their perks, the skills screen (K) and perk commands, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot), generated buildings (`/bobquest generate`) and towns (`/bobquest town`), and the starter tavern with two starter packs. Phase 2 added parties with a party screen (O), picked roles with buffs and shared kill XP (0.0.4), then shrine blessings, a Sort button on chests and operator testing commands (0.0.5); parties were playtested in co-op. Phase 3 replaces buying a house with claimable towns: a charter, protection from mobs, five levels of projects, a town chest, golems, waypoints and nicknames (not released yet). 151 automated GameTests pass.
+Phases 1 and 2 are done; the latest release is 0.0.5. Phase 1 (the core framework) was playtested in co-op: all 12 skills with XP and all their perks, the skills screen (K) and perk commands, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot), generated buildings (`/bobquest generate`) and towns (`/bobquest town`), and the starter tavern with two starter packs. Phase 2 added parties with a party screen (O), picked roles with buffs and shared kill XP (0.0.4), then shrine blessings, a Sort button on chests and operator testing commands (0.0.5); parties were playtested in co-op. Phase 3 replaces buying a house with claimable towns: a charter, protection from mobs, five levels of projects, a town chest, golems and nicknames, and adds the journal (J) with map markers and free fast travel between waystones, the tavern and level 3 towns (not released yet). 157 automated GameTests pass.
 
-Next: playtest towns in co-op and release them, then map markers and a journal.
+Next: playtest towns and the journal in co-op and release them. Later journal tabs: player pins and notes.

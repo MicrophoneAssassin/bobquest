@@ -27,7 +27,10 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // Add here additional repositories if required by some of the dependencies below.
+    // JourneyMap's plugin API (optional map integration).
+    maven { url "https://jm.gserv.me/repository/maven-public/" }
+    // squaremap's API (optional web map integration).
+    mavenCentral()
 }
 
 base {
@@ -116,6 +119,10 @@ configurations {
 }
 
 dependencies {
+    // Optional map mods: compiled against, never required at runtime (see dev.bobquest.journal.compat).
+    compileOnly "info.journeymap:journeymap-api-neoforge:2.0.0-1.21.1-SNAPSHOT"
+    compileOnly "xyz.jpenilla:squaremap-api:1.3.2"
+
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"

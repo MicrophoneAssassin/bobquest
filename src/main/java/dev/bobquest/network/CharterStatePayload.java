@@ -27,7 +27,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * a screen that's already open).
  */
 public record CharterStatePayload(int open, BlockPos pos, String name, String founder, boolean manage, int level, int radius,
-        String claimed, List<Need> needs, int coinsHave, int coinsNeed, List<Waypoint> waypoints, List<Nick> nicknames)
+        String claimed, List<Need> needs, int coinsHave, int coinsNeed, List<Nick> nicknames)
         implements CustomPacketPayload {
     public static final Type<CharterStatePayload> TYPE = new Type<>(Bobquest.id("charter_state"));
     public static final int REFRESH = 0;
@@ -39,9 +39,6 @@ public record CharterStatePayload(int open, BlockPos pos, String name, String fo
             Item item = BuiltInRegistries.ITEM.get(icon);
             return new ItemStack(item);
         }
-    }
-
-    public record Waypoint(int id, String name, String dimension, int x, int z) {
     }
 
     public record Nick(UUID player, String name, String nickname) {
@@ -64,21 +61,12 @@ public record CharterStatePayload(int open, BlockPos pos, String name, String fo
             }
             coinsNeed = next.coins();
         }
-        List<Waypoint> waypoints = new ArrayList<>();
-        if (town.has(TownLevel.WAYPOINT)) {
-            for (Town other : TownService.towns(player.server).all()) {
-                if (other != town && other.has(TownLevel.WAYPOINT)) {
-                    waypoints.add(new Waypoint(other.id(), other.name(), other.dimension().location().toString(),
-                            other.charter().getX(), other.charter().getZ()));
-                }
-            }
-        }
         List<Nick> nicks = new ArrayList<>();
         town.nicknames().forEach((id, nick) -> nicks.add(new Nick(id, town.nicknamedName(id), nick)));
         nicks.sort((a, b) -> a.name().compareToIgnoreCase(b.name()));
         return new CharterStatePayload(open, town.charter(), town.name(), town.founderName(), TownService.canManage(player, town),
                 town.level(), town.radius(), town.claimed() == null ? "" : town.claimed().toString(), needs,
-                town.coinsDelivered(), coinsNeed, waypoints, nicks);
+                town.coinsDelivered(), coinsNeed, nicks);
     }
 
     private static void write(FriendlyByteBuf buf, CharterStatePayload s) {
@@ -99,14 +87,6 @@ public record CharterStatePayload(int open, BlockPos pos, String name, String fo
         }
         buf.writeVarInt(s.coinsHave);
         buf.writeVarInt(s.coinsNeed);
-        buf.writeVarInt(s.waypoints.size());
-        for (Waypoint w : s.waypoints) {
-            buf.writeVarInt(w.id());
-            buf.writeUtf(w.name(), 64);
-            buf.writeUtf(w.dimension());
-            buf.writeVarInt(w.x());
-            buf.writeVarInt(w.z());
-        }
         buf.writeVarInt(s.nicknames.size());
         for (Nick n : s.nicknames) {
             UUIDUtil.STREAM_CODEC.encode(buf, n.player());
@@ -132,16 +112,11 @@ public record CharterStatePayload(int open, BlockPos pos, String name, String fo
         int coinsHave = buf.readVarInt();
         int coinsNeed = buf.readVarInt();
         count = buf.readVarInt();
-        List<Waypoint> waypoints = new ArrayList<>();
-        for (int i = 0; i < count; i++) {
-            waypoints.add(new Waypoint(buf.readVarInt(), buf.readUtf(64), buf.readUtf(), buf.readVarInt(), buf.readVarInt()));
-        }
-        count = buf.readVarInt();
         List<Nick> nicks = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             nicks.add(new Nick(UUIDUtil.STREAM_CODEC.decode(buf), buf.readUtf(64), buf.readUtf(64)));
         }
-        return new CharterStatePayload(open, pos, name, founder, manage, level, radius, claimed, needs, coinsHave, coinsNeed, waypoints, nicks);
+        return new CharterStatePayload(open, pos, name, founder, manage, level, radius, claimed, needs, coinsHave, coinsNeed, nicks);
     }
 
     public boolean maxed() {

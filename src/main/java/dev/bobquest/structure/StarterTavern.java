@@ -46,7 +46,7 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
  * on their first join, and on respawn when they have no bed. Vanilla would drop them on the roof,
  * since it spawns players on the highest block. The build is {@code bobquest:starter_tavern}; a
  * data structure block with the metadata {@code spawn} marks where players appear. Three shrines
- * (Stone, Ward, Hearth) stand in front of it.
+ * (Stone, Ward, Hearth) and the tavern's waystone stand in front of it.
  */
 @EventBusSubscriber(modid = Bobquest.MODID)
 public final class StarterTavern {
@@ -78,10 +78,16 @@ public final class StarterTavern {
         ServerLevel level = event.getServer().overworld();
         Data data = data(level);
         if (!data.pending) {
+            // Worlds from before waystones: give their tavern one.
+            if (data.spawn != null && !(event.getServer() instanceof GameTestServer)
+                    && dev.bobquest.journal.Travel.waystones(event.getServer()).tavern() == null) {
+                buildWaystone(level, data.spawn);
+            }
             return;
         }
         BlockPos spawn = buildAt(level, level.getSharedSpawnPos());
         buildShrines(level, spawn);
+        buildWaystone(level, spawn);
         data.pending = false;
         data.spawn = spawn;
         data.setDirty();
@@ -176,6 +182,21 @@ public final class StarterTavern {
             altars.add(layout.world(Shrines.ALTAR));
         }
         return altars;
+    }
+
+    /**
+     * Sets the tavern's waystone in front of it, between the middle and right shrines (on the
+     * first free block, for older worlds where something may stand there). Everyone knows it.
+     */
+    public static BlockPos buildWaystone(ServerLevel level, BlockPos spawn) {
+        BlockPos pos = spawn.subtract(SPAWN_IN_TAVERN).offset(7, 1, -2);
+        for (int i = 0; i < 6 && !level.getBlockState(pos).canBeReplaced(); i++) {
+            pos = pos.above();
+        }
+        level.setBlock(pos, dev.bobquest.registry.ModBlocks.WAYSTONE.get().defaultBlockState(), Block.UPDATE_ALL);
+        dev.bobquest.journal.Travel.placeTavern(level, pos,
+                net.minecraft.network.chat.Component.translatable("bobquest.waystone.tavern").getString());
+        return pos;
     }
 
     /** Places the build with its lower corner at {@code origin}. Returns where players should appear. */

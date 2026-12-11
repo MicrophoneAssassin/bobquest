@@ -15,13 +15,12 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * The town charter screen. Left: the next level's project (what's in, what's missing) with a
- * Deliver button. Right: the town chest, waypoint travel, and for the founder the name box and
+ * Deliver button. Right: the town chest, travel (opens the journal), and for the founder the name box and
  * nicknames. Rebuilds itself when the server sends a fresh state, keeping what was typed.
  */
 public class CharterScreen extends Screen {
@@ -135,29 +134,15 @@ public class CharterScreen extends Screen {
         }
         y += 26;
 
-        texts.add(new Text(right, y, Component.translatable("bobquest.screen.charter.travel"), SkillsScreen.GRAY));
-        y += 12;
+        Button travel = addRenderableWidget(Button.builder(Component.translatable("bobquest.screen.charter.travel"), b -> send(Action.TRAVEL))
+                .bounds(right, y, colWidth, 20)
+                .tooltip(Tooltip.create(Component.translatable("bobquest.screen.charter.travel_tip")))
+                .build());
         if (state.level() < TownLevel.WAYPOINT) {
-            y = wrapped(right, y, Component.translatable("bobquest.screen.charter.needs_level", TownLevel.WAYPOINT), 0xFF707070) + 4;
-        } else if (state.waypoints().isEmpty()) {
-            y = wrapped(right, y, Component.translatable("bobquest.screen.charter.no_waypoints"), 0xFF707070) + 4;
-        } else {
-            int shown = 0;
-            for (CharterStatePayload.Waypoint w : state.waypoints()) {
-                if (shown++ >= 4) {
-                    break;
-                }
-                String where = font.plainSubstrByWidth(w.name(), colWidth - 60);
-                texts.add(new Text(right, y + 3, Component.literal(where), SkillsScreen.WHITE));
-                addRenderableWidget(Button.builder(Component.translatable("bobquest.screen.charter.go"),
-                                b -> PacketDistributor.sendToServer(new CharterActionPayload(state.pos(), Action.TRAVEL, "", "", w.id())))
-                        .bounds(right + colWidth - 50, y, 50, 14)
-                        .tooltip(Tooltip.create(Component.literal(dimension(w.dimension()) + "  " + w.x() + ", " + w.z())))
-                        .build());
-                y += 16;
-            }
+            travel.active = false;
+            travel.setTooltip(Tooltip.create(Component.translatable("bobquest.screen.charter.needs_level", TownLevel.WAYPOINT)));
         }
-        y += 6;
+        y += 32;
 
         if (state.manage()) {
             texts.add(new Text(right, y, Component.translatable("bobquest.screen.charter.name"), SkillsScreen.GRAY));
@@ -254,11 +239,6 @@ public class CharterScreen extends Screen {
             s.append(copper).append("c");
         }
         return s.toString().trim();
-    }
-
-    private static String dimension(String id) {
-        ResourceLocation rl = ResourceLocation.tryParse(id);
-        return rl == null ? id : rl.getPath().replace('_', ' ');
     }
 
     private void send(Action action) {

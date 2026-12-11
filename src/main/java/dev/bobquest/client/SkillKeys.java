@@ -14,12 +14,14 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 
-/** The keys that open the skills screen (K) and the party screen (O); both can be changed in Controls. */
+/** The keys that open the skills screen (K), the party screen (O) and the journal (J); all can be changed in Controls. */
 public final class SkillKeys {
     public static final KeyMapping OPEN_SKILLS = new KeyMapping("key.bobquest.skills", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.bobquest");
     public static final KeyMapping OPEN_PARTY = new KeyMapping("key.bobquest.party", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, "key.categories.bobquest");
+    public static final KeyMapping OPEN_JOURNAL = new KeyMapping("key.bobquest.journal", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, "key.categories.bobquest");
 
     private SkillKeys() {
     }
@@ -30,6 +32,7 @@ public final class SkillKeys {
         static void onRegister(RegisterKeyMappingsEvent event) {
             event.register(OPEN_SKILLS);
             event.register(OPEN_PARTY);
+            event.register(OPEN_JOURNAL);
         }
     }
 
@@ -48,6 +51,13 @@ public final class SkillKeys {
                     minecraft.setScreen(new PartyScreen());
                 }
             }
+            while (OPEN_JOURNAL.consumeClick()) {
+                if (minecraft.screen == null && minecraft.player != null) {
+                    // The server answers with the journal, opened at the travel point the player stands by.
+                    net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                            new dev.bobquest.network.JournalActionPayload(dev.bobquest.network.JournalActionPayload.Action.OPEN, ""));
+                }
+            }
         }
 
         /** Forget the last server's party, charter and nicknames when leaving it. */
@@ -55,6 +65,10 @@ public final class SkillKeys {
         static void onLoggingOut(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
             dev.bobquest.network.PartyStatePayload.latest = dev.bobquest.network.PartyStatePayload.EMPTY;
             dev.bobquest.network.CharterStatePayload.latest = null;
+            dev.bobquest.network.JournalStatePayload.latest = dev.bobquest.network.JournalStatePayload.EMPTY;
+            if (net.neoforged.fml.ModList.get().isLoaded("journeymap")) {
+                dev.bobquest.journal.compat.JourneyMapMarkers.refresh(dev.bobquest.network.JournalStatePayload.EMPTY);
+            }
             dev.bobquest.town.Nicknames.CLIENT.clear();
         }
     }

@@ -37,7 +37,8 @@ public enum TownLevel {
     public static final int FAST_CROPS = 2;
     public static final int GOLEMS = 3;
     public static final int HEALING = 3;
-    public static final int WAYPOINT = 4;
+    /** The charter becomes a fast travel point (see {@link dev.bobquest.journal.Travel}). */
+    public static final int WAYPOINT = 3;
     public static final int GUARDS = 5;
     public static final int TRADE_DISCOUNT = 5;
     /** The biggest border any town can reach. */

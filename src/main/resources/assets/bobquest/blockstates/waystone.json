@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "bobquest:block/waystone"
+    }
+  }
+}

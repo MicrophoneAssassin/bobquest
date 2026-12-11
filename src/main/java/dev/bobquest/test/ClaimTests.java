@@ -187,22 +187,6 @@ public class ClaimTests {
         done(helper);
     }
 
-    @GameTest(template = "empty", batch = "town_travel")
-    public static void waypointsLinkLevelFourTowns(GameTestHelper helper) {
-        ServerPlayer player = player(helper);
-        var server = helper.getLevel().getServer();
-        BlockPos a = helper.absolutePos(SPOT);
-        BlockPos b = a.offset(TownService.MIN_DISTANCE + 20, 0, 0);
-        Town home = found(helper, player, a);
-        Town away = TownService.found(player, helper.getLevel(), b, "Away");
-        helper.assertFalse(TownService.travel(player, home, away), "not at level 4 yet");
-        TownService.setLevel(server, home, TownLevel.WAYPOINT);
-        TownService.setLevel(server, away, TownLevel.WAYPOINT);
-        helper.assertTrue(TownService.travel(player, home, away), "travelled");
-        helper.assertTrue(player.blockPosition().distManhattan(b) <= 8, "arrived next to the other charter");
-        done(helper);
-    }
-
     // ---- Helpers ----
 
     static ServerPlayer player(GameTestHelper helper) {

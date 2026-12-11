@@ -74,6 +74,17 @@ public final class ModBlocks {
                     .noOcclusion()));
     public static final DeferredItem<BlockItem> CHARTER_ITEM = ITEMS.registerSimpleBlockItem(CHARTER, new Item.Properties().stacksTo(1));
 
+    /** Waystone: a fast travel point. Only its owner or an operator can break it; explosions can't. */
+    public static final DeferredBlock<dev.bobquest.journal.WaystoneBlock> WAYSTONE = BLOCKS.register("waystone",
+            () -> new dev.bobquest.journal.WaystoneBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .strength(3.0f, 3600000.0f)
+                    .requiresCorrectToolForDrops()
+                    .lightLevel(state -> 5)
+                    .sound(SoundType.STONE)
+                    .noOcclusion()));
+    public static final DeferredItem<BlockItem> WAYSTONE_ITEM = ITEMS.registerSimpleBlockItem(WAYSTONE);
+
     static {
         for (Coin coin : Coin.values()) {
             DeferredItem<Item> item = ITEMS.registerSimpleItem(coin.id(), new Item.Properties());
@@ -107,6 +118,7 @@ public final class ModBlocks {
             event.accept(COOKING_POT_ITEM, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             event.accept(EXCHANGE_ITEM, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             event.accept(CHARTER_ITEM, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            event.accept(WAYSTONE_ITEM, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
         } else if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             for (Coin coin : Coin.values()) {
                 event.accept(coin.item(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);

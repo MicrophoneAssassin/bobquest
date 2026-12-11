@@ -69,6 +69,7 @@ public final class Discovery {
                 Component.translatable("bobquest.discovery.discovered").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)));
         player.connection.send(new ClientboundSetTitleTextPacket(place.name().copy().withStyle(ChatFormatting.GOLD)));
         player.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.MASTER, 0.7f, 0.8f);
+        dev.bobquest.journal.Journal.sync(player);
         return true;
     }
 }

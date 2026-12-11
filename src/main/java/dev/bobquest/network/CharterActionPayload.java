@@ -23,8 +23,8 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * Client to server: a button on the charter screen. {@code text} is the new town name (RENAME)
- * or the player to nickname (NICK, with the nickname in {@code text2}); {@code arg} is the town
- * to travel to. The server checks the player stands by the charter and may do it.
+ * or the player to nickname (NICK, with the nickname in {@code text2}). TRAVEL opens the
+ * journal at this charter. The server checks the player stands by the charter and may do it.
  */
 public record CharterActionPayload(BlockPos pos, Action action, String text, String text2, int arg) implements CustomPacketPayload {
     public static final Type<CharterActionPayload> TYPE = new Type<>(Bobquest.id("charter_action"));
@@ -85,8 +85,10 @@ public record CharterActionPayload(BlockPos pos, Action action, String text, Str
                 }
             }
             case TRAVEL -> {
-                Town to = TownService.towns(player.server).byId(payload.arg);
-                if (to != null && TownService.travel(player, town, to)) {
+                // Town travel is the journal's: at a level 3 charter it opens on the travel tab.
+                if (town.has(TownLevel.WAYPOINT)) {
+                    dev.bobquest.journal.Travel.visit(player);
+                    dev.bobquest.journal.Journal.open(player);
                     return;
                 }
             }

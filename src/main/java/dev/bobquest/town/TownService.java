@@ -95,6 +95,7 @@ public final class TownService {
         level.getServer().getPlayerList().broadcastSystemMessage(message, false);
         level.playSound(null, pos, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 1.0f, 1.0f);
         TownUpkeep.refreshNicknames(level.getServer());
+        dev.bobquest.journal.Travel.changed(level.getServer());
         return town;
     }
 
@@ -112,6 +113,7 @@ public final class TownService {
         towns(player.server).setDirty();
         player.server.getPlayerList().broadcastSystemMessage(Component.translatable("bobquest.town.renamed",
                 old, Component.literal(clean).withStyle(ChatFormatting.GOLD)), false);
+        dev.bobquest.journal.Travel.changed(player.server);
         return true;
     }
 
@@ -193,6 +195,7 @@ public final class TownService {
         town.delivered = new int[3];
         town.coinsDelivered = 0;
         towns(server).setDirty();
+        dev.bobquest.journal.Travel.changed(server);
     }
 
     /**
@@ -218,47 +221,6 @@ public final class TownService {
         return true;
     }
 
-    /** Waypoint travel from one level-4 town's charter to another's. */
-    public static boolean travel(ServerPlayer player, Town from, Town to) {
-        if (from == to || !from.has(TownLevel.WAYPOINT) || !to.has(TownLevel.WAYPOINT)) {
-            return false;
-        }
-        ServerLevel level = player.server.getLevel(to.dimension);
-        if (level == null) {
-            return false;
-        }
-        BlockPos spot = standingSpot(level, to.charter);
-        player.level().playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8f, 1.0f);
-        player.teleportTo(level, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, player.getYRot(), player.getXRot());
-        level.playSound(null, spot, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8f, 1.0f);
-        player.displayClientMessage(Component.translatable("bobquest.town.arrived", Component.literal(to.name).withStyle(ChatFormatting.GOLD)), true);
-        return true;
-    }
-
-    /** A spot next to the charter with room to stand, or the top of the charter if there is none. */
-    static BlockPos standingSpot(ServerLevel level, BlockPos charter) {
-        level.getChunk(charter);
-        for (int r = 1; r <= 3; r++) {
-            for (int dx = -r; dx <= r; dx++) {
-                for (int dz = -r; dz <= r; dz++) {
-                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
-                        continue;
-                    }
-                    for (int dy = 1; dy >= -2; dy--) {
-                        BlockPos feet = charter.offset(dx, dy, dz);
-                        if (level.getBlockState(feet.below()).isFaceSturdy(level, feet.below(), net.minecraft.core.Direction.UP)
-                                && level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
-                                && level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty()
-                                && level.getFluidState(feet).isEmpty()) {
-                            return feet;
-                        }
-                    }
-                }
-            }
-        }
-        return charter.above();
-    }
-
     /** The charter was taken down: the town is gone and its chest spills out. */
     public static void disband(ServerLevel level, Town town) {
         Towns towns = towns(level.getServer());
@@ -270,6 +232,8 @@ public final class TownService {
         level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("bobquest.town.disbanded",
                 Component.literal(town.name).withStyle(ChatFormatting.GOLD)), false);
         TownUpkeep.refreshNicknames(level.getServer());
+        dev.bobquest.journal.Travel.townGone(level.getServer(), town.id);
+        dev.bobquest.journal.Travel.changed(level.getServer());
     }
 
     /** Whether a mod payload can be sent to this player (GameTest mock players can't take them). */
