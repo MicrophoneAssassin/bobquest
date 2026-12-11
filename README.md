@@ -128,6 +128,6 @@ Some perks change parts of vanilla that NeoForge has no hook for (anvil costs an
 
 ## Status
 
-Phase 1 (core framework) is in progress. Done: all 12 skills with XP and all their perks, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot), generated buildings (cottages, houses, longhouses, watchtowers, and the smithy, tavern and alchemist, previewed with `/bobquest generate`) and generated towns with roads and building roles (`/bobquest town`), a starter tavern at spawn, the skills screen (K), the perk system and commands, and 121 automated GameTests. Phase 1's code is done; next is the playtest gate and the group's first builds.
+Phase 1 (core framework) is in progress. Done: all 12 skills with XP and all their perks, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot), generated buildings (cottages, houses, longhouses, watchtowers, and the smithy, tavern and alchemist, previewed with `/bobquest generate`) and generated towns with roads and building roles (`/bobquest town`), a starter tavern at spawn, the skills screen (K), the perk system and commands, and 121 automated GameTests. Phase 1's code is done and released as 0.0.3; next is the group playtest.
 
 Built from the official NeoForge MDK (see `TEMPLATE_LICENSE.txt`).
