@@ -1,0 +1,261 @@
+package dev.bobquest.castle;
+
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.saveddata.SavedData;
+
+import dev.bobquest.structure.gen.BuildingPlacer;
+
+/**
+ * The server's one castle, in the overworld and saved with it: where it stands, whether anyone has
+ * found it, how far each wing is restored and what furniture the group owns. Everything the
+ * players do to it goes through {@link CastleService}.
+ */
+public final class Castle extends SavedData {
+    private static final String NAME = "bobquest_castle";
+    /** How far past its walls the castle is protected. */
+    public static final int MARGIN = 12;
+    /** How far below its ground the castle is protected. */
+    private static final int DEPTH = 16;
+
+    /** A new world is owed a castle, built once the server has started. */
+    boolean pending;
+    /** Where {@link CastleBuilds#GATE} is in the world, or null while there's no castle. */
+    BlockPos gate;
+    Direction front = Direction.NORTH;
+    boolean found;
+    String foundBy = "";
+    /** The map everyone gets a copy of, or -1. */
+    int mapId = -1;
+    final Set<UUID> mapGiven = new HashSet<>();
+    private final Map<CastleWing, Progress> wings = new EnumMap<>(CastleWing.class);
+    final Map<CastleDecor, Set<String>> owned = new EnumMap<>(CastleDecor.class);
+    final Map<CastleDecor, Integer> chosen = new EnumMap<>(CastleDecor.class);
+    private BoundingBox area;
+
+    static final class Progress {
+        int stage;
+        int[] counts = new int[0];
+    }
+
+    public static Castle get(MinecraftServer server) {
+        return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(Castle::new, Castle::load), NAME);
+    }
+
+    public boolean exists() {
+        return gate != null;
+    }
+
+    public boolean found() {
+        return found;
+    }
+
+    public String foundBy() {
+        return foundBy;
+    }
+
+    public Direction front() {
+        return front;
+    }
+
+    /** Where a spot of the castle's design is in the world. Only while it exists. */
+    public BlockPos world(BlockPos local) {
+        return world(gate, front, local);
+    }
+
+    static BlockPos world(BlockPos gate, Direction front, BlockPos local) {
+        Rotation rotation = BuildingPlacer.rotation(front);
+        return gate.offset(StructureTemplate.calculateRelativePosition(
+                new StructurePlaceSettings().setRotation(rotation), local.subtract(CastleBuilds.GATE)));
+    }
+
+    /** Everything from the castle's outermost corners, at ground level and up. */
+    static BoundingBox footprint(BlockPos gate, Direction front) {
+        return BoundingBox.fromCorners(world(gate, front, CastleBuilds.MIN), world(gate, front, CastleBuilds.MAX));
+    }
+
+    /** Whether a spot is on the castle grounds: its footprint and {@link #MARGIN} blocks round it. */
+    public boolean contains(Level level, BlockPos pos) {
+        if (gate == null || level.dimension() != Level.OVERWORLD) {
+            return false;
+        }
+        if (area == null) {
+            BoundingBox box = footprint(gate, front);
+            area = new BoundingBox(box.minX() - MARGIN, box.minY() - DEPTH, box.minZ() - MARGIN,
+                    box.maxX() + MARGIN, level.getMaxBuildHeight(), box.maxZ() + MARGIN);
+        }
+        return area.isInside(pos);
+    }
+
+    /** The castle whose grounds hold this spot, or null. */
+    public static Castle at(Level level, BlockPos pos) {
+        if (level instanceof ServerLevel server) {
+            Castle castle = get(server.getServer());
+            return castle.contains(level, pos) ? castle : null;
+        }
+        return null;
+    }
+
+    void moveTo(BlockPos gate, Direction front) {
+        this.gate = gate == null ? null : gate.immutable();
+        this.front = front;
+        area = null;
+        setDirty();
+    }
+
+    /** Forgets everything, as if the world never had a castle. The blocks stay. */
+    public void clear() {
+        moveTo(null, Direction.NORTH);
+        pending = false;
+        found = false;
+        foundBy = "";
+        mapId = -1;
+        mapGiven.clear();
+        wings.clear();
+        owned.clear();
+        chosen.clear();
+    }
+
+    // ---- Wings ----
+
+    /** How many stages of the wing are done: 0 is the ruin. */
+    public int stage(CastleWing wing) {
+        Progress p = wings.get(wing);
+        return p == null ? 0 : p.stage;
+    }
+
+    public boolean restored(CastleWing wing) {
+        return wing.open() && stage(wing) >= wing.stages().size();
+    }
+
+    /** The stage being worked on, or null if the wing is restored or can't be yet. */
+    public CastleWing.Stage current(CastleWing wing) {
+        int stage = stage(wing);
+        return stage < wing.stages().size() ? wing.stages().get(stage) : null;
+    }
+
+    /** How far along goal {@code index} of the current stage is. */
+    public int count(CastleWing wing, int index) {
+        Progress p = wings.get(wing);
+        return p == null || index >= p.counts.length ? 0 : p.counts[index];
+    }
+
+    void add(CastleWing wing, int index, int amount) {
+        Progress p = wings.computeIfAbsent(wing, w -> new Progress());
+        if (p.counts.length <= index) {
+            p.counts = Arrays.copyOf(p.counts, index + 1);
+        }
+        p.counts[index] += amount;
+        setDirty();
+    }
+
+    void setStage(CastleWing wing, int stage) {
+        Progress p = wings.computeIfAbsent(wing, w -> new Progress());
+        p.stage = Math.max(0, Math.min(wing.stages().size(), stage));
+        p.counts = new int[0];
+        setDirty();
+    }
+
+    // ---- Furniture ----
+
+    public boolean owns(CastleDecor slot, int option) {
+        return option == 0 || owned.getOrDefault(slot, Set.of()).contains(slot.option(option).id());
+    }
+
+    public int chosen(CastleDecor slot) {
+        return chosen.getOrDefault(slot, 0);
+    }
+
+    // ---- Saving ----
+
+    public static Castle load(CompoundTag tag, HolderLookup.Provider registries) {
+        Castle c = new Castle();
+        c.pending = tag.getBoolean("pending");
+        c.gate = NbtUtils.readBlockPos(tag, "gate").orElse(null);
+        Direction front = Direction.byName(tag.getString("front"));
+        c.front = front == null ? Direction.NORTH : front;
+        c.found = tag.getBoolean("found");
+        c.foundBy = tag.getString("found_by");
+        c.mapId = tag.contains("map") ? tag.getInt("map") : -1;
+        for (Tag t : tag.getList("map_given", Tag.TAG_INT_ARRAY)) {
+            c.mapGiven.add(NbtUtils.loadUUID(t));
+        }
+        CompoundTag wings = tag.getCompound("wings");
+        for (CastleWing wing : CastleWing.values()) {
+            if (wings.contains(wing.id())) {
+                CompoundTag w = wings.getCompound(wing.id());
+                Progress p = new Progress();
+                p.stage = Math.max(0, Math.min(wing.stages().size(), w.getInt("stage")));
+                p.counts = w.getIntArray("counts");
+                c.wings.put(wing, p);
+            }
+        }
+        CompoundTag decor = tag.getCompound("decor");
+        for (CastleDecor slot : CastleDecor.values()) {
+            if (decor.contains(slot.id())) {
+                CompoundTag d = decor.getCompound(slot.id());
+                Set<String> owned = new HashSet<>();
+                for (Tag t : d.getList("owned", Tag.TAG_STRING)) {
+                    owned.add(t.getAsString());
+                }
+                c.owned.put(slot, owned);
+                c.chosen.put(slot, slot.indexOf(d.getString("chosen")));
+            }
+        }
+        return c;
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putBoolean("pending", pending);
+        if (gate != null) {
+            tag.put("gate", NbtUtils.writeBlockPos(gate));
+        }
+        tag.putString("front", front.getName());
+        tag.putBoolean("found", found);
+        tag.putString("found_by", foundBy);
+        tag.putInt("map", mapId);
+        ListTag given = new ListTag();
+        mapGiven.forEach(id -> given.add(NbtUtils.createUUID(id)));
+        tag.put("map_given", given);
+        CompoundTag w = new CompoundTag();
+        wings.forEach((wing, p) -> {
+            CompoundTag t = new CompoundTag();
+            t.putInt("stage", p.stage);
+            t.putIntArray("counts", p.counts);
+            w.put(wing.id(), t);
+        });
+        tag.put("wings", w);
+        CompoundTag d = new CompoundTag();
+        for (CastleDecor slot : CastleDecor.values()) {
+            CompoundTag t = new CompoundTag();
+            ListTag list = new ListTag();
+            owned.getOrDefault(slot, Set.of()).forEach(id -> list.add(StringTag.valueOf(id)));
+            t.put("owned", list);
+            t.putString("chosen", slot.option(chosen(slot)).id());
+            d.put(slot.id(), t);
+        }
+        tag.put("decor", d);
+        return tag;
+    }
+}

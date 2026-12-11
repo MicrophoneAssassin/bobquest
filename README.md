@@ -150,16 +150,18 @@ The structures that count are in the `bobquest:discoverable` structure tag: vill
 
 ## Journal and travel
 
-Press **J** for the journal. It has three tabs, and each line says how far away a thing is and which way (or which dimension it's in):
+Press **J** for the journal. It has four tabs, and each line says how far away a thing is and which way (or which dimension it's in):
 
 - **Places:** everything you've discovered. Discoveries are your own; party members don't share them.
 - **Towns:** every claimed town on the server and its level.
+- **Castle:** who found the castle, where it is, and what each wing needs.
 - **Travel:** the travel points you can travel to.
 
 **Fast travel** goes from one travel point to another, and it's free. Travel points are:
 
 - the **starter tavern's waystone**, in front of the tavern, which everyone knows from the start;
 - **waystones** players set: craft one from 7 stone bricks around an ender pearl, with a compass under it, and place it anywhere. Name it in an anvil first, or stand by it, press J and rename it. Only whoever set it (or an operator) can rename it or take it down; explosions can't;
+- the **castle's gate**, once its Gatehouse is restored, which everyone knows;
 - the **charter of every level 3 town**; the charter screen's Travel button opens the journal.
 
 You can travel to a point once you've stood next to it ("Travel point found"), or once anyone in your party has. To travel, stand by a waystone or a level 3 charter, open the journal (J, or use the waystone) and press **Go** on the Travel tab.
@@ -167,6 +169,30 @@ You can travel to a point once you've stood next to it ("Travel point found"), o
 **Maps:** hold a filled map and it shows your discovered places (villages, mansions, monuments, jungle temples, witch huts and trial chambers with their usual map icons, others as a small target), every town as a green banner and the waystones you know as light blue banners, with their names. The markers follow whoever holds the map.
 
 **Map mods (optional):** with [JourneyMap](https://www.curseforge.com/minecraft/mc-mods/journeymap) installed on the client, the same places, towns and waystones show on its minimap and full map. With [squaremap](https://modrinth.com/plugin/squaremap) on the server, its web map gets a Towns layer (each border as a green circle) and a Waystones layer; discovered places stay off it since they're personal. Bobquest works without either.
+
+## The castle
+
+Every new world has one ruined castle, 500 to 1,000 blocks from spawn, on the driest and most level land there. New players find an **Old Castle Map** in their pack with a red cross on it; everyone's copies are the same map, so they fill in together. The first player to get there finds the castle for the whole server.
+
+The castle belongs to everyone, and what the group restores stays restored. Nobody can break or place blocks on its grounds, mobs can't grief and explosions break nothing, but doors, barrels, beds and work stations can be used. Operators in creative mode can still build.
+
+The **steward's table**, under the striped canopy in the courtyard, shows each wing and what it needs. Press **Deliver** to hand in whatever you carry that a wing still needs, coins included. Kills, meals and discoveries count by themselves, whoever does them. The journal's Castle tab shows the same progress from anywhere.
+
+So far the **Gatehouse** (the gate, its towers and the whole front wall) can be restored, in three stages, and it's rebuilt a step further after each:
+
+| Stage | Goals | Then |
+| --- | --- | --- |
+| Clear the grounds | 20 monsters killed at the castle, 32 torches | Scaffolding goes up; monsters stop spawning there by themselves |
+| Rebuild the walls | 192 stone bricks, 96 logs, 12 cooking pot meals, 6 silver | Walls, towers and roofs stand again |
+| Fit out the gate | 32 iron ingots, 24 wool, 5 newly discovered places, 1 gold 3 silver | Doors, rooms, lamps and banners; a waystone everyone can travel to; two iron golems at the gate |
+
+While the first stage needs kills, squatters (zombies and skeletons in caps) keep turning up as long as someone is there, day or night.
+
+A restored wing has **furniture**: set spots where the group picks a look. The Gatehouse has banners in seven colors (3 silver each, red comes free) and lamps (lanterns, or soul lanterns for 6 silver). Once bought, switching back and forth is free.
+
+The Great Hall, Chapel, Library, Forge and Treasury stand in ruins for now.
+
+Worlds made before the castle don't get one by themselves: an operator can run `/bobquest castle place` to build one near spawn (it avoids water, villages, towns and places players have spent time), or `/bobquest castle place here`. To try the stages quickly, use `/bobquest castle advance`. Set `castle = false` in the config to make new worlds without one.
 
 ## Structures
 
@@ -202,6 +228,13 @@ New worlds start with a **starter tavern** at spawn: the ground is levelled, the
 | `/bobquest spawnshrines` | Operators | Build the three starter tavern shrines in a world made before them |
 | `/bobquest towns` | Anyone | List every claimed town |
 | `/bobquest townlevel <level>` | Operators | Set the level of the town you stand in |
+| `/bobquest castle` | Operators | Show where the castle is and how far each wing has come |
+| `/bobquest castle place [here]` | Operators | Build the castle near spawn, or with its gate in front of you |
+| `/bobquest castle advance [wing]` | Operators | Finish a wing's current stage (the gatehouse's by default) |
+| `/bobquest castle stage <wing> <stage>` | Operators | Put a wing at a stage; 0 is the ruin, 3 the restored gatehouse |
+| `/bobquest castle map [player]` | Operators | Hand out another map to the castle |
+| `/bobquest castle tp` | Operators | Go to the castle's courtyard |
+| `/bobquest castle forget` | Operators | Stop treating the castle as one (its blocks stay), so another can be placed |
 | `/bobquest party` | Anyone | Show your party, role and invites |
 | `/bobquest party invite\|accept\|decline <player>` | Anyone | Invite someone, or answer their invite |
 | `/bobquest party leave` | Anyone | Leave your party |
@@ -218,6 +251,6 @@ Some perks change parts of vanilla that NeoForge has no hook for (anvil costs an
 
 ## Status
 
-Phases 1 to 3 are done; the latest release is 0.0.6. Phase 1 (the core framework) was playtested in co-op: all 12 skills with XP and all their perks, the skills screen (K) and perk commands, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot), generated buildings (`/bobquest generate`) and towns (`/bobquest town`), and the starter tavern with two starter packs. Phase 2 added parties with a party screen (O), picked roles with buffs and shared kill XP (0.0.4), then shrine blessings, a Sort button on chests and operator testing commands (0.0.5); parties were playtested in co-op. Phase 3 replaces buying a house with claimable towns: a charter, protection from mobs, five levels of projects, a town chest, golems and nicknames, and adds the journal (J) with map markers and free fast travel between waystones, the tavern and level 3 towns (0.0.6, not yet playtested). 157 automated GameTests pass.
+Phases 1 to 3 are done; the latest release is 0.0.6. Phase 1 (the core framework) was playtested in co-op: all 12 skills with XP and all their perks, the skills screen (K) and perk commands, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot), generated buildings (`/bobquest generate`) and towns (`/bobquest town`), and the starter tavern with two starter packs. Phase 2 added parties with a party screen (O), picked roles with buffs and shared kill XP (0.0.4), then shrine blessings, a Sort button on chests and operator testing commands (0.0.5); parties were playtested in co-op. Phase 3 replaces buying a house with claimable towns: a charter, protection from mobs, five levels of projects, a town chest, golems and nicknames, and adds the journal (J) with map markers and free fast travel between waystones, the tavern and level 3 towns (0.0.6, not yet playtested). Phase 4 has started: the ruined castle, its protection, the steward's table and the Gatehouse are built (not released or seen in-game yet). 168 automated GameTests pass.
 
-Next: phase 4, and a co-op playtest of towns and the journal. Later journal tabs: player pins and notes. Everything else we might add one day is in [docs/IDEAS.md](docs/IDEAS.md).
+Next: try the castle in-game and play towns and the journal in co-op, then restore the castle's other wings. Later journal tabs: player pins and notes. Everything else we might add one day is in [docs/IDEAS.md](docs/IDEAS.md).

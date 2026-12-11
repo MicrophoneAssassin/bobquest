@@ -33,13 +33,13 @@ public final class JourneyMapMarkers {
             jm.removeAll(Bobquest.MODID);
             for (JournalStatePayload.PlaceEntry p : state.places()) {
                 show(jm, "place/" + p.structure() + "/" + p.x() + "/" + p.z(), p.dimension(), new BlockPos(p.x(), 64, p.z()),
-                        "target_point", Place.name(p.structure()).getString());
+                        p.structure().equals(dev.bobquest.castle.CastleService.PLACE) ? "red_banner" : "target_point", Place.name(p.structure()).getString());
             }
             for (JournalStatePayload.TownEntry t : state.towns()) {
                 show(jm, "town/" + t.id(), t.dimension(), t.pos(), "green_banner", t.name());
             }
             for (JournalStatePayload.PointEntry p : state.points()) {
-                if (p.kind() != TravelPoint.Kind.TOWN) {
+                if (p.kind() != TravelPoint.Kind.TOWN && p.kind() != TravelPoint.Kind.CASTLE) {
                     show(jm, "point/" + p.key(), p.dimension(), p.pos(), "light_blue_banner", p.name());
                 }
             }

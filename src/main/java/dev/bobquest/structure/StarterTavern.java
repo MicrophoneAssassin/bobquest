@@ -24,6 +24,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -111,11 +112,15 @@ public final class StarterTavern {
 
     /** Moves a player into the tavern on their first visit. Returns whether they were moved. */
     public static boolean welcome(ServerPlayer player) {
-        CompoundTag tag = player.getPersistentData();
-        if (tag.getBoolean(ARRIVED)) {
+        // Only this inner tag is kept when a player dies. Older versions set the flag outside it.
+        CompoundTag data = player.getPersistentData();
+        CompoundTag kept = data.getCompound(Player.PERSISTED_NBT_TAG);
+        boolean arrived = kept.getBoolean(ARRIVED) || data.getBoolean(ARRIVED);
+        kept.putBoolean(ARRIVED, true);
+        data.put(Player.PERSISTED_NBT_TAG, kept);
+        if (arrived) {
             return false;
         }
-        tag.putBoolean(ARRIVED, true);
         Optional<BlockPos> spawn = spawn(player.serverLevel());
         spawn.ifPresent(pos -> moveTo(player, pos));
         return spawn.isPresent();

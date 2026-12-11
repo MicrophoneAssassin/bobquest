@@ -227,6 +227,7 @@ public final class SkillEvents {
     /** A cooking pot finished a batch that this player started. */
     public static void onPotCooked(ServerPlayer player, CookingPotRecipe recipe, ItemStack meal) {
         boolean first = Meals.data(player).countCooked(meal.getItem());
+        dev.bobquest.castle.CastleService.record(player.server, dev.bobquest.castle.CastleGoal.Type.COOK, meal.getCount());
         if (earnsXp(player)) {
             SkillService.grant(player, Skill.COOKING, recipe.xp() + (first ? NEW_MEAL_XP : 0));
         }

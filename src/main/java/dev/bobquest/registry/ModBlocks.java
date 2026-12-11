@@ -85,6 +85,15 @@ public final class ModBlocks {
                     .noOcclusion()));
     public static final DeferredItem<BlockItem> WAYSTONE_ITEM = ITEMS.registerSimpleBlockItem(WAYSTONE);
 
+    /** The castle steward's table. Comes with the castle; unbreakable and without an item. */
+    public static final DeferredBlock<dev.bobquest.castle.StewardTableBlock> STEWARD_TABLE = BLOCKS.register("steward_table",
+            () -> new dev.bobquest.castle.StewardTableBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(-1.0f, 3600000.0f)
+                    .noLootTable()
+                    .sound(SoundType.WOOD)
+                    .noOcclusion()));
+
     static {
         for (Coin coin : Coin.values()) {
             DeferredItem<Item> item = ITEMS.registerSimpleItem(coin.id(), new Item.Properties());

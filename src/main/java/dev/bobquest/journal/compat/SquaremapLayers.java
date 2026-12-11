@@ -3,12 +3,17 @@ package dev.bobquest.journal.compat;
 import java.awt.Color;
 
 import dev.bobquest.Bobquest;
+import dev.bobquest.castle.Castle;
+import dev.bobquest.castle.CastleBuilds;
+import dev.bobquest.castle.CastleService;
 import dev.bobquest.journal.Travel;
 import dev.bobquest.journal.Waystones;
 import dev.bobquest.town.Town;
 import dev.bobquest.town.TownService;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import xyz.jpenilla.squaremap.api.Key;
 import xyz.jpenilla.squaremap.api.MapWorld;
 import xyz.jpenilla.squaremap.api.Point;
@@ -20,7 +25,7 @@ import xyz.jpenilla.squaremap.api.marker.Marker;
 import xyz.jpenilla.squaremap.api.marker.MarkerOptions;
 
 /**
- * Only touched when squaremap is installed: a "Towns" layer (each town's border as a green circle)
+ * Only touched when squaremap is installed: a "Towns" layer (each town's border as a green circle, the castle in red)
  * and a "Waystones" layer on the web map. Places stay off it, since discoveries are personal.
  */
 final class SquaremapLayers {
@@ -52,6 +57,7 @@ final class SquaremapLayers {
         SimpleLayerProvider waystones = layer(world, WAYSTONES, "Waystones", 11);
         towns.clearMarkers();
         waystones.clearMarkers();
+        castle(server, level, towns);
         for (Town town : TownService.towns(server).all()) {
             if (town.dimension().equals(level.dimension())) {
                 Point centre = Point.of(town.charter().getX() + 0.5, town.charter().getZ() + 0.5);
@@ -66,6 +72,17 @@ final class SquaremapLayers {
                 waystones.addMarker(Key.of("waystone_" + w.id()), Marker.circle(at, 4).markerOptions(MarkerOptions.builder()
                         .strokeColor(new Color(0x3080E0)).fillColor(new Color(0x80D0FF)).fillOpacity(0.8).hoverTooltip(escape(w.name()))));
             }
+        }
+    }
+
+    /** The castle in red, once someone has found it. */
+    private static void castle(MinecraftServer server, ServerLevel level, SimpleLayerProvider layer) {
+        Castle castle = Castle.get(server);
+        if (castle.exists() && castle.found() && level.dimension() == Level.OVERWORLD) {
+            BlockPos pos = castle.world(CastleBuilds.CENTER);
+            layer.addMarker(Key.of("castle"), Marker.circle(Point.of(pos.getX() + 0.5, pos.getZ() + 0.5), 30).markerOptions(MarkerOptions.builder()
+                    .strokeColor(new Color(0xB02020)).fillColor(new Color(0xE05050)).fillOpacity(0.3)
+                    .hoverTooltip(escape(CastleService.name().getString()))));
         }
     }
 

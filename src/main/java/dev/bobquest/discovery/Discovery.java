@@ -1,6 +1,8 @@
 package dev.bobquest.discovery;
 
 import dev.bobquest.Bobquest;
+import dev.bobquest.castle.CastleGoal;
+import dev.bobquest.castle.CastleService;
 import dev.bobquest.registry.ModAttachments;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
@@ -70,6 +72,9 @@ public final class Discovery {
         player.connection.send(new ClientboundSetTitleTextPacket(place.name().copy().withStyle(ChatFormatting.GOLD)));
         player.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.MASTER, 0.7f, 0.8f);
         dev.bobquest.journal.Journal.sync(player);
+        if (!place.structure().equals(CastleService.PLACE)) {
+            CastleService.record(player.server, CastleGoal.Type.DISCOVER, 1);
+        }
         return true;
     }
 }

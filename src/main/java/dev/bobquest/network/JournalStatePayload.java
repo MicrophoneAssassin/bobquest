@@ -65,7 +65,7 @@ public record JournalStatePayload(int open, String from, boolean canRename, List
         }
         TravelPoint at = Travel.near(player, Travel.USE_RANGE);
         boolean canRename = false;
-        if (at != null && at.kind() != TravelPoint.Kind.TOWN) {
+        if (at != null && at.kind() != TravelPoint.Kind.TOWN && at.kind() != TravelPoint.Kind.CASTLE) {
             Waystones.Waystone w = Travel.waystones(player.server).at(at.dimension(), at.pos());
             canRename = w != null && Travel.canManage(player, w);
         }

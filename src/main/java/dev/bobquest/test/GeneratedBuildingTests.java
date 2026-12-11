@@ -264,7 +264,7 @@ public class GeneratedBuildingTests {
 
     // Walking: a spot is standable if it and the block above are open and there is floor or a ladder.
 
-    private static Set<BlockPos> walk(Blueprint b) {
+    static Set<BlockPos> walk(Blueprint b) {
         Set<BlockPos> seen = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         seen.add(b.door());

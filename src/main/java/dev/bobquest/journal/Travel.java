@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import dev.bobquest.castle.Castle;
+import dev.bobquest.castle.CastleBuilds;
+import dev.bobquest.castle.CastleWing;
 import dev.bobquest.party.Parties;
 import dev.bobquest.town.Town;
 import dev.bobquest.town.TownLevel;
@@ -17,11 +20,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.Level;
 
 /**
  * Fast travel between travel points (the tavern's waystone, placed waystones, and level 3+ town
  * charters). Trips are free and go from the point you stand at to any point you know: one you've
- * visited on foot, one a party member has visited, or the tavern's, which everyone knows.
+ * visited on foot, one a party member has visited, or the tavern's or castle's, which everyone knows.
  */
 public final class Travel {
     /** How close to a point you must stand to travel from it. */
@@ -36,7 +40,7 @@ public final class Travel {
         return Waystones.get(server);
     }
 
-    /** Every travel point on the server: waystones first, then towns that have their waypoint. */
+    /** Every travel point on the server: waystones first, then towns that have their waypoint, then the restored castle gate. */
     public static List<TravelPoint> points(MinecraftServer server) {
         List<TravelPoint> points = new ArrayList<>();
         for (Waystones.Waystone w : waystones(server).all()) {
@@ -46,6 +50,11 @@ public final class Travel {
             if (town.has(TownLevel.WAYPOINT)) {
                 points.add(new TravelPoint(TravelPoint.townKey(town.id()), town.name(), TravelPoint.Kind.TOWN, town.dimension(), town.charter()));
             }
+        }
+        Castle castle = Castle.get(server);
+        if (castle.exists() && castle.restored(CastleWing.GATEHOUSE)) {
+            points.add(new TravelPoint(TravelPoint.CASTLE_KEY, Component.translatable("place.bobquest.castle").getString(),
+                    TravelPoint.Kind.CASTLE, Level.OVERWORLD, castle.world(CastleBuilds.WAYSTONE)));
         }
         return points;
     }
@@ -59,9 +68,9 @@ public final class Travel {
         return null;
     }
 
-    /** Whether this player may travel to the point: the tavern, their own visit, or a party member's. */
+    /** Whether this player may travel to the point: the tavern or the castle, their own visit, or a party member's. */
     public static boolean knows(MinecraftServer server, UUID player, TravelPoint point) {
-        if (point.kind() == TravelPoint.Kind.TAVERN) {
+        if (point.kind() == TravelPoint.Kind.TAVERN || point.kind() == TravelPoint.Kind.CASTLE) {
             return true;
         }
         Waystones data = waystones(server);
@@ -112,7 +121,7 @@ public final class Travel {
         if (p == null || !waystones(player.server).visit(p.key(), player.getUUID())) {
             return false;
         }
-        if (p.kind() != TravelPoint.Kind.TAVERN) {
+        if (p.kind() != TravelPoint.Kind.TAVERN && p.kind() != TravelPoint.Kind.CASTLE) {
             player.displayClientMessage(Component.translatable("bobquest.travel.found",
                     Component.literal(p.name()).withStyle(ChatFormatting.AQUA)), true);
             player.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.MASTER, 1.0f, 1.0f);

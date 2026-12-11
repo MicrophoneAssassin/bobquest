@@ -4,10 +4,12 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import dev.bobquest.castle.CastleGoal;
 import dev.bobquest.discovery.Place;
 import dev.bobquest.journal.TravelPoint;
 import dev.bobquest.journal.Waystones;
 import dev.bobquest.network.JournalActionPayload;
+import dev.bobquest.network.CastleStatePayload;
 import dev.bobquest.network.JournalStatePayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -24,14 +26,14 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The journal (J). Tabs: Places (what you've discovered), Towns (every claimed town) and Travel
+ * The journal (J). Tabs: Places (what you've discovered), Towns (every claimed town), Castle (its wings and goals) and Travel
  * (the travel points you know). Each row shows how far away it is and which way. Opened at a
  * waystone or a level 3 charter, the Travel tab has a Go button per point, and the owner of the
  * waystone can rename it. Rebuilds itself whenever the server sends a new journal.
  */
 public class JournalScreen extends Screen {
     public enum Tab {
-        PLACES, TOWNS, TRAVEL
+        PLACES, TOWNS, CASTLE, TRAVEL
     }
 
     private static final int ROW = 16;
@@ -79,6 +81,13 @@ public class JournalScreen extends Screen {
         }
     }
 
+    /** The castle's state changed while the journal is open. */
+    void castleChanged() {
+        if (tab == Tab.CASTLE) {
+            rebuildWidgets();
+        }
+    }
+
     private void keep() {
         if (renameBox != null) {
             keptRename = renameBox.getValue();
@@ -110,6 +119,10 @@ public class JournalScreen extends Screen {
         }
 
         int y = top + 6;
+        if (tab == Tab.CASTLE) {
+            castle(y);
+            return;
+        }
         List<Row> rows = rows();
         boolean traveling = tab == Tab.TRAVEL && !state.from().isEmpty();
         if (tab == Tab.TRAVEL) {
@@ -166,6 +179,36 @@ public class JournalScreen extends Screen {
         }
     }
 
+    /** The castle tab: where it is and what each wing needs, or a nudge to go and find it. */
+    private void castle(int y) {
+        CastleStatePayload castle = CastleStatePayload.latest;
+        int right = left + panelWidth - 6;
+        if (!castle.found()) {
+            Component note = Component.translatable(castle.exists() ? "bobquest.screen.journal.castle.unfound" : "bobquest.screen.journal.castle.none");
+            for (FormattedCharSequence line : font.split(note, panelWidth - 12)) {
+                texts.add(new Text(left + 6, y + 4, line, DIM_TEXT));
+                y += 10;
+            }
+            return;
+        }
+        texts.add(new Text(left + 6, y, Component.translatable("bobquest.screen.steward.found_by", castle.foundBy()), SkillsScreen.GOLD));
+        Component where = where(new Row(title, Level.OVERWORLD.location(), castle.pos().getX(), castle.pos().getZ(), "", 0));
+        texts.add(new Text(right - font.width(where), y, where, SkillsScreen.GRAY));
+        y += 16;
+        for (CastleStatePayload.WingEntry wing : castle.wings()) {
+            Component progress = StewardScreen.progress(wing);
+            texts.add(new Text(left + 6, y, wing.wing().displayName(), wing.wing().open() ? SkillsScreen.WHITE : DIM_TEXT));
+            texts.add(new Text(right - font.width(progress), y, progress, wing.restored() ? 0xFF80E080 : DIM_TEXT));
+            y += 13;
+            for (CastleStatePayload.GoalEntry goal : wing.goals()) {
+                Component count = StewardScreen.count(goal);
+                texts.add(new Text(left + 18, y, CastleGoal.name(goal.key()), SkillsScreen.GRAY));
+                texts.add(new Text(right - font.width(count), y, count, goal.have() >= goal.need() ? 0xFF80E080 : SkillsScreen.GRAY));
+                y += 11;
+            }
+        }
+    }
+
     private Component hereName() {
         for (JournalStatePayload.PointEntry p : state.points()) {
             if (p.key().equals(state.from())) {
@@ -182,8 +225,10 @@ public class JournalScreen extends Screen {
             case PLACES -> state.places().forEach(p -> rows.add(new Row(Place.name(p.structure()), p.dimension(), p.x(), p.z(), "", SkillsScreen.WHITE)));
             case TOWNS -> state.towns().forEach(t -> rows.add(new Row(
                     Component.translatable("bobquest.screen.journal.town", t.name(), t.level()), t.dimension(), t.pos().getX(), t.pos().getZ(), "", SkillsScreen.WHITE)));
+            case CASTLE -> {
+            }
             case TRAVEL -> state.points().forEach(p -> rows.add(new Row(Component.literal(p.name()), p.dimension(), p.pos().getX(), p.pos().getZ(), p.key(),
-                    p.kind() == TravelPoint.Kind.TOWN ? 0xFF80E080 : p.kind() == TravelPoint.Kind.TAVERN ? SkillsScreen.GOLD : 0xFF80D0FF)));
+                    p.kind() == TravelPoint.Kind.TOWN ? 0xFF80E080 : p.kind() == TravelPoint.Kind.TAVERN || p.kind() == TravelPoint.Kind.CASTLE ? SkillsScreen.GOLD : 0xFF80D0FF)));
         }
         ResourceLocation here = minecraft.player.level().dimension().location();
         rows.sort(Comparator.comparing((Row r) -> !r.dimension().equals(here)).thenComparingDouble(this::distance));

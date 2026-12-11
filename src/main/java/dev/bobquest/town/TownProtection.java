@@ -41,7 +41,7 @@ public final class TownProtection {
     }
 
     /** Spawns that count as the world filling itself with monsters; spawners, eggs and commands still work. */
-    static boolean blockedSpawn(MobSpawnType type) {
+    public static boolean blockedSpawn(MobSpawnType type) {
         return type == MobSpawnType.NATURAL || type == MobSpawnType.CHUNK_GENERATION || type == MobSpawnType.PATROL
                 || type == MobSpawnType.REINFORCEMENT || type == MobSpawnType.EVENT;
     }
@@ -97,9 +97,9 @@ public final class TownProtection {
         }
     }
 
-    /** Called from the fire mixin: fire inside a town that isn't on a fire source (netherrack and the like) just goes out. */
+    /** Called from the fire mixin: fire inside a town or on the castle grounds that isn't on a fire source (netherrack and the like) just goes out. */
     public static boolean fireGoesOut(ServerLevel level, BlockPos pos) {
-        return TownService.at(level, pos) != null
+        return (TownService.at(level, pos) != null || dev.bobquest.castle.Castle.at(level, pos) != null)
                 && !level.getBlockState(pos.below()).isFireSource(level, pos.below(), net.minecraft.core.Direction.UP);
     }
 }

@@ -209,6 +209,11 @@ public class StructureTests {
             var player = helper.makeMockServerPlayerInLevel();
             helper.assertValueEqual(player.blockPosition(), spawn, "joined inside the tavern");
             helper.assertFalse(dev.bobquest.structure.StarterTavern.welcome(player), "only on the first visit");
+            // Dying makes a new player that only keeps part of the old one's data.
+            var respawned = helper.makeMockServerPlayerInLevel();
+            respawned.getPersistentData().getAllKeys().stream().toList().forEach(respawned.getPersistentData()::remove);
+            respawned.restoreFrom(player, false);
+            helper.assertFalse(dev.bobquest.structure.StarterTavern.welcome(respawned), "not again after dying");
         } finally {
             dev.bobquest.structure.StarterTavern.setSpawn(level, null);
         }

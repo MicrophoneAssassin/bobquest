@@ -61,7 +61,7 @@ public final class MapMarkers {
                 }
             }
             for (TravelPoint p : Travel.known(player)) {
-                if (p.dimension().equals(data.dimension) && p.kind() != TravelPoint.Kind.TOWN) {
+                if (p.dimension().equals(data.dimension) && p.kind() != TravelPoint.Kind.TOWN && p.kind() != TravelPoint.Kind.CASTLE) {
                     wanted.put(PREFIX + "point/" + p.key(), new Marker(MapDecorationTypes.LIGHT_BLUE_BANNER, p.pos(), Component.literal(p.name())));
                 }
             }
@@ -76,6 +76,9 @@ public final class MapMarkers {
 
     /** The vanilla map icon for a structure, or a small target mark. */
     static Holder<MapDecorationType> icon(ResourceLocation structure) {
+        if (structure.equals(dev.bobquest.castle.CastleService.PLACE)) {
+            return MapDecorationTypes.RED_BANNER;
+        }
         if (!structure.getNamespace().equals("minecraft")) {
             return MapDecorationTypes.TARGET_POINT;
         }

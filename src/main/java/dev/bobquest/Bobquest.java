@@ -31,6 +31,7 @@ public class Bobquest {
         modEventBus.addListener(dev.bobquest.network.SortContainerPayload::register);
         modEventBus.addListener(dev.bobquest.network.CharterActionPayload::register);
         modEventBus.addListener(dev.bobquest.network.JournalActionPayload::register);
+        modEventBus.addListener(dev.bobquest.network.CastleActionPayload::register);
         ModAttachments.register(modEventBus);
         ModLootModifiers.register(modEventBus);
         ModPotions.register(modEventBus);

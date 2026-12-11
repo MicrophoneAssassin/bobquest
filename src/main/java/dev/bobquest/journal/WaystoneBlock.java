@@ -65,7 +65,9 @@ public class WaystoneBlock extends Block {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level instanceof ServerLevel server && player instanceof ServerPlayer sp) {
-            if (Travel.waystones(server.getServer()).at(server.dimension(), pos) == null) {
+            // The castle's waystone is a travel point of its own.
+            boolean castle = dev.bobquest.castle.Castle.at(server, pos) != null;
+            if (!castle && Travel.waystones(server.getServer()).at(server.dimension(), pos) == null) {
                 // A waystone set with a command: it registers the first time someone uses it.
                 Travel.place(sp, pos, "");
             }

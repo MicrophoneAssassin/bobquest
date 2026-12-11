@@ -38,5 +38,9 @@ public class Config {
             .comment("Build a starter tavern at spawn when a new world is created, and start new players inside it.")
             .define("starterTavern", true);
 
+    public static final ModConfigSpec.BooleanValue CASTLE = BUILDER
+            .comment("Build the ruined castle 500 to 1000 blocks from spawn when a new world is created. Operators can place one later with /bobquest castle place.")
+            .define("castle", true);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 }
