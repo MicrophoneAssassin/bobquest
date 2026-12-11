@@ -1,0 +1,82 @@
+{
+  "processors": [
+    {
+      "processor_type": "bobquest:biome_palette",
+      "palettes": [
+        {
+          "biomes": "#c:is_snowy",
+          "swaps": {
+            "oak": "spruce"
+          }
+        },
+        {
+          "biomes": "#minecraft:is_taiga",
+          "swaps": {
+            "oak": "spruce"
+          }
+        },
+        {
+          "biomes": "#c:is_desert",
+          "swaps": {
+            "cobblestone": "sandstone",
+            "stone_bricks": "cut_sandstone",
+            "stone_brick": "sandstone"
+          }
+        },
+        {
+          "biomes": "#minecraft:is_badlands",
+          "swaps": {
+            "oak": "dark_oak",
+            "cobblestone": "red_sandstone",
+            "stone_bricks": "cut_red_sandstone",
+            "stone_brick": "red_sandstone"
+          }
+        },
+        {
+          "biomes": "#minecraft:is_jungle",
+          "swaps": {
+            "oak": "jungle",
+            "cobblestone": "mossy_cobblestone",
+            "stone_bricks": "mossy_stone_bricks",
+            "stone_brick": "mossy_stone_brick"
+          }
+        },
+        {
+          "biomes": "#minecraft:is_savanna",
+          "swaps": {
+            "oak": "acacia"
+          }
+        },
+        {
+          "biomes": "#c:is_swamp",
+          "swaps": {
+            "oak": "mangrove",
+            "cobblestone": "mossy_cobblestone"
+          }
+        },
+        {
+          "biomes": "minecraft:dark_forest",
+          "swaps": {
+            "oak": "dark_oak"
+          }
+        },
+        {
+          "biomes": "#c:is_birch_forest",
+          "swaps": {
+            "oak": "birch"
+          }
+        },
+        {
+          "biomes": "minecraft:cherry_grove",
+          "swaps": {
+            "oak": "cherry"
+          }
+        }
+      ]
+    },
+    {
+      "processor_type": "bobquest:chest_loot",
+      "loot_table": "bobquest:chests/alchemist"
+    }
+  ]
+}

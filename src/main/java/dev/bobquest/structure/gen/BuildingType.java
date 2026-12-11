@@ -22,6 +22,9 @@ public enum BuildingType implements StringRepresentable {
     HOUSE(Houses::house, true),
     LONGHOUSE(Houses::longhouse, true),
     WATCHTOWER(Towers::watchtower, true),
+    SMITHY(Houses::smithy, true),
+    TAVERN(Houses::tavern, true),
+    ALCHEMIST(Houses::alchemist, true),
     WELL(Yards::well, false),
     FIELD(Yards::field, false);
 

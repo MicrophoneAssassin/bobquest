@@ -24,6 +24,9 @@ shared by its seed; the chat message has a clickable command to build it again. 
 | `house` | `bobquest:chests/hamlet` | Two stories joined by a ladder, often a stone ground floor; kitchen below, beds above. |
 | `longhouse` | `bobquest:chests/hamlet` | A long hall 11 to 15 wide with several beds, sometimes with a loft. |
 | `watchtower` | `bobquest:chests/ruins` | A stone shaft 10 to 15 high with a ladder, arrow slits and an overhanging lookout, topped with battlements or a pyramid roof. |
+| `smithy` | `bobquest:chests/smithy` | A town smithy: a forge (blast furnace under the chimney), anvil, smithing table, grindstone, a quenching tub and the smith's bed. Its chests use the smithy loot. |
+| `tavern` | `bobquest:chests/tavern` | A long hall with tables and chairs, a kitchen corner with a cooking pot and a smoker, barrels, and beds to rent (in the loft when there is one). Its chests use the tavern loot. |
+| `alchemist` | `bobquest:chests/alchemist` | A house with brewing stands, a cauldron and bookshelves; one or two stories. Its chests hold alchemy ingredients. |
 | `well` | none | A 5 by 5 well for a town square: a stone rim round a water shaft, four posts and a roof. |
 | `field` | none | A fenced field of one crop, 7 or 9 wide, watered by a channel, with a gate at the front. |
 

@@ -116,6 +116,15 @@ GENERATED = [
     dict(name="watchtower", title="Watchtower", loot="bobquest:chests/ruins",
          about="A stone shaft 10 to 15 high with a ladder, arrow slits and an overhanging lookout, "
                "topped with battlements or a pyramid roof."),
+    dict(name="smithy", title="Smithy", loot="bobquest:chests/smithy",
+         about="A town smithy: a forge (blast furnace under the chimney), anvil, smithing table, grindstone, "
+               "a quenching tub and the smith's bed. Its chests use the smithy loot."),
+    dict(name="tavern", title="Tavern", loot="bobquest:chests/tavern",
+         about="A long hall with tables and chairs, a kitchen corner with a cooking pot and a smoker, "
+               "barrels, and beds to rent (in the loft when there is one). Its chests use the tavern loot."),
+    dict(name="alchemist", title="Alchemist", loot="bobquest:chests/alchemist",
+         about="A house with brewing stands, a cauldron and bookshelves; one or two stories. "
+               "Its chests hold alchemy ingredients."),
     dict(name="well", title="Well", loot=None,
          about="A 5 by 5 well for a town square: a stone rim round a water shaft, four posts and a roof."),
     dict(name="field", title="Field", loot=None,

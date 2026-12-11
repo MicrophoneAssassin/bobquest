@@ -59,9 +59,9 @@ public final class TownPlanner {
         }
     }
 
-    /** What a building in a town is for. Rooms for each role come later; for now a role picks the building. */
+    /** What a building in a town is for; each role has its own kind of building and rooms. */
     public enum Role {
-        WELL, TAVERN, SMITHY, HOME, FARM, LOOKOUT;
+        WELL, TAVERN, SMITHY, ALCHEMIST, HOME, FARM, LOOKOUT;
 
         public String id() {
             return name().toLowerCase(Locale.ROOT);
@@ -70,8 +70,9 @@ public final class TownPlanner {
         BuildingType pick(RandomSource random) {
             return switch (this) {
                 case WELL -> BuildingType.WELL;
-                case TAVERN -> BuildingType.LONGHOUSE;
-                case SMITHY -> BuildingType.COTTAGE;
+                case TAVERN -> BuildingType.TAVERN;
+                case SMITHY -> BuildingType.SMITHY;
+                case ALCHEMIST -> BuildingType.ALCHEMIST;
                 case HOME -> random.nextInt(5) < 3 ? BuildingType.COTTAGE : BuildingType.HOUSE;
                 case FARM -> BuildingType.FIELD;
                 case LOOKOUT -> BuildingType.WATCHTOWER;
@@ -289,7 +290,11 @@ public final class TownPlanner {
         slots.sort(Comparator.comparingInt(Slot::dist));
         int far = slots.stream().mapToInt(Slot::dist).max().orElse(0) / 2;
         // The roles a town needs take the nearest slots they fit in.
-        for (Role role : List.of(Role.TAVERN, Role.SMITHY)) {
+        List<Role> needed = new ArrayList<>(List.of(Role.TAVERN, Role.SMITHY));
+        if (random.nextInt(3) < 2) {
+            needed.add(Role.ALCHEMIST);
+        }
+        for (Role role : needed) {
             for (Slot slot : slots) {
                 if (free(slot.x(), slot.z()) && tryLot(role, slot.x(), slot.z(), slot.front())) {
                     break;

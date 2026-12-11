@@ -60,6 +60,61 @@ public final class Houses {
         return build(plan, random);
     }
 
+    /**
+     * A smithy: a stone-floored cottage with a forge (a blast furnace at the foot of the chimney),
+     * an anvil, a smithing table, a grindstone and a quenching tub, and a bed for the smith.
+     */
+    public static Blueprint smithy(RandomSource random) {
+        int w = odd(random, 7, 9), d = odd(random, 5, 7);
+        Plan plan = new Plan(w, d, 1, Style.random(random), true, true);
+        plan.hearth = Furnish.Item.BLAST_FURNACE;
+        plan.loot = "bobquest:chests/smithy";
+        plan.rooms.add(new Furnish.Item[]{Furnish.Item.ANVIL, Furnish.Item.SMITHING_TABLE, Furnish.Item.GRINDSTONE,
+                Furnish.Item.CAULDRON, Furnish.Item.CHEST, Furnish.Item.BED, Furnish.Item.BARREL});
+        return build(plan, random);
+    }
+
+    /**
+     * A tavern: a long hall with tables and chairs down the middle, a kitchen corner (cooking pot,
+     * a smoker at the chimney, barrels) and beds to rent, upstairs when there is a loft.
+     */
+    public static Blueprint tavern(RandomSource random) {
+        int w = odd(random, 11, 15), d = odd(random, 7, 9);
+        int stories = random.nextBoolean() ? 2 : 1;
+        Plan plan = new Plan(w, d, stories, Style.random(random), false, true);
+        plan.hearth = Furnish.Item.SMOKER;
+        plan.loot = "bobquest:chests/tavern";
+        plan.tables = 2 + random.nextInt(2);
+        if (stories == 2) {
+            plan.rooms.add(new Furnish.Item[]{Furnish.Item.COOKING_POT, Furnish.Item.BARREL, Furnish.Item.BARREL,
+                    Furnish.Item.BARREL, Furnish.Item.CHEST, Furnish.Item.CRAFTING_TABLE});
+            plan.rooms.add(new Furnish.Item[]{Furnish.Item.BED, Furnish.Item.BED, Furnish.Item.BED, Furnish.Item.CHEST,
+                    Furnish.Item.BED});
+        } else {
+            plan.rooms.add(new Furnish.Item[]{Furnish.Item.COOKING_POT, Furnish.Item.BARREL, Furnish.Item.BARREL,
+                    Furnish.Item.BARREL, Furnish.Item.BED, Furnish.Item.BED, Furnish.Item.CHEST});
+        }
+        return build(plan, random);
+    }
+
+    /**
+     * An alchemist's house: a brewing stand, a cauldron and shelves of books downstairs, stores
+     * of ingredients, and the alchemist's bed, upstairs in a two-story house.
+     */
+    public static Blueprint alchemist(RandomSource random) {
+        boolean twoStory = random.nextBoolean();
+        int w = odd(random, 7, 9), d = twoStory ? odd(random, 7, 9) : 7;
+        Plan plan = new Plan(w, d, twoStory ? 2 : 1, Style.random(random), twoStory && random.nextBoolean(), random.nextBoolean());
+        plan.loot = "bobquest:chests/alchemist";
+        plan.rooms.add(new Furnish.Item[]{Furnish.Item.BREWING_STAND, Furnish.Item.CAULDRON, Furnish.Item.BOOKSHELF,
+                Furnish.Item.BOOKSHELF, Furnish.Item.BARREL, Furnish.Item.CHEST, Furnish.Item.BREWING_STAND,
+                twoStory ? Furnish.Item.BOOKSHELF : Furnish.Item.BED});
+        if (twoStory) {
+            plan.rooms.add(new Furnish.Item[]{Furnish.Item.BED, Furnish.Item.CHEST, Furnish.Item.BOOKSHELF, Furnish.Item.BARREL});
+        }
+        return build(plan, random);
+    }
+
     /** An odd number from {@code lo} to {@code hi} (both odd). */
     static int odd(RandomSource random, int lo, int hi) {
         return lo + 2 * random.nextInt((hi - lo) / 2 + 1);
@@ -71,6 +126,12 @@ public final class Houses {
         final Style style;
         final boolean stoneGround, chimney;
         final java.util.List<Furnish.Item[]> rooms = new java.util.ArrayList<>();
+        /** What stands at the foot of the chimney. */
+        Furnish.Item hearth = Furnish.Item.FURNACE;
+        /** The loot table for this building's own chests and barrels, or null for the structure's. */
+        String loot;
+        /** Tables with chairs on the ground floor. */
+        int tables;
 
         Plan(int w, int d, int stories, Style style, boolean stoneGround, boolean chimney) {
             this.w = w;
@@ -183,13 +244,17 @@ public final class Houses {
                 room.entrance(1, d - 2);
             }
             room.reserve(reserved);
+            room.loot(p.loot);
             if (story == 0 && p.chimney) {
-                room.placeAt(w - 2, d - 2, Furnish.Item.FURNACE, Direction.NORTH);
+                room.placeAt(w - 2, d - 2, p.hearth, Direction.NORTH);
+            }
+            if (story == 0 && p.tables > 0) {
+                room.tables(p.tables);
             }
             java.util.List<Furnish.Item> items = new java.util.ArrayList<>(java.util.List.of(
                     p.rooms.get(Math.min(story, p.rooms.size() - 1))));
             if (story == 0 && p.chimney) {
-                items.remove(Furnish.Item.FURNACE);
+                items.remove(p.hearth);
             }
             room.place(items);
             room.rug(Furnish.RUGS[random.nextInt(Furnish.RUGS.length)]);

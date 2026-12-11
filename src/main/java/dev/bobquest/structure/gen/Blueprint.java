@@ -34,6 +34,8 @@ public class Blueprint {
 
     private final Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
     private final Map<String, List<BlockPos>> points = new HashMap<>();
+    /** Block entity data for some blocks, such as a chest's own loot table. */
+    private final Map<BlockPos, CompoundTag> data = new HashMap<>();
 
     public void set(int x, int y, int z, BlockState state) {
         blocks.put(new BlockPos(x, y, z), state);
@@ -60,6 +62,23 @@ public class Blueprint {
 
     public void remove(BlockPos pos) {
         blocks.remove(pos);
+        data.remove(pos);
+    }
+
+    /**
+     * Gives the container at a position its own loot table, which the structure's chest loot
+     * processor then leaves alone.
+     */
+    public void loot(BlockPos pos, String lootTable) {
+        CompoundTag tag = new CompoundTag();
+        tag.putString("LootTable", lootTable);
+        data.put(pos.immutable(), tag);
+    }
+
+    /** The loot table set on a container with {@link #loot}, or null. */
+    public String lootAt(BlockPos pos) {
+        CompoundTag tag = data.get(pos);
+        return tag == null ? null : tag.getString("LootTable");
     }
 
     /** The block set at a position, or null if none is. */
@@ -133,6 +152,10 @@ public class Blueprint {
             CompoundTag block = new CompoundTag();
             block.put("pos", intList(p.getX(), p.getY(), p.getZ()));
             block.putInt("state", state);
+            CompoundTag nbt = data.get(e.getKey());
+            if (nbt != null && e.getValue().hasBlockEntity()) {
+                block.put("nbt", nbt.copy());
+            }
             list.add(block);
         }
         CompoundTag tag = new CompoundTag();

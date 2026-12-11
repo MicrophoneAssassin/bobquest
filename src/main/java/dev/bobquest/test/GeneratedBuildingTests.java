@@ -22,7 +22,13 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.EmptyBlockGetter;
+import dev.bobquest.registry.ModBlocks;
+import net.minecraft.world.level.block.AbstractCauldronBlock;
+import net.minecraft.world.level.block.AbstractFurnaceBlock;
+import net.minecraft.world.level.block.AnvilBlock;
 import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.level.block.BrewingStandBlock;
+import net.minecraft.world.level.block.GrindstoneBlock;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
@@ -73,7 +79,9 @@ public class GeneratedBuildingTests {
                     }
                 }
                 for (Map.Entry<BlockPos, BlockState> e : b.blocks().entrySet()) {
-                    if (isFurniture(e.getValue()) && !nextTo(reached, e.getKey(), e.getValue())) {
+                    boolean table = e.getValue().is(Blocks.OAK_FENCE) && b.get(e.getKey().above()) != null
+                            && b.get(e.getKey().above()).is(Blocks.OAK_PRESSURE_PLATE);
+                    if ((table || isFurniture(e.getValue())) && !nextTo(reached, e.getKey(), e.getValue())) {
                         problems.add(where + "can't reach the " + e.getValue().getBlock().getName().getString()
                                 + " at " + e.getKey().toShortString());
                     }
@@ -153,6 +161,27 @@ public class GeneratedBuildingTests {
             }
         }
         helper.assertTrue(chests > 0, "the cottage has a chest");
+        helper.succeed();
+    }
+
+    /** A smithy placed with the hamlet's processors (as in a town) keeps the smithy loot in its chests. */
+    @GameTest(template = "empty_building")
+    public static void roleChestsKeepTheirLootInTowns(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos doorAt = helper.absolutePos(new BlockPos(20, 1, 12));
+        var layout = BuildingPlacer.layout(BuildingPlacer.blueprint(BuildingType.SMITHY, 5, 0), doorAt, Direction.EAST);
+        BuildingPlacer.place(level, layout, ResourceKey.create(Registries.PROCESSOR_LIST, Bobquest.id("hamlet")), 0, 5, null);
+        ResourceKey<LootTable> loot = ResourceKey.create(Registries.LOOT_TABLE, Bobquest.id("chests/smithy"));
+        int chests = 0;
+        for (Map.Entry<BlockPos, BlockState> e : layout.blueprint().blocks().entrySet()) {
+            if (e.getValue().is(Blocks.CHEST)) {
+                var chest = (ChestBlockEntity) level.getBlockEntity(layout.world(e.getKey()));
+                helper.assertTrue(chest != null, "chest placed");
+                helper.assertValueEqual(chest.getLootTable(), loot, "smithy chest loot");
+                chests++;
+            }
+        }
+        helper.assertTrue(chests > 0, "the smithy has a chest");
         helper.succeed();
     }
 
@@ -292,7 +321,49 @@ public class GeneratedBuildingTests {
 
     private static boolean isFurniture(BlockState state) {
         return state.getBlock() instanceof ChestBlock || state.getBlock() instanceof BarrelBlock || state.getBlock() instanceof BedBlock
-                || state.getBlock() instanceof FurnaceBlock || state.getBlock() instanceof CraftingTableBlock;
+                || state.getBlock() instanceof AbstractFurnaceBlock || state.getBlock() instanceof CraftingTableBlock
+                || state.getBlock() instanceof AnvilBlock || state.getBlock() instanceof GrindstoneBlock
+                || state.getBlock() instanceof AbstractCauldronBlock || state.getBlock() instanceof BrewingStandBlock
+                || state.is(ModBlocks.COOKING_POT.get());
+    }
+
+    /** Each role building, over many seeds, has the fittings its trade needs, and its chests carry its own loot. */
+    @GameTest(template = "empty")
+    public static void roleBuildingsHaveTheirFittings(GameTestHelper helper) {
+        List<String> problems = new ArrayList<>();
+        Map<BuildingType, List<net.minecraft.world.level.block.Block>> needs = Map.of(
+                BuildingType.SMITHY, List.of(Blocks.ANVIL, Blocks.BLAST_FURNACE, Blocks.SMITHING_TABLE),
+                BuildingType.TAVERN, List.of(ModBlocks.COOKING_POT.get(), Blocks.SMOKER, Blocks.OAK_FENCE, Blocks.OAK_STAIRS),
+                BuildingType.ALCHEMIST, List.of(Blocks.BREWING_STAND, Blocks.WATER_CAULDRON));
+        for (Map.Entry<BuildingType, List<net.minecraft.world.level.block.Block>> need : needs.entrySet()) {
+            BuildingType type = need.getKey();
+            String loot = "bobquest:chests/" + type.id();
+            for (long seed = 1; seed <= SEEDS; seed++) {
+                Blueprint b = type.generate(seed);
+                for (net.minecraft.world.level.block.Block block : need.getValue()) {
+                    if (b.blocks().values().stream().noneMatch(s -> s.is(block))) {
+                        problems.add(type.id() + " " + seed + ": no " + block.getName().getString());
+                    }
+                }
+                int containers = 0;
+                for (Map.Entry<BlockPos, BlockState> e : b.blocks().entrySet()) {
+                    if (e.getValue().is(Blocks.CHEST) || e.getValue().is(Blocks.BARREL)) {
+                        containers++;
+                        if (!loot.equals(b.lootAt(e.getKey()))) {
+                            problems.add(type.id() + " " + seed + ": a container without " + loot);
+                        }
+                    }
+                }
+                if (containers == 0) {
+                    problems.add(type.id() + " " + seed + ": no chest or barrel");
+                }
+            }
+        }
+        if (BuildingType.TAVERN.generate(3).blocks().values().stream().filter(s -> s.is(Blocks.OAK_FENCE)).count() < 2) {
+            problems.add("tavern 3: fewer than two tables");
+        }
+        helper.assertTrue(problems.isEmpty(), problems.size() + " problems, first: " + problems.stream().limit(5).toList());
+        helper.succeed();
     }
 
     private static boolean nextTo(Set<BlockPos> reached, BlockPos pos, BlockState state) {
