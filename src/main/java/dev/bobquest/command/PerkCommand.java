@@ -197,22 +197,7 @@ public final class PerkCommand {
     private static int unlock(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         Perk perk = getPerk(ctx);
         ServerPlayer player = ctx.getSource().getPlayerOrException();
-        SkillData data = SkillService.data(player);
-        SkillData.UnlockResult result = data.unlock(perk);
-        if (result != SkillData.UnlockResult.OK) {
-            ctx.getSource().sendFailure(Component.translatable("bobquest.unlock." + result.name().toLowerCase(),
-                    perk.displayName(), perk.skill().displayName(), perk.slot().requiredLevel()));
-            return 0;
-        }
-        SkillService.changed(player);
-        player.playNotifySound(SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.8f, 1.2f);
-        ctx.getSource().sendSuccess(() -> Component.translatable("bobquest.unlock.ok", perk.displayName(),
-                data.perkPointsUnspent()).withStyle(ChatFormatting.GREEN), false);
-        if (!perk.active()) {
-            ctx.getSource().sendSuccess(() -> Component.translatable("bobquest.command.perk_inactive")
-                    .withStyle(ChatFormatting.RED), false);
-        }
-        return 1;
+        return SkillService.unlockPerk(player, perk) == SkillData.UnlockResult.OK ? 1 : 0;
     }
 
     private static int reset(CommandSourceStack source, ServerPlayer player) {

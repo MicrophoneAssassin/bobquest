@@ -24,6 +24,8 @@ Design plan: https://claude.ai/artifact/EJcJthC91JSrahH1BfvGC3
 
 12 skills level from 1 to 50 by doing: Blades, Axes, Archery, Defense, Mining, Woodcutting, Farming, Fishing, Smithing, Enchanting, Alchemy and Cooking. Mastering one takes about 20 hours of focused play (about 200,000 XP at about 10,000 XP an hour). Every 10 levels in any skill gives a perk point. There is no death penalty.
 
+Press **K** (changeable in Controls, under Bobquest) to open the skills screen: every skill with its level, progress and perks. Click a skill to see its perk tree; hover a perk to see what it does and what it needs, and click a perk you can take twice to spend a point. Skills only earn XP in survival.
+
 Where XP comes from:
 
 | Skill | XP from |
@@ -118,10 +120,12 @@ New worlds start with a **starter tavern** at spawn: the ground is levelled, the
 
 Each skill has a tree of 9 perks. You earn 1 perk point for every 10 levels in any skill. A perk needs its skill level and any one connected perk below it. Every capstone gives +25% XP in its skill. All 108 perks work. Crafted gear can roll Fine, Superior or Legendary quality with Smithing perks. The full list is in [docs/PERKS.md](docs/PERKS.md).
 
+Spend points in the perk tree on the skills screen (K), or with `/bobquest perk tree <skill>` in chat.
+
 Some perks change parts of vanilla that NeoForge has no hook for (anvil costs and limits, the enchanting table, the smithing table), using mixins in `src/main/java/dev/bobquest/mixin`.
 
 ## Status
 
-Phase 1 (core framework) is in progress. Done: all 12 skills with XP and all their perks, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot) with one placeholder structure, a starter tavern at spawn, the perk system and commands, and 109 automated GameTests. Phase 1's code is done; next is the playtest gate and the group's first builds.
+Phase 1 (core framework) is in progress. Done: all 12 skills with XP and all their perks, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot) with one placeholder structure, a starter tavern at spawn, the skills screen (K), the perk system and commands, and 110 automated GameTests. Phase 1's code is done; next is the playtest gate and the group's first builds.
 
 Built from the official NeoForge MDK (see `TEMPLATE_LICENSE.txt`).

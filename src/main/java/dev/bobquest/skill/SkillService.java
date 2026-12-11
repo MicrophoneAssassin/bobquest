@@ -79,9 +79,31 @@ public final class SkillService {
                 .withStyle(ChatFormatting.GOLD));
         if (newPerkPoints > 0) {
             player.sendSystemMessage(Component.translatable("bobquest.perk_point", newPerkPoints,
-                            data(player).perkPointsUnspent())
+                            data(player).perkPointsUnspent(), Component.keybind("key.bobquest.skills").withStyle(ChatFormatting.WHITE))
                     .withStyle(ChatFormatting.YELLOW));
         }
         player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.75f, 1.0f);
+    }
+
+    /**
+     * Spends a perk point on {@code perk} if the player can take it, tells them how it went, and
+     * syncs their data. Used by the perk command and the perk tree screen.
+     */
+    public static SkillData.UnlockResult unlockPerk(ServerPlayer player, dev.bobquest.perk.Perk perk) {
+        SkillData data = data(player);
+        SkillData.UnlockResult result = data.unlock(perk);
+        if (result != SkillData.UnlockResult.OK) {
+            player.sendSystemMessage(Component.translatable("bobquest.unlock." + result.name().toLowerCase(java.util.Locale.ROOT),
+                    perk.displayName(), perk.skill().displayName(), perk.slot().requiredLevel()).withStyle(ChatFormatting.RED));
+            return result;
+        }
+        changed(player);
+        player.playNotifySound(SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.8f, 1.2f);
+        player.sendSystemMessage(Component.translatable("bobquest.unlock.ok", perk.displayName(), data.perkPointsUnspent())
+                .withStyle(ChatFormatting.GREEN));
+        if (!perk.active()) {
+            player.sendSystemMessage(Component.translatable("bobquest.command.perk_inactive").withStyle(ChatFormatting.RED));
+        }
+        return result;
     }
 }

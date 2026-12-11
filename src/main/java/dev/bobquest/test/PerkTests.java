@@ -255,4 +255,19 @@ public class PerkTests {
     private static long scaled(double baseXp) {
         return Math.round(baseXp * Config.SKILL_XP_MULTIPLIER.get());
     }
+
+    @GameTest(template = "empty")
+    public static void screenUnlocksSpendPoints(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        SkillData data = SkillService.data(player);
+        var root = Perks.get(Skill.MINING, PerkSlot.ROOT);
+        var next = Perks.get(Skill.MINING, PerkSlot.A1);
+        helper.assertValueEqual(SkillService.unlockPerk(player, root), UnlockResult.NO_POINTS, "no points at level 1");
+        data.setLevel(Skill.MINING, 10);
+        helper.assertValueEqual(SkillService.unlockPerk(player, root), UnlockResult.OK, "one point at level 10");
+        helper.assertTrue(data.hasPerk(root.id()), "root taken");
+        helper.assertValueEqual(SkillService.unlockPerk(player, next), UnlockResult.NO_POINTS, "point spent");
+        helper.assertValueEqual(SkillService.unlockPerk(player, root), UnlockResult.ALREADY_UNLOCKED, "can't take twice");
+        helper.succeed();
+    }
 }
