@@ -459,5 +459,13 @@
   "perk.bobquest.cooking.master_chef": "Master Chef",
   "perk.bobquest.cooking.master_chef.desc": "+25% Cooking XP, and you can have two meal buffs at once.",
   "bobquest.sort": "Sort",
-  "bobquest.sort.tooltip": "Sort this container: merge stacks and order them by item."
+  "bobquest.sort.tooltip": "Sort this container: merge stacks and order them by item.",
+  "bobquest.command.set_all": "Set all of %1$s's skills to level %2$s",
+  "bobquest.command.perk_points": "Gave %1$s perk points to %2$s (%3$s unspent)",
+  "bobquest.command.perk_grant": "Unlocked %1$s perks for %2$s, free of points",
+  "bobquest.command.unknown_kit": "Unknown kit: %s (try adventurer or crafter)",
+  "bobquest.command.kit": "Gave the %1$s to %2$s (%3$s stacks)",
+  "bobquest.command.coins": "Gave %1$s copper worth of coins to %2$s",
+  "bobquest.kit.adventurer": "Adventurer's Pack",
+  "bobquest.kit.crafter": "Crafter's Pack"
 }

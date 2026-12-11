@@ -24,7 +24,8 @@ import net.minecraft.network.codec.StreamCodec;
 public class SkillData {
     public static final Codec<SkillData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.unboundedMap(Skill.CODEC, Codec.LONG).optionalFieldOf("xp", Map.of()).forGetter(d -> d.xp),
-            Codec.STRING.listOf().optionalFieldOf("perks", List.of()).forGetter(d -> List.copyOf(d.perks))
+            Codec.STRING.listOf().optionalFieldOf("perks", List.of()).forGetter(d -> List.copyOf(d.perks)),
+            Codec.INT.optionalFieldOf("bonus_points", 0).forGetter(d -> d.bonusPoints)
     ).apply(instance, SkillData::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SkillData> STREAM_CODEC =
@@ -36,12 +37,15 @@ public class SkillData {
 
     private final EnumMap<Skill, Long> xp = new EnumMap<>(Skill.class);
     private final Set<String> perks = new LinkedHashSet<>();
+    /** Perk points handed out by operators (/bobquest perk points), on top of those from levels. */
+    private int bonusPoints;
 
     public SkillData() {
     }
 
-    private SkillData(Map<Skill, Long> savedXp, List<String> savedPerks) {
+    private SkillData(Map<Skill, Long> savedXp, List<String> savedPerks, int savedBonusPoints) {
         xp.putAll(savedXp);
+        bonusPoints = savedBonusPoints;
         for (String id : savedPerks) {
             if (Perks.byId(id) != null) {
                 perks.add(id);
@@ -76,6 +80,7 @@ public class SkillData {
     public void reset() {
         xp.clear();
         perks.clear();
+        bonusPoints = 0;
     }
 
     public int totalLevel() {
@@ -88,13 +93,22 @@ public class SkillData {
 
     // ---- Perks ----
 
-    /** One perk point for every 10 levels in any skill. */
+    /** One perk point for every 10 levels in any skill, plus any an operator gave. */
     public int perkPointsEarned() {
-        int points = 0;
+        int points = bonusPoints;
         for (Skill skill : Skill.values()) {
             points += level(skill) / SkillCurve.LEVELS_PER_PERK_POINT;
         }
         return points;
+    }
+
+    public int bonusPoints() {
+        return bonusPoints;
+    }
+
+    /** Adds (or with a negative amount takes away) operator-given perk points; never below zero. */
+    public void addBonusPoints(int amount) {
+        bonusPoints = Math.max(0, bonusPoints + amount);
     }
 
     public int perkPointsSpent() {

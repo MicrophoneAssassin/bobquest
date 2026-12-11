@@ -1,7 +1,12 @@
 package dev.bobquest.test;
 
 import dev.bobquest.Bobquest;
+import dev.bobquest.command.TestingCommand;
 import dev.bobquest.inventory.ContainerSort;
+import dev.bobquest.perk.PerkList;
+import dev.bobquest.perk.Perks;
+import dev.bobquest.skill.SkillData;
+import dev.bobquest.skill.SkillService;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.SimpleContainer;
@@ -43,6 +48,37 @@ public class InventoryTests {
         }
         helper.assertTrue(player.getInventory().getItem(0).is(Items.DIRT) && player.getInventory().getItem(0).getCount() == 5,
                 "player inventory untouched");
+        helper.succeed();
+    }
+
+    // ---- Testing commands ----
+
+    @GameTest(template = "empty")
+    public static void bonusPointsAndFreeGrants(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        SkillData data = SkillService.data(player);
+        data.reset();
+        data.addBonusPoints(3);
+        helper.assertValueEqual(data.perkPointsUnspent(), 3, "bonus points count as unspent");
+        helper.assertTrue(TestingCommand.grantFree(player, Perks.byId(PerkList.WOODCUTTING_CLEAN_CUT)), "granted out of order");
+        helper.assertTrue(data.hasPerk(PerkList.WOODCUTTING_CLEAN_CUT), "perk unlocked");
+        helper.assertValueEqual(data.perkPointsUnspent(), 3, "a free grant costs no points");
+        data.addBonusPoints(-10);
+        helper.assertValueEqual(data.bonusPoints(), 0, "bonus never goes below zero");
+        data.reset();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void kitsFillTheInventory(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.getInventory().clearContent();
+        helper.assertValueEqual(TestingCommand.giveKit(player, "adventurer"), 13, "adventurer stacks");
+        helper.assertTrue(player.getInventory().countItem(Items.IRON_SWORD) == 1, "iron sword");
+        player.getInventory().clearContent();
+        helper.assertTrue(TestingCommand.giveKit(player, "crafter") == 27, "crafter fills a chest exactly");
+        helper.assertTrue(player.getInventory().countItem(Items.BREWING_STAND) == 1, "brewing stand");
+        player.getInventory().clearContent();
         helper.succeed();
     }
 }

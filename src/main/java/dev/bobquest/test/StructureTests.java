@@ -190,6 +190,13 @@ public class StructureTests {
         helper.assertTrue(chest != null, "starter chest placed");
         helper.assertValueEqual(chest.getLootTable(), ResourceKey.create(Registries.LOOT_TABLE, Bobquest.id("chests/starter_tavern")),
                 "starter chest loot");
+        for (var kit : java.util.Map.of(1, "adventurer", 7, "crafter").entrySet()) {
+            var kitChest = (ChestBlockEntity) helper.getLevel().getBlockEntity(origin.offset(kit.getKey(), 1, 1));
+            helper.assertTrue(kitChest != null, kit.getValue() + " kit chest placed");
+            helper.assertValueEqual(kitChest.getLootTable(), ResourceKey.create(Registries.LOOT_TABLE, Bobquest.id("kits/" + kit.getValue())),
+                    kit.getValue() + " kit keeps its own loot");
+            helper.assertTrue(kitChest.hasCustomName(), kit.getValue() + " kit chest is named");
+        }
         helper.succeed();
     }
 

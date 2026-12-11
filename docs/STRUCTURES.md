@@ -127,4 +127,4 @@ These are placed by the mod's code rather than spread by world generation.
 
 | Build | File | Where | Loot | Status |
 |---|---|---|---|---|
-| Starter Tavern | `starter_tavern` | At spawn in each new world. New players, and players without a bed, start inside it. | `bobquest:chests/starter_tavern` | placeholder build |
+| Starter Tavern | `starter_tavern` | At spawn in each new world. New players, and players without a bed, start inside it. | `bobquest:chests/starter_tavern` (plus two kit chests with `bobquest:kits/adventurer` and `kits/crafter`) | placeholder build |

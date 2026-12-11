@@ -39,7 +39,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
  * /bobquest skills [player]                       show skills (anyone, for themselves)
- * /bobquest skill set <player> <skill> <level>    operators: jump to a level
+ * /bobquest skill set <player> <skill|all> <level> operators: jump to a level
  * /bobquest skill addxp <player> <skill> <xp>     operators: add raw XP
  * /bobquest reset <player>                        operators: wipe a player's skills
  * /bobquest xprate [multiplier]                   operators: show or change the XP multiplier live
@@ -74,7 +74,7 @@ public final class BobquestCommand {
                         .requires(src -> src.hasPermission(2))
                         .then(Commands.literal("set")
                                 .then(Commands.argument("player", EntityArgument.player())
-                                        .then(skillArgument()
+                                        .then(skillArgument("all")
                                                 .then(Commands.argument("level", IntegerArgumentType.integer(1, SkillCurve.MAX_LEVEL))
                                                         .executes(BobquestCommand::setLevel)))))
                         .then(Commands.literal("addxp")
@@ -172,10 +172,10 @@ public final class BobquestCommand {
         return 1;
     }
 
-    private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> skillArgument() {
+    private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> skillArgument(String... extra) {
         return Commands.argument("skill", StringArgumentType.word())
-                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
-                        Arrays.stream(Skill.values()).map(Skill::id), builder));
+                .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(java.util.stream.Stream.concat(
+                        Arrays.stream(Skill.values()).map(Skill::id), Arrays.stream(extra)), builder));
     }
 
     private static Skill getSkill(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
@@ -226,8 +226,17 @@ public final class BobquestCommand {
 
     private static int setLevel(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
-        Skill skill = getSkill(ctx);
         int level = IntegerArgumentType.getInteger(ctx, "level");
+        if ("all".equals(StringArgumentType.getString(ctx, "skill"))) {
+            for (Skill each : Skill.values()) {
+                SkillService.data(player).setLevel(each, level);
+            }
+            SkillService.changed(player);
+            ctx.getSource().sendSuccess(() -> Component.translatable("bobquest.command.set_all",
+                    player.getDisplayName(), level), true);
+            return 1;
+        }
+        Skill skill = getSkill(ctx);
         SkillService.data(player).setLevel(skill, level);
         SkillService.changed(player);
         ctx.getSource().sendSuccess(() -> Component.translatable("bobquest.command.set",

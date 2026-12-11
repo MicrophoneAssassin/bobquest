@@ -1,0 +1,167 @@
+package dev.bobquest.command;
+
+import java.util.List;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+
+import dev.bobquest.Bobquest;
+import dev.bobquest.economy.Coins;
+import dev.bobquest.perk.Perk;
+import dev.bobquest.perk.Perks;
+import dev.bobquest.skill.SkillData;
+import dev.bobquest.skill.SkillService;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+
+/**
+ * Shortcuts for testing, all for operators:
+ * /bobquest perk points <player> <amount>     give (or take, if negative) perk points
+ * /bobquest perk grant <player> <perk|all>    unlock perks for free, ignoring level and order
+ * /bobquest kit <adventurer|crafter> [player] hand out a starter kit (the same as the tavern chests)
+ * /bobquest coins <player> <amount>           give coins, worth that many copper
+ */
+@EventBusSubscriber(modid = Bobquest.MODID)
+public final class TestingCommand {
+    public static final List<String> KITS = List.of("adventurer", "crafter");
+    private static final DynamicCommandExceptionType UNKNOWN_PERK = new DynamicCommandExceptionType(
+            id -> Component.translatable("bobquest.command.unknown_perk", id));
+    private static final DynamicCommandExceptionType UNKNOWN_KIT = new DynamicCommandExceptionType(
+            id -> Component.translatable("bobquest.command.unknown_kit", id));
+
+    private TestingCommand() {
+    }
+
+    @SubscribeEvent
+    static void onRegister(RegisterCommandsEvent event) {
+        register(event.getDispatcher());
+    }
+
+    static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("bobquest")
+                .then(Commands.literal("perk")
+                        .then(Commands.literal("points")
+                                .requires(src -> src.hasPermission(2))
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .then(Commands.argument("amount", IntegerArgumentType.integer(-1000, 1000))
+                                                .executes(TestingCommand::points))))
+                        .then(Commands.literal("grant")
+                                .requires(src -> src.hasPermission(2))
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .then(Commands.argument("perk", StringArgumentType.string())
+                                                .suggests((ctx, b) -> SharedSuggestionProvider.suggest(java.util.stream.Stream.concat(
+                                                        java.util.stream.Stream.of("all"),
+                                                        java.util.stream.StreamSupport.stream(Perks.all().spliterator(), false).map(Perk::id)), b))
+                                                .executes(TestingCommand::grant)))))
+                .then(Commands.literal("kit")
+                        .requires(src -> src.hasPermission(2))
+                        .then(Commands.argument("kit", StringArgumentType.word())
+                                .suggests((ctx, b) -> SharedSuggestionProvider.suggest(KITS, b))
+                                .executes(ctx -> kit(ctx, ctx.getSource().getPlayerOrException()))
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .executes(ctx -> kit(ctx, EntityArgument.getPlayer(ctx, "player"))))))
+                .then(Commands.literal("coins")
+                        .requires(src -> src.hasPermission(2))
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .then(Commands.argument("amount", IntegerArgumentType.integer(1, 1_000_000))
+                                        .executes(TestingCommand::coins)))));
+    }
+
+    private static int points(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
+        int amount = IntegerArgumentType.getInteger(ctx, "amount");
+        SkillData data = SkillService.data(player);
+        data.addBonusPoints(amount);
+        SkillService.changed(player);
+        ctx.getSource().sendSuccess(() -> Component.translatable("bobquest.command.perk_points",
+                amount, player.getDisplayName(), data.perkPointsUnspent()), true);
+        return 1;
+    }
+
+    private static int grant(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
+        String id = StringArgumentType.getString(ctx, "perk");
+        int granted;
+        if ("all".equals(id)) {
+            granted = 0;
+            for (Perk perk : Perks.all()) {
+                granted += grantFree(player, perk) ? 1 : 0;
+            }
+        } else {
+            Perk perk = Perks.byId(id);
+            if (perk == null) {
+                throw UNKNOWN_PERK.create(id);
+            }
+            granted = grantFree(player, perk) ? 1 : 0;
+        }
+        SkillService.changed(player);
+        int count = granted;
+        ctx.getSource().sendSuccess(() -> Component.translatable("bobquest.command.perk_grant",
+                count, player.getDisplayName()), true);
+        return count;
+    }
+
+    /** Unlocks a perk and adds the point it takes, so the player's unspent points stay the same. */
+    public static boolean grantFree(ServerPlayer player, Perk perk) {
+        SkillData data = SkillService.data(player);
+        if (data.hasPerk(perk.id())) {
+            return false;
+        }
+        data.grantPerk(perk.id());
+        data.addBonusPoints(1);
+        return true;
+    }
+
+    private static int kit(CommandContext<CommandSourceStack> ctx, ServerPlayer player) throws CommandSyntaxException {
+        String kit = StringArgumentType.getString(ctx, "kit");
+        if (!KITS.contains(kit)) {
+            throw UNKNOWN_KIT.create(kit);
+        }
+        int items = giveKit(player, kit);
+        ctx.getSource().sendSuccess(() -> Component.translatable("bobquest.command.kit",
+                Component.translatable("bobquest.kit." + kit), player.getDisplayName(), items), true);
+        return items;
+    }
+
+    /** Rolls the kit's loot table into the player's inventory, dropping what doesn't fit. Returns stacks given. */
+    public static int giveKit(ServerPlayer player, String kit) {
+        ResourceKey<LootTable> key = ResourceKey.create(Registries.LOOT_TABLE, Bobquest.id("kits/" + kit));
+        LootTable table = player.server.reloadableRegistries().getLootTable(key);
+        LootParams params = new LootParams.Builder(player.serverLevel())
+                .withParameter(LootContextParams.ORIGIN, player.position())
+                .withParameter(LootContextParams.THIS_ENTITY, player)
+                .create(LootContextParamSets.CHEST);
+        List<ItemStack> stacks = table.getRandomItems(params);
+        for (ItemStack stack : stacks) {
+            player.getInventory().placeItemBackInInventory(stack);
+        }
+        return stacks.size();
+    }
+
+    private static int coins(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
+        int amount = IntegerArgumentType.getInteger(ctx, "amount");
+        Coins.give(player, amount);
+        ctx.getSource().sendSuccess(() -> Component.translatable("bobquest.command.coins",
+                amount, player.getDisplayName()), true);
+        return 1;
+    }
+}
