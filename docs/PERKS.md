@@ -204,7 +204,7 @@ Side A: **Chef**. Side B: **Provisioner**.
 | Root | 0 | Home Cook | (start) | Meal buffs last 10% longer. | Yes |
 | A1 | 10 | Gourmet | Home Cook | Meal buffs are one level stronger. | Yes |
 | B1 | 10 | Preserver | Home Cook | Food fills you up 20% more. | Yes |
-| A2 | 20 | Feast | Gourmet | Meals you eat also buff players within 8 blocks. | Yes |
+| A2 | 20 | Feast | Gourmet | Meals you eat also buff party members within 8 blocks. | Yes |
 | Middle | 20 | Sous Chef | Gourmet or Preserver | Cooking pots you fill cook twice as fast. | Yes |
 | B2 | 20 | Iron Stomach | Preserver | Raw and rotten food can't make you sick. | Yes |
 | A3 | 30 | Signature Dish | Feast or Sous Chef | The buff from your most-cooked meal lasts until you die. | Yes |

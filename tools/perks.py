@@ -160,7 +160,7 @@ TREES = {
         ("ROOT", "home_cook", "Home Cook", "Meal buffs last 10% longer.", True),
         ("A1", "gourmet", "Gourmet", "Meal buffs are one level stronger.", True),
         ("B1", "preserver", "Preserver", "Food fills you up 20% more.", True),
-        ("A2", "feast", "Feast", "Meals you eat also buff players within 8 blocks.", True),
+        ("A2", "feast", "Feast", "Meals you eat also buff party members within 8 blocks.", True),
         ("MID", "sous_chef", "Sous Chef", "Cooking pots you fill cook twice as fast.", True),
         ("B2", "iron_stomach", "Iron Stomach", "Raw and rotten food can't make you sick.", True),
         ("A3", "signature_dish", "Signature Dish", "The buff from your most-cooked meal lasts until you die.", True),

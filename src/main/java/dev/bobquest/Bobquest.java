@@ -27,6 +27,7 @@ public class Bobquest {
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(ModDataMaps::register);
         modEventBus.addListener(dev.bobquest.network.UnlockPerkPayload::register);
+        modEventBus.addListener(dev.bobquest.network.PartyActionPayload::register);
         ModAttachments.register(modEventBus);
         ModLootModifiers.register(modEventBus);
         ModPotions.register(modEventBus);

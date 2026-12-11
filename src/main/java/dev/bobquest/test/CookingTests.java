@@ -133,16 +133,21 @@ public class CookingTests {
     }
 
     @GameTest(template = "empty")
-    public static void feastBuffsPlayersNearby(GameTestHelper helper) {
+    public static void feastBuffsPartyMembersNearby(GameTestHelper helper) {
         ServerPlayer host = cook(helper, PerkList.COOKING_FEAST);
         ServerPlayer guest = cook(helper);
+        ServerPlayer faraway = cook(helper);
         ServerPlayer stranger = cook(helper);
+        PartyTests.party(host, guest, faraway);
         place(helper, host, new Vec3(1.5, 1, 1.5));
         place(helper, guest, new Vec3(4.5, 1, 1.5));
-        place(helper, stranger, new Vec3(1.5, 1, 30.5));
+        place(helper, stranger, new Vec3(2.5, 1, 1.5));
+        place(helper, faraway, new Vec3(1.5, 1, 30.5));
         Meals.ate(host, new ItemStack(meal("spiced_pork")));
-        helper.assertTrue(guest.hasEffect(MobEffects.DAMAGE_BOOST), "a guest 3 blocks away shares the meal");
-        helper.assertFalse(stranger.hasEffect(MobEffects.DAMAGE_BOOST), "someone far away does not");
+        helper.assertTrue(guest.hasEffect(MobEffects.DAMAGE_BOOST), "a party member 3 blocks away shares the meal");
+        helper.assertFalse(faraway.hasEffect(MobEffects.DAMAGE_BOOST), "a party member far away does not");
+        helper.assertFalse(stranger.hasEffect(MobEffects.DAMAGE_BOOST), "someone outside the party does not");
+        PartyTests.disband(host, guest, faraway);
         helper.succeed();
     }
 

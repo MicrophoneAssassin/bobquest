@@ -14,10 +14,12 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 
-/** The key that opens the skills screen (K by default, changeable in Controls). */
+/** The keys that open the skills screen (K) and the party screen (O); both can be changed in Controls. */
 public final class SkillKeys {
     public static final KeyMapping OPEN_SKILLS = new KeyMapping("key.bobquest.skills", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.bobquest");
+    public static final KeyMapping OPEN_PARTY = new KeyMapping("key.bobquest.party", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, "key.categories.bobquest");
 
     private SkillKeys() {
     }
@@ -27,6 +29,7 @@ public final class SkillKeys {
         @SubscribeEvent
         static void onRegister(RegisterKeyMappingsEvent event) {
             event.register(OPEN_SKILLS);
+            event.register(OPEN_PARTY);
         }
     }
 
@@ -40,6 +43,17 @@ public final class SkillKeys {
                     minecraft.setScreen(new SkillsScreen());
                 }
             }
+            while (OPEN_PARTY.consumeClick()) {
+                if (minecraft.screen == null && minecraft.player != null) {
+                    minecraft.setScreen(new PartyScreen());
+                }
+            }
+        }
+
+        /** Forget the last server's party when leaving it. */
+        @SubscribeEvent
+        static void onLoggingOut(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
+            dev.bobquest.network.PartyStatePayload.latest = dev.bobquest.network.PartyStatePayload.EMPTY;
         }
     }
 }

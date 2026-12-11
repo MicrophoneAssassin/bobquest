@@ -346,7 +346,9 @@ public final class SkillEvents {
         LivingEntity target = event.getEntity();
         Attacker attacker = attacker(event.getSource(), target);
         if (attacker != null) {
-            SkillService.grant(attacker.player(), attacker.skill(), target.getMaxHealth() * XP_PER_KILL_HEALTH * mobFactor(target));
+            double killXp = target.getMaxHealth() * XP_PER_KILL_HEALTH * mobFactor(target);
+            SkillService.grant(attacker.player(), attacker.skill(), killXp);
+            dev.bobquest.party.PartyEvents.shareKill(attacker.player(), killXp);
         }
     }
 

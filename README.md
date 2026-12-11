@@ -74,6 +74,22 @@ The **cooking pot** is crafted from 7 copper ingots in a cauldron shape. Put it 
 
 Some vanilla foods give smaller buffs too: mushroom stew, beetroot soup, rabbit stew, pumpkin pie, cookies and cooked salmon. You can have one meal buff at a time (two with Master Chef). A new one replaces the oldest. Recipes are in `data/bobquest/recipe/` and buffs in `data/bobquest/data_maps/item/meal_buff.json`, and both can be changed by datapack. The meal icons are placeholder art.
 
+## Parties
+
+Press **O** to open the party screen. Invite anyone online, accept or decline invites, and leave; the leader can remove members. Parties have no size limit. You can also use `/bobquest party` in chat.
+
+Each player picks the role they want to play in their party, and anyone can pick any role. A role's buff is on while you're in a party with another member online:
+
+| Role | Buff |
+| --- | --- |
+| Guardian | +2 hearts, 25% knockback resistance |
+| Striker | 10% more damage to mobs, melee and ranged |
+| Scout | 10% faster on foot, 3 more blocks of safe falling |
+| Medic | Heals you and party members within 16 blocks half a heart every 5 seconds |
+| Prospector | Breaks blocks 15% faster |
+
+When a party member gets a kill bonus, party members within 32 blocks get half of it, in the skill of the weapon they're holding (Blades, Axes or Archery), or Defense if they hold none. The Feast perk shares meal buffs with party members.
+
 ## Coins
 
 There are three coins: **copper**, **silver** (9 copper) and **gold** (9 silver). Nine of a coin craft into the next one up, and one coin crafts back into nine. Prices are counted in copper, and paying makes change for you, so you never have to break coins by hand.
@@ -117,6 +133,11 @@ New worlds start with a **starter tavern** at spawn: the ground is levelled, the
 | `/bobquest perk info <perk>` | Anyone | Show what a perk does and what it needs |
 | `/bobquest perk unlock <perk>` | Anyone | Spend a perk point |
 | `/bobquest perk reset [player]` | Operators | Refund all of a player's perk points |
+| `/bobquest party` | Anyone | Show your party, role and invites |
+| `/bobquest party invite\|accept\|decline <player>` | Anyone | Invite someone, or answer their invite |
+| `/bobquest party leave` | Anyone | Leave your party |
+| `/bobquest party kick <player>` | Party leader | Remove a member |
+| `/bobquest party role <role>` | Anyone | Pick your role |
 
 ## Perks
 
@@ -128,6 +149,6 @@ Some perks change parts of vanilla that NeoForge has no hook for (anvil costs an
 
 ## Status
 
-Phase 1 (core framework) is in progress. Done: all 12 skills with XP and all their perks, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot), generated buildings (cottages, houses, longhouses, watchtowers, and the smithy, tavern and alchemist, previewed with `/bobquest generate`) and generated towns with roads and building roles (`/bobquest town`), a starter tavern at spawn, the skills screen (K), the perk system and commands, and 121 automated GameTests. Phase 1's code is done and released as 0.0.3; next is the group playtest.
+Phase 1 (core framework) is in progress. Done: all 12 skills with XP and all their perks, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot), generated buildings (cottages, houses, longhouses, watchtowers, and the smithy, tavern and alchemist, previewed with `/bobquest generate`) and generated towns with roads and building roles (`/bobquest town`), a starter tavern at spawn, the skills screen (K), the perk system and commands, and 130 automated GameTests. Phase 1's code is done and released as 0.0.3; the group playtest comes later. Phase 2 has started: parties with a party screen (O), picked roles with buffs, and shared kill XP are in.
 
 Built from the official NeoForge MDK (see `TEMPLATE_LICENSE.txt`).

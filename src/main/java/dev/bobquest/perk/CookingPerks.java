@@ -58,16 +58,13 @@ public final class CookingPerks {
         return SkillService.hasPerk(player, PerkList.COOKING_MASTER_CHEF) ? 2 : 1;
     }
 
-    /** Feast: players nearby get the same meal buff. */
+    /** Feast: party members nearby get the same meal buff. */
     public static void feast(ServerPlayer eater, MobEffectInstance effect) {
         if (!SkillService.hasPerk(eater, PerkList.COOKING_FEAST)) {
             return;
         }
-        for (ServerPlayer other : eater.serverLevel().getEntitiesOfClass(ServerPlayer.class,
-                eater.getBoundingBox().inflate(FEAST_RANGE), p -> p != eater && p.isAlive() && !p.isSpectator())) {
-            if (other.distanceTo(eater) <= FEAST_RANGE) {
-                Meals.giveBuff(other, new MobEffectInstance(effect));
-            }
+        for (ServerPlayer other : dev.bobquest.party.PartyService.near(eater, FEAST_RANGE)) {
+            Meals.giveBuff(other, new MobEffectInstance(effect));
         }
     }
 
