@@ -47,6 +47,7 @@ public final class PerkEvents {
             MiningPerks.onDrops(player, level, event.getPos(), event.getState(), event.getDrops());
             WoodcuttingPerks.onDrops(player, level, event.getPos(), event.getState(), event.getDrops());
             FarmingPerks.onDrops(player, level, event.getPos(), event.getState(), event.getDrops());
+            AlchemyPerks.onDrops(player, level, event.getPos(), event.getState(), event.getDrops());
         }
     }
 

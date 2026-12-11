@@ -36,9 +36,22 @@ Where XP comes from:
 | Fishing | Each catch: fish, treasure or junk |
 | Smithing | Crafting gear (more for better materials), taking ingots from a furnace, anvil repairs, netherite upgrades and armor trims |
 | Enchanting | The enchanting table (10 per level of the option you pick) and anvil jobs that change enchantments |
-| Alchemy, Cooking | Not built yet |
+| Alchemy | Each potion you take out of a brewing stand (more for two-effect potions, plus a bonus the first time you brew each kind) and learning an ingredient's effect |
+| Cooking | Not built yet |
 
 Blocks placed by players or made by lava and water give no XP, mobs from spawners give a quarter, and creative mode gives none.
+
+## Alchemy
+
+24 plants and mob drops are alchemy ingredients, each with one hidden effect: flowers, mushrooms, berries, nether fungi, kelp, ink sacs, slime balls and more. Eat one (right-click the air, or eat it normally if it is food) to learn its effect, which then shows in its tooltip. The full table is in `data/bobquest/data_maps/item/ingredient.json` and can be changed by datapack.
+
+Ingredient potions brew in the vanilla brewing stand:
+
+- Water bottle + an ingredient makes a potion of its effect. No nether wart needed.
+- Add a second ingredient with a different effect to get a potion with both.
+- Redstone makes it last longer or glowstone makes it stronger (one of the two). Gunpowder and dragon's breath make splash and lingering potions.
+
+Vanilla potions brew as before. Potion perks (longer, stronger, purer) apply when you take a potion out of the stand, once per potion.
 
 ## In-game commands
 
@@ -57,12 +70,12 @@ Blocks placed by players or made by lava and water give no XP, mobs from spawner
 
 ## Perks
 
-Each skill has a tree of 9 perks. You earn 1 perk point for every 10 levels in any skill. A perk needs its skill level and any one connected perk below it. Every capstone gives +25% XP in its skill. All perks work except Alchemy and Cooking, which are still to come. Crafted gear can roll Fine, Superior or Legendary quality with Smithing perks. The full list is in [docs/PERKS.md](docs/PERKS.md).
+Each skill has a tree of 9 perks. You earn 1 perk point for every 10 levels in any skill. A perk needs its skill level and any one connected perk below it. Every capstone gives +25% XP in its skill. All perks work except Cooking, which is still to come. Crafted gear can roll Fine, Superior or Legendary quality with Smithing perks. The full list is in [docs/PERKS.md](docs/PERKS.md).
 
 Some perks change parts of vanilla that NeoForge has no hook for (anvil costs and limits, the enchanting table, the smithing table), using mixins in `src/main/java/dev/bobquest/mixin`.
 
 ## Status
 
-Phase 1 (core framework) is in progress. Done: 10 of 12 skills with XP and all their perks, the perk system and commands, and 61 automated GameTests. Next: Alchemy and Cooking, whose perks lean on two features from the design plan, ingredient alchemy and meal buffs. After that: coins, discovery popups and the structure pipeline.
+Phase 1 (core framework) is in progress. Done: 11 of 12 skills with XP and all their perks, ingredient alchemy, the perk system and commands, and 74 automated GameTests. Next: Cooking, with a cooking pot and meal buffs. After that: coins, discovery popups and the structure pipeline.
 
 Built from the official NeoForge MDK (see `TEMPLATE_LICENSE.txt`).

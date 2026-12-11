@@ -1,0 +1,28 @@
+{
+  "values": {
+    "minecraft:dandelion": { "effect": "minecraft:haste" },
+    "minecraft:poppy": { "effect": "minecraft:regeneration", "seconds": 45 },
+    "minecraft:blue_orchid": { "effect": "minecraft:water_breathing" },
+    "minecraft:allium": { "effect": "minecraft:resistance", "seconds": 90 },
+    "minecraft:azure_bluet": { "effect": "minecraft:night_vision" },
+    "minecraft:cornflower": { "effect": "minecraft:jump_boost" },
+    "minecraft:oxeye_daisy": { "effect": "minecraft:absorption", "seconds": 120 },
+    "minecraft:torchflower": { "effect": "minecraft:health_boost" },
+    "minecraft:pink_petals": { "effect": "minecraft:luck", "seconds": 300 },
+    "minecraft:red_mushroom": { "effect": "minecraft:strength" },
+    "minecraft:sweet_berries": { "effect": "minecraft:speed" },
+    "minecraft:kelp": { "effect": "minecraft:dolphins_grace", "seconds": 60 },
+    "minecraft:crimson_fungus": { "effect": "minecraft:fire_resistance" },
+    "minecraft:warped_fungus": { "effect": "minecraft:slow_falling", "seconds": 90 },
+    "minecraft:lily_of_the_valley": { "effect": "minecraft:poison" },
+    "minecraft:wither_rose": { "effect": "minecraft:wither", "seconds": 20 },
+    "minecraft:brown_mushroom": { "effect": "minecraft:nausea", "seconds": 20 },
+    "minecraft:glow_berries": { "effect": "minecraft:glowing", "seconds": 60 },
+    "minecraft:spore_blossom": { "effect": "minecraft:levitation", "seconds": 10 },
+    "minecraft:ink_sac": { "effect": "minecraft:blindness", "seconds": 20 },
+    "minecraft:slime_ball": { "effect": "minecraft:slowness" },
+    "minecraft:rotten_flesh": { "effect": "minecraft:hunger", "seconds": 30 },
+    "minecraft:weeping_vines": { "effect": "minecraft:weakness" },
+    "minecraft:prismarine_crystals": { "effect": "minecraft:mining_fatigue", "seconds": 30 }
+  }
+}

@@ -12,6 +12,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 
 import dev.bobquest.Bobquest;
+import dev.bobquest.alchemy.Alchemy;
 import dev.bobquest.Config;
 import dev.bobquest.skill.Skill;
 import dev.bobquest.skill.SkillCurve;
@@ -142,6 +143,8 @@ public final class BobquestCommand {
     private static int reset(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
         SkillService.data(player).reset();
+        Alchemy.data(player).reset();
+        Alchemy.changed(player);
         SkillService.changed(player);
         ctx.getSource().sendSuccess(() -> Component.translatable("bobquest.command.reset", player.getDisplayName()), true);
         return 1;

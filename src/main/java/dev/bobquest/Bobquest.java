@@ -6,6 +6,7 @@ import com.mojang.logging.LogUtils;
 
 import dev.bobquest.registry.ModAttachments;
 import dev.bobquest.registry.ModLootModifiers;
+import dev.bobquest.registry.ModPotions;
 import dev.bobquest.registry.ModDataMaps;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
@@ -24,6 +25,7 @@ public class Bobquest {
         modEventBus.addListener(ModDataMaps::register);
         ModAttachments.register(modEventBus);
         ModLootModifiers.register(modEventBus);
+        ModPotions.register(modEventBus);
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
 

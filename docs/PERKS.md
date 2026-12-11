@@ -185,15 +185,15 @@ Side A: **Brewer**. Side B: **Herbalist**.
 
 | Slot | Level | Perk | Unlocked from | Effect | Active |
 | --- | --- | --- | --- | --- | --- |
-| Root | 0 | Keen Palate | (start) | Eating an ingredient reveals one more of its effects. | Not yet |
-| A1 | 10 | Potent | Keen Palate | Your potions last 25% longer. | Not yet |
-| B1 | 10 | Gatherer | Keen Palate | Flowers and mushrooms you pick sometimes drop double. | Not yet |
-| A2 | 20 | Concentrate | Potent | Your potions are sometimes one level stronger. | Not yet |
-| Middle | 20 | Experimenter | Potent or Gatherer | Eating an ingredient reveals all of its effects. | Not yet |
-| B2 | 20 | Splash Expert | Gatherer | Splash and lingering potions cover a bigger area. | Not yet |
-| A3 | 30 | Purity | Concentrate or Experimenter | Helpful potions you brew have no side effects. | Not yet |
-| B3 | 30 | Toxicology | Experimenter or Splash Expert | Harmful potions last longer on enemies. | Not yet |
-| Capstone | 50 | Grand Alchemist | Purity or Toxicology | +25% Alchemy XP, and brewing sometimes makes extra potions. | Not yet |
+| Root | 0 | Keen Palate | (start) | Unknown ingredients show whether their effect is helpful or harmful. | Yes |
+| A1 | 10 | Potent | Keen Palate | Potions you brew last 25% longer. | Yes |
+| B1 | 10 | Gatherer | Keen Palate | Alchemy ingredients you pick sometimes drop double. | Yes |
+| A2 | 20 | Concentrate | Potent | Potions you brew are sometimes one level stronger. | Yes |
+| Middle | 20 | Experimenter | Potent or Gatherer | Brewing with an unknown ingredient teaches you its effect. | Yes |
+| B2 | 20 | Splash Expert | Gatherer | Your splash and lingering potions cover a bigger area. | Yes |
+| A3 | 30 | Purity | Concentrate or Experimenter | Helpful potions you brew lose any harmful effects. | Yes |
+| B3 | 30 | Toxicology | Experimenter or Splash Expert | Harmful effects in potions you brew last 50% longer. | Yes |
+| Capstone | 50 | Grand Alchemist | Purity or Toxicology | +25% Alchemy XP, and brewed potions sometimes come out doubled. | Yes |
 
 ## Cooking
 

@@ -3,6 +3,7 @@ package dev.bobquest.registry;
 import java.util.function.Supplier;
 
 import dev.bobquest.Bobquest;
+import dev.bobquest.alchemy.AlchemyData;
 import dev.bobquest.skill.PlacedBlocks;
 import dev.bobquest.skill.SkillData;
 import net.neoforged.bus.api.IEventBus;
@@ -27,6 +28,14 @@ public final class ModAttachments {
                     .serialize(SkillData.CODEC)
                     .copyOnDeath()
                     .sync(ModAttachments::syncsToOwner, SkillData.STREAM_CODEC)
+                    .build());
+
+    /** Ingredients a player has learned and potion kinds they have brewed. Kept on death, synced to its owner. */
+    public static final Supplier<AttachmentType<AlchemyData>> ALCHEMY = ATTACHMENTS.register("alchemy",
+            () -> AttachmentType.builder(AlchemyData::new)
+                    .serialize(AlchemyData.CODEC)
+                    .copyOnDeath()
+                    .sync(ModAttachments::syncsToOwner, AlchemyData.STREAM_CODEC)
                     .build());
 
     /** Per-chunk record of player-placed and fluid-made blocks. */

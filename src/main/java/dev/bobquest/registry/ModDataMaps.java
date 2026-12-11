@@ -1,8 +1,10 @@
 package dev.bobquest.registry;
 
 import dev.bobquest.Bobquest;
+import dev.bobquest.alchemy.IngredientEffect;
 import dev.bobquest.skill.SkillXp;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
@@ -17,10 +19,20 @@ public final class ModDataMaps {
                     .synced(SkillXp.CODEC, false)
                     .build();
 
+    /**
+     * data/bobquest/data_maps/item/ingredient.json: alchemy ingredients and their one effect.
+     * Synced so the client can check brewing stand slots and show tooltips.
+     */
+    public static final DataMapType<Item, IngredientEffect> INGREDIENT =
+            DataMapType.builder(Bobquest.id("ingredient"), Registries.ITEM, IngredientEffect.CODEC)
+                    .synced(IngredientEffect.CODEC, false)
+                    .build();
+
     private ModDataMaps() {
     }
 
     public static void register(RegisterDataMapTypesEvent event) {
         event.register(BLOCK_XP);
+        event.register(INGREDIENT);
     }
 }

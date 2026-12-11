@@ -1,6 +1,10 @@
 package dev.bobquest.skill;
 
 import dev.bobquest.Bobquest;
+import dev.bobquest.alchemy.Alchemy;
+import dev.bobquest.alchemy.AlchemyBrewing;
+import dev.bobquest.alchemy.IngredientEffect;
+import dev.bobquest.perk.AlchemyPerks;
 import dev.bobquest.perk.FarmingPerks;
 import dev.bobquest.perk.FishingPerks;
 import dev.bobquest.perk.MiningPerks;
@@ -9,7 +13,10 @@ import dev.bobquest.perk.SmithingPerks;
 import dev.bobquest.perk.WoodcuttingPerks;
 import dev.bobquest.registry.ModAttachments;
 import dev.bobquest.registry.ModDataMaps;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,7 +28,10 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.ThrownTrident;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.inventory.AnvilMenu;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.block.state.BlockState;
@@ -29,7 +39,10 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.brewing.PlayerBrewedPotionEvent;
 import net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -62,6 +75,13 @@ public final class SkillEvents {
     static final double ANVIL_XP_PER_LEVEL = 25.0;
     static final double NETHERITE_UPGRADE_XP = 300.0;
     static final double TRIM_XP = 25.0;
+    /** Alchemy XP per potion taken out of a brewing stand, plus more for each effect past the first. */
+    static final double BREW_XP = 25.0;
+    static final double EXTRA_EFFECT_XP = 15.0;
+    /** Alchemy bonus the first time a player brews each kind of potion. */
+    static final double NEW_POTION_XP = 100.0;
+    /** Alchemy XP for learning an ingredient's effect. */
+    static final double DISCOVER_XP = 50.0;
     /** Mobs from monster spawners give a quarter of the XP. */
     static final double SPAWNER_MOB_FACTOR = 0.25;
 
@@ -208,6 +228,70 @@ public final class SkillEvents {
             boolean netherite = BuiltInRegistries.ITEM.getKey(result.getItem()).getPath().startsWith("netherite_");
             SkillService.grant(serverPlayer, Skill.SMITHING, netherite ? NETHERITE_UPGRADE_XP : TRIM_XP);
         }
+    }
+
+    // ---- Alchemy ----
+
+    /**
+     * A potion taken out of a brewing stand. Water and awkward potions give nothing, and each
+     * potion counts once: putting it back and taking it again does nothing.
+     */
+    @SubscribeEvent
+    static void onBrewed(PlayerBrewedPotionEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        ItemStack potion = AlchemyBrewing.takenStack(player, event.getStack());
+        PotionContents contents = potion.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
+        if (AlchemyBrewing.isCredited(potion) || !contents.hasEffects()) {
+            return;
+        }
+        int effects = 0;
+        for (var ignored : contents.getAllEffects()) {
+            effects++;
+        }
+        boolean first = Alchemy.data(player).firstBrew(AlchemyBrewing.kind(contents));
+        if (earnsXp(player)) {
+            SkillService.grant(player, Skill.ALCHEMY, BREW_XP + EXTRA_EFFECT_XP * Math.max(0, effects - 1) + (first ? NEW_POTION_XP : 0));
+        }
+        AlchemyPerks.onTaken(player, potion);
+    }
+
+    /** Right-clicking the air with a non-food ingredient tastes it. Food ingredients are learned by eating. */
+    @SubscribeEvent
+    static void onUseItem(PlayerInteractEvent.RightClickItem event) {
+        ItemStack stack = event.getItemStack();
+        if (IngredientEffect.of(stack) == null || stack.has(DataComponents.FOOD)
+                || event.getEntity().getCooldowns().isOnCooldown(stack.getItem())) {
+            return;
+        }
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide()));
+        if (event.getEntity() instanceof ServerPlayer player) {
+            Alchemy.taste(player, stack);
+        }
+    }
+
+    @SubscribeEvent
+    static void onFinishEating(LivingEntityUseItemEvent.Finish event) {
+        if (event.getEntity() instanceof ServerPlayer player && IngredientEffect.of(event.getItem()) != null) {
+            Alchemy.ate(player, event.getItem());
+        }
+    }
+
+    /** Teaches a player an ingredient's effect. Gives Alchemy XP the first time. */
+    public static boolean discoverIngredient(ServerPlayer player, Item item) {
+        IngredientEffect effect = IngredientEffect.of(item);
+        if (effect == null || !Alchemy.data(player).learn(item)) {
+            return false;
+        }
+        Alchemy.changed(player);
+        player.sendSystemMessage(Component.translatable("bobquest.alchemy.learned", item.getDescription(),
+                effect.effect().value().getDisplayName()).withStyle(ChatFormatting.LIGHT_PURPLE));
+        if (earnsXp(player)) {
+            SkillService.grant(player, Skill.ALCHEMY, DISCOVER_XP);
+        }
+        return true;
     }
 
     // ---- Combat: blades, axes, archery and defense ----
