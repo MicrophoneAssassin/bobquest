@@ -1,0 +1,172 @@
+package dev.bobquest.skill;
+
+import dev.bobquest.Bobquest;
+import dev.bobquest.registry.ModAttachments;
+import dev.bobquest.registry.ModDataMaps;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+
+@EventBusSubscriber(modid = Bobquest.MODID)
+public final class SkillEvents {
+    /** Combat XP per point of damage dealt. */
+    static final double XP_PER_DAMAGE = 6.0;
+    /** Kill bonus per point of the victim's max health. */
+    static final double XP_PER_KILL_HEALTH = 2.5;
+    /** Mobs from monster spawners give a quarter of the XP. */
+    static final double SPAWNER_MOB_FACTOR = 0.25;
+
+    private static final String SPAWNER_TAG = Bobquest.MODID + ":from_spawner";
+
+    private SkillEvents() {
+    }
+
+    // ---- Gathering: mining and woodcutting ----
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    static void onBreak(BlockEvent.BreakEvent event) {
+        if (!(event.getPlayer() instanceof ServerPlayer player) || !earnsXp(player)) {
+            return;
+        }
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        BlockPos pos = event.getPos();
+        if (consumePlaced(level, pos)) {
+            return;
+        }
+        BlockState state = event.getState();
+        SkillXp reward = state.getBlockHolder().getData(ModDataMaps.BLOCK_XP);
+        if (reward != null && reward.xp() > 0 && player.hasCorrectToolForDrops(state)) {
+            SkillService.grant(player, reward.skill(), reward.xp());
+        }
+    }
+
+    @SubscribeEvent
+    static void onPlace(BlockEvent.EntityPlaceEvent event) {
+        if (event.getEntity() instanceof Player && event.getLevel() instanceof ServerLevel level) {
+            markPlaced(level, event.getPos());
+        }
+    }
+
+    /** Stone and cobblestone made by lava and water count as placed, so generators give no XP. */
+    @SubscribeEvent
+    static void onFluidMakesBlock(BlockEvent.FluidPlaceBlockEvent event) {
+        if (event.getLevel() instanceof ServerLevel level) {
+            markPlaced(level, event.getPos());
+        }
+    }
+
+    public static void markPlaced(ServerLevel level, BlockPos pos) {
+        LevelChunk chunk = level.getChunkAt(pos);
+        if (chunk.getData(ModAttachments.PLACED_BLOCKS).add(pos)) {
+            chunk.setUnsaved(true);
+        }
+    }
+
+    /** True if a player or fluid made the block at pos. Forgets the position either way. */
+    static boolean consumePlaced(ServerLevel level, BlockPos pos) {
+        LevelChunk chunk = level.getChunkAt(pos);
+        if (!chunk.hasData(ModAttachments.PLACED_BLOCKS)) {
+            return false;
+        }
+        boolean wasPlaced = chunk.getData(ModAttachments.PLACED_BLOCKS).remove(pos);
+        if (wasPlaced) {
+            chunk.setUnsaved(true);
+        }
+        return wasPlaced;
+    }
+
+    public static boolean isPlaced(ServerLevel level, BlockPos pos) {
+        LevelChunk chunk = level.getChunkAt(pos);
+        return chunk.hasData(ModAttachments.PLACED_BLOCKS) && chunk.getData(ModAttachments.PLACED_BLOCKS).contains(pos);
+    }
+
+    // ---- Combat: blades and axes ----
+
+    @SubscribeEvent
+    static void onSpawn(FinalizeSpawnEvent event) {
+        if (event.getSpawnType() == MobSpawnType.SPAWNER) {
+            event.getEntity().getPersistentData().putBoolean(SPAWNER_TAG, true);
+        }
+    }
+
+    @SubscribeEvent
+    static void onDamage(LivingDamageEvent.Post event) {
+        LivingEntity target = event.getEntity();
+        ServerPlayer player = meleeAttacker(event.getSource(), target);
+        if (player == null) {
+            return;
+        }
+        Skill skill = combatSkill(player.getMainHandItem());
+        if (skill == null) {
+            return;
+        }
+        float damage = Math.min(event.getNewDamage(), target.getMaxHealth());
+        if (damage > 0) {
+            SkillService.grant(player, skill, damage * XP_PER_DAMAGE * mobFactor(target));
+        }
+    }
+
+    @SubscribeEvent
+    static void onDeath(LivingDeathEvent event) {
+        LivingEntity target = event.getEntity();
+        ServerPlayer player = meleeAttacker(event.getSource(), target);
+        if (player == null) {
+            return;
+        }
+        Skill skill = combatSkill(player.getMainHandItem());
+        if (skill != null) {
+            SkillService.grant(player, skill, target.getMaxHealth() * XP_PER_KILL_HEALTH * mobFactor(target));
+        }
+    }
+
+    /** The player who hit {@code target} in melee, or null. Players and armor stands give no combat XP. */
+    private static ServerPlayer meleeAttacker(DamageSource source, LivingEntity target) {
+        if (target instanceof Player || target instanceof ArmorStand) {
+            return null;
+        }
+        if (source.getEntity() instanceof ServerPlayer player && source.getDirectEntity() == player && earnsXp(player)) {
+            return player;
+        }
+        return null;
+    }
+
+    /**
+     * Only survival and adventure mode earn XP. Reads the game mode directly rather than
+     * isCreative(), which the GameTest mock player hard-codes to true.
+     */
+    static boolean earnsXp(ServerPlayer player) {
+        return player.gameMode.isSurvival();
+    }
+
+    static Skill combatSkill(ItemStack weapon) {
+        if (weapon.is(ItemTags.SWORDS)) {
+            return Skill.BLADES;
+        }
+        if (weapon.is(ItemTags.AXES)) {
+            return Skill.AXES;
+        }
+        return null;
+    }
+
+    private static double mobFactor(LivingEntity target) {
+        return target.getPersistentData().getBoolean(SPAWNER_TAG) ? SPAWNER_MOB_FACTOR : 1.0;
+    }
+}

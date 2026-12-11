@@ -2,5 +2,33 @@
   "bobquest.configuration.title": "Bobquest Configs",
   "bobquest.configuration.section.bobquest.common.toml": "Bobquest Configs",
   "bobquest.configuration.section.bobquest.common.toml.title": "Bobquest Configs",
-  "bobquest.configuration.skillXpMultiplier": "Skill XP Multiplier"
+  "bobquest.configuration.skillXpMultiplier": "Skill XP Multiplier",
+
+  "skill.bobquest.blades": "Blades",
+  "skill.bobquest.axes": "Axes",
+  "skill.bobquest.archery": "Archery",
+  "skill.bobquest.defense": "Defense",
+  "skill.bobquest.mining": "Mining",
+  "skill.bobquest.woodcutting": "Woodcutting",
+  "skill.bobquest.farming": "Farming",
+  "skill.bobquest.fishing": "Fishing",
+  "skill.bobquest.smithing": "Smithing",
+  "skill.bobquest.enchanting": "Enchanting",
+  "skill.bobquest.alchemy": "Alchemy",
+  "skill.bobquest.cooking": "Cooking",
+
+  "bobquest.xp.gain": "+%1$s %2$s  ·  Lv %3$s  ·  %4$s / %5$s",
+  "bobquest.xp.gain_max": "+%1$s %2$s  ·  Master",
+  "bobquest.level_up": "%1$s reached level %2$s!",
+  "bobquest.perk_point": "+%1$s perk point (%2$s earned)",
+
+  "bobquest.command.unknown_skill": "Unknown skill: %s",
+  "bobquest.command.skills_header": "%1$s · total level %2$s · %3$s perk points earned",
+  "bobquest.command.skill_line": "  %1$s: Lv %2$s (%3$s / %4$s)",
+  "bobquest.command.skill_line_max": "  %1$s: Lv %2$s (Master)",
+  "bobquest.command.set": "Set %1$s's %2$s to level %3$s",
+  "bobquest.command.addxp": "Gave %1$s %2$s XP to %3$s (now level %4$s)",
+  "bobquest.command.reset": "Reset all skills for %s",
+  "bobquest.command.xprate": "Skill XP multiplier is %sx",
+  "bobquest.command.xprate_set": "Skill XP multiplier set to %sx"
 }

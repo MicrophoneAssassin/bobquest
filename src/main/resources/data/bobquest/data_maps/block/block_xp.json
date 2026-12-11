@@ -1,0 +1,30 @@
+{
+  "values": {
+    "minecraft:stone": { "skill": "mining", "xp": 5 },
+    "minecraft:granite": { "skill": "mining", "xp": 5 },
+    "minecraft:diorite": { "skill": "mining", "xp": 5 },
+    "minecraft:andesite": { "skill": "mining", "xp": 5 },
+    "minecraft:calcite": { "skill": "mining", "xp": 5 },
+    "minecraft:tuff": { "skill": "mining", "xp": 5 },
+    "minecraft:dripstone_block": { "skill": "mining", "xp": 5 },
+    "minecraft:deepslate": { "skill": "mining", "xp": 6 },
+    "minecraft:netherrack": { "skill": "mining", "xp": 2 },
+    "minecraft:blackstone": { "skill": "mining", "xp": 5 },
+    "minecraft:basalt": { "skill": "mining", "xp": 5 },
+    "minecraft:end_stone": { "skill": "mining", "xp": 6 },
+    "minecraft:obsidian": { "skill": "mining", "xp": 30 },
+
+    "#c:ores/coal": { "skill": "mining", "xp": 40 },
+    "#c:ores/copper": { "skill": "mining", "xp": 30 },
+    "#c:ores/iron": { "skill": "mining", "xp": 60 },
+    "#c:ores/redstone": { "skill": "mining", "xp": 60 },
+    "#c:ores/lapis": { "skill": "mining", "xp": 80 },
+    "#c:ores/gold": { "skill": "mining", "xp": 100 },
+    "#c:ores/quartz": { "skill": "mining", "xp": 40 },
+    "#c:ores/diamond": { "skill": "mining", "xp": 250 },
+    "#c:ores/emerald": { "skill": "mining", "xp": 300 },
+    "#c:ores/netherite_scrap": { "skill": "mining", "xp": 400 },
+
+    "#minecraft:logs": { "skill": "woodcutting", "xp": 15 }
+  }
+}

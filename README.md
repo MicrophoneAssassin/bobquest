@@ -18,4 +18,20 @@ Design plan: https://claude.ai/artifact/EJcJthC91JSrahH1BfvGC3
 .\gradlew.bat runGameTestServer  # run automated in-game tests
 ```
 
+## Skills
+
+12 skills level from 1 to 50 by doing: Blades, Axes, Archery, Defense, Mining, Woodcutting, Farming, Fishing, Smithing, Enchanting, Alchemy and Cooking. Mastering one takes about 20 hours of focused play (about 200,000 XP at about 10,000 XP an hour). Every 10 levels in any skill gives a perk point. There is no death penalty.
+
+XP sources so far: Mining and Woodcutting (block values in `data/bobquest/data_maps/block/block_xp.json`, editable by datapack) and Blades and Axes (melee damage plus a kill bonus). Blocks placed by players or made by lava and water give no XP, and mobs from spawners give a quarter.
+
+## In-game commands
+
+| Command | Who | What it does |
+| --- | --- | --- |
+| `/bobquest skills [player]` | Anyone (self), operators (others) | Show levels, progress and perk points |
+| `/bobquest skill set <player> <skill> <level>` | Operators | Jump a skill to a level |
+| `/bobquest skill addxp <player> <skill> <xp>` | Operators | Add raw XP |
+| `/bobquest reset <player>` | Operators | Wipe a player's skills |
+| `/bobquest xprate [multiplier]` | Operators | Show or change the XP multiplier live (10 = 10x faster) |
+
 Built from the official NeoForge MDK (see `TEMPLATE_LICENSE.txt`).
