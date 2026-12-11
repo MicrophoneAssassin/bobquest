@@ -9,7 +9,8 @@
     "SmithingMenuMixin"
   ],
   "client": [
-    "AnvilScreenMixin"
+    "AnvilScreenMixin",
+    "PanoramaRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
