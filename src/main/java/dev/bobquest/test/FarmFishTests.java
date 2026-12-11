@@ -152,6 +152,9 @@ public class FarmFishTests {
         ServerPlayer player = perkPlayer(helper, new ItemStack(Items.FISHING_ROD),
                 PerkList.FISHING_BIG_CATCH, PerkList.FISHING_HOT_CATCH);
         ItemStack cod = new ItemStack(Items.COD);
+        // Mock players stand near the world origin, and the test world is saved between runs,
+        // so count only the cooked cod that appears during this catch.
+        int before = countNear(helper, player, Items.COOKED_COD);
         PerkSupport.forcedRolls = true;
         try {
             fish(player, cod);
@@ -159,7 +162,7 @@ public class FarmFishTests {
             PerkSupport.forcedRolls = null;
         }
         helper.assertTrue(cod.isEmpty(), "the raw catch is replaced");
-        helper.assertValueEqual(countNear(helper, player, Items.COOKED_COD), 2, "cooked cod reeled in");
+        helper.assertValueEqual(countNear(helper, player, Items.COOKED_COD) - before, 2, "cooked cod reeled in");
         helper.succeed();
     }
 
@@ -213,7 +216,7 @@ public class FarmFishTests {
 
     private static int countNear(GameTestHelper helper, ServerPlayer player, Item item) {
         int total = 0;
-        for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(8))) {
+        for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(1.5))) {
             if (entity.getItem().is(item)) {
                 total += entity.getItem().getCount();
             }

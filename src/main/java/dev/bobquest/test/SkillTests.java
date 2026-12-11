@@ -162,6 +162,7 @@ public class SkillTests {
         server.getCommands().performPrefixedCommand(source, "bobquest xprate 10");
         double after = Config.SKILL_XP_MULTIPLIER.get();
         Config.SKILL_XP_MULTIPLIER.set(before);
+        Config.SKILL_XP_MULTIPLIER.save(); // the command saved 10 to the config file; put it back
         helper.assertValueEqual(after, 10.0, "xprate");
         helper.succeed();
     }

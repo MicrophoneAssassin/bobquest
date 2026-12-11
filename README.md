@@ -45,4 +45,4 @@ Built from the official NeoForge MDK (see `TEMPLATE_LICENSE.txt`).
 
 ## Perks
 
-Each skill has a tree of 9 perks. You earn 1 perk point for every 10 levels in any skill. A perk needs its skill level and any one connected perk below it. Every capstone gives +25% XP in its skill. All combat and gathering perks work (Blades, Axes, Archery, Defense, Mining, Woodcutting, Farming, Fishing). Smithing, Enchanting, Alchemy and Cooking are still to come. The full list is in [docs/PERKS.md](docs/PERKS.md).
+Each skill has a tree of 9 perks. You earn 1 perk point for every 10 levels in any skill. A perk needs its skill level and any one connected perk below it. Every capstone gives +25% XP in its skill. All perks work except Alchemy and Cooking, which are still to come. Crafted gear can roll Fine, Superior or Legendary quality with Smithing perks. The full list is in [docs/PERKS.md](docs/PERKS.md).

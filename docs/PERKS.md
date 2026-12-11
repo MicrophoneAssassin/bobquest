@@ -153,15 +153,15 @@ Side A: **Armorsmith**. Side B: **Weaponsmith**.
 
 | Slot | Level | Perk | Unlocked from | Effect | Active |
 | --- | --- | --- | --- | --- | --- |
-| Root | 0 | Apprentice Smith | (start) | Gear you craft can come out Fine quality. | Not yet |
-| A1 | 10 | Armorsmith | Apprentice Smith | Armor you craft gets +1 armor. | Not yet |
-| B1 | 10 | Weaponsmith | Apprentice Smith | Weapons you craft deal more damage. | Not yet |
-| A2 | 20 | Reinforced | Armorsmith | Gear you craft lasts 25% longer. | Not yet |
-| Middle | 20 | Thrifty Repairs | Armorsmith or Weaponsmith | Anvil repairs cost 30% fewer levels. | Not yet |
-| B2 | 20 | Balanced | Weaponsmith | Weapons you craft attack faster. | Not yet |
-| A3 | 30 | Masterwork Armor | Reinforced or Thrifty Repairs | Armor you craft can come out Superior quality. | Not yet |
-| B3 | 30 | Masterwork Weapons | Thrifty Repairs or Balanced | Weapons you craft can come out Superior quality. | Not yet |
-| Capstone | 50 | Legendary Smith | Masterwork Armor or Masterwork Weapons | +25% Smithing XP, and your crafted gear can reach Legendary quality. | Not yet |
+| Root | 0 | Apprentice Smith | (start) | Gear you craft can come out Fine quality. | Yes |
+| A1 | 10 | Armorsmith | Apprentice Smith | Armor you craft gets +1 armor. | Yes |
+| B1 | 10 | Weaponsmith | Apprentice Smith | Weapons you craft deal more damage. | Yes |
+| A2 | 20 | Reinforced | Armorsmith | Gear you craft lasts 25% longer. | Yes |
+| Middle | 20 | Thrifty Repairs | Armorsmith or Weaponsmith | Anvil repairs cost 30% fewer levels. | Yes |
+| B2 | 20 | Balanced | Weaponsmith | Weapons you craft attack faster. | Yes |
+| A3 | 30 | Masterwork Armor | Reinforced or Thrifty Repairs | Armor you craft can come out Superior quality. | Yes |
+| B3 | 30 | Masterwork Weapons | Thrifty Repairs or Balanced | Weapons you craft can come out Superior quality. | Yes |
+| Capstone | 50 | Legendary Smith | Masterwork Armor or Masterwork Weapons | +25% Smithing XP, and your crafted gear can reach Legendary quality. | Yes |
 
 ## Enchanting
 
@@ -169,15 +169,15 @@ Side A: **Arcanist**. Side B: **Scholar**.
 
 | Slot | Level | Perk | Unlocked from | Effect | Active |
 | --- | --- | --- | --- | --- | --- |
-| Root | 0 | Attuned | (start) | The enchanting table offers slightly stronger enchantments. | Not yet |
-| A1 | 10 | Empower | Attuned | 10% chance an enchantment comes out one level higher. | Not yet |
-| B1 | 10 | Thrifty Enchanter | Attuned | Enchanting costs one less lapis. | Not yet |
-| A2 | 20 | Extra Enchant | Empower | Better chance of getting an extra enchantment. | Not yet |
-| Middle | 20 | Disenchanter | Empower or Thrifty Enchanter | The grindstone gives back more XP. | Not yet |
-| B2 | 20 | Bookworm | Thrifty Enchanter | Enchanted books in loot are higher level. | Not yet |
-| A3 | 30 | Overcharge | Extra Enchant or Disenchanter | Anvils can push an enchantment one level past its normal max. | Not yet |
-| B3 | 30 | Frugal Anvil | Disenchanter or Bookworm | Anvils say "Too Expensive" much later. | Not yet |
-| Capstone | 50 | Archmage | Overcharge or Frugal Anvil | +25% Enchanting XP, and enchanting is free 10% of the time. | Not yet |
+| Root | 0 | Attuned | (start) | The enchanting table offers slightly stronger enchantments. | Yes |
+| A1 | 10 | Empower | Attuned | 10% chance an enchantment comes out one level higher. | Yes |
+| B1 | 10 | Thrifty Enchanter | Attuned | Enchanting costs one less lapis. | Yes |
+| A2 | 20 | Extra Enchant | Empower | Better chance of getting an extra enchantment. | Yes |
+| Middle | 20 | Disenchanter | Empower or Thrifty Enchanter | The grindstone gives back more XP. | Yes |
+| B2 | 20 | Bookworm | Thrifty Enchanter | Enchanted books in loot are higher level. | Yes |
+| A3 | 30 | Overcharge | Extra Enchant or Disenchanter | Anvils can push an enchantment one level past its normal max. | Yes |
+| B3 | 30 | Frugal Anvil | Disenchanter or Bookworm | Anvils say "Too Expensive" much later. | Yes |
+| Capstone | 50 | Archmage | Overcharge or Frugal Anvil | +25% Enchanting XP, and enchanting is free 10% of the time. | Yes |
 
 ## Alchemy
 

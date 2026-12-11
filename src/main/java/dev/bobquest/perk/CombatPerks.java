@@ -8,6 +8,8 @@ import java.util.UUID;
 import dev.bobquest.Bobquest;
 import dev.bobquest.skill.SkillService;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -15,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -81,6 +84,7 @@ public final class CombatPerks {
 
     static final ResourceLocation QUICK_DRAW_ID = Bobquest.id("quick_draw");
     static final ResourceLocation ARMOR_CRUSH_ID = Bobquest.id("armor_crusher");
+    static final ResourceKey<DamageType> BLEED_DAMAGE_TYPE = ResourceKey.create(Registries.DAMAGE_TYPE, Bobquest.id("bleed"));
 
     /** The attack in progress this tick. */
     private static Attack current;
@@ -433,7 +437,9 @@ public final class CombatPerks {
             if (now(target) < bleed.nextTick()) {
                 continue;
             }
-            DamageSource source = target.damageSources().indirectMagic(bleed.attacker(), null);
+            // Bleed damage skips the brief immunity after a hit, so no tick is lost to it.
+            DamageSource source = new DamageSource(target.level().registryAccess()
+                    .registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(BLEED_DAMAGE_TYPE), null, bleed.attacker());
             target.hurt(source, BLEED_DAMAGE);
             if (target.level() instanceof ServerLevel level) {
                 level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, target.getX(), target.getY(0.6), target.getZ(),
