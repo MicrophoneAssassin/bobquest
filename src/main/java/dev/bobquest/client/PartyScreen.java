@@ -28,7 +28,10 @@ public class PartyScreen extends Screen {
     private static final int ROW = 16;
     private static final int MAX_ROWS = 6;
 
-    private record Text(int x, int y, Component text, int color) {
+    private record Text(int x, int y, FormattedCharSequence text, int color) {
+        Text(int x, int y, Component text, int color) {
+            this(x, y, text.getVisualOrderText(), color);
+        }
     }
 
     private PartyStatePayload state;
@@ -59,12 +62,11 @@ public class PartyScreen extends Screen {
         texts.add(new Text(listLeft, y, Component.translatable("bobquest.screen.party.members"), SkillsScreen.GRAY));
         y += 12;
         if (!state.inParty()) {
-            texts.add(new Text(listLeft, y + 4, Component.translatable("bobquest.screen.party.alone"), SkillsScreen.GRAY));
-            y += ROW;
+            y = wrapped(y + 4, Component.translatable("bobquest.screen.party.alone"), SkillsScreen.GRAY) + 4;
         }
         boolean leader = state.isLeader(me);
         for (PartyStatePayload.Member m : state.members()) {
-            Component name = Component.literal((m.leader() ? "★ " : "") + m.name());
+            Component name = Component.literal(font.plainSubstrByWidth((m.leader() ? "★ " : "") + m.name(), listWidth / 2 - 4));
             texts.add(new Text(listLeft, y + 4, name, m.online() ? SkillsScreen.WHITE : 0xFF707070));
             Component role = m.role() == null ? Component.translatable("bobquest.role.none") : m.role().displayName();
             texts.add(new Text(listLeft + listWidth / 2, y + 4, role, m.role() == null ? 0xFF707070 : m.role().color()));
@@ -111,7 +113,7 @@ public class PartyScreen extends Screen {
         }
         others.sort((a, b) -> a.getProfile().getName().compareToIgnoreCase(b.getProfile().getName()));
         if (others.isEmpty()) {
-            texts.add(new Text(listLeft, y + 4, Component.translatable("bobquest.screen.party.nobody"), 0xFF707070));
+            wrapped(y + 4, Component.translatable("bobquest.screen.party.nobody"), 0xFF707070);
         }
         for (PlayerInfo info : others) {
             if (shown++ >= MAX_ROWS) {
@@ -127,6 +129,15 @@ public class PartyScreen extends Screen {
                     .bounds(listLeft + listWidth - 50, y, 50, 14).build());
             y += ROW;
         }
+    }
+
+    /** Adds text wrapped to the right column's width; returns the y below it. */
+    private int wrapped(int y, Component text, int color) {
+        for (FormattedCharSequence line : font.split(text, listWidth)) {
+            texts.add(new Text(listLeft, y, line, color));
+            y += 10;
+        }
+        return y;
     }
 
     @Override
@@ -147,6 +158,7 @@ public class PartyScreen extends Screen {
         graphics.drawString(font, Component.translatable("bobquest.screen.party.roles"), roleLeft, top - 14, SkillsScreen.GRAY);
         graphics.drawCenteredString(font, status(), width / 2, top - 24, state.role() != null && buffOn() ? SkillsScreen.GOLD : SkillsScreen.GRAY);
 
+        List<FormattedCharSequence> tooltip = null;
         PartyRole[] roles = PartyRole.values();
         for (int i = 0; i < roles.length; i++) {
             PartyRole role = roles[i];
@@ -165,9 +177,15 @@ public class PartyScreen extends Screen {
             for (int l = 0; l < Math.min(2, lines.size()); l++) {
                 graphics.drawString(font, lines.get(l), roleLeft + 8, y + 14 + l * 9, SkillsScreen.GRAY);
             }
+            if (hover && lines.size() > 2) {
+                tooltip = font.split(role.description(), 200);
+            }
         }
         for (Text text : texts) {
             graphics.drawString(font, text.text(), text.x(), text.y(), text.color());
+        }
+        if (tooltip != null) {
+            graphics.renderTooltip(font, tooltip, mouseX, mouseY);
         }
     }
 

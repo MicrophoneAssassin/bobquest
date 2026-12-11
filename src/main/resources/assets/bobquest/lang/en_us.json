@@ -173,7 +173,7 @@
   "bobquest.role.scout": "Scout",
   "bobquest.role.scout.desc": "10% faster on foot and 3 more blocks of safe falling.",
   "bobquest.role.medic": "Medic",
-  "bobquest.role.medic.desc": "Heals you and party members within 16 blocks half a heart every 5 seconds.",
+  "bobquest.role.medic.desc": "Heals you and party members within 16 blocks: half a heart every 5s.",
   "bobquest.role.prospector": "Prospector",
   "bobquest.role.prospector.desc": "Breaks blocks 15% faster.",
   "bobquest.party.invite_self": "You can't invite yourself.",
