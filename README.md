@@ -43,4 +43,4 @@ Built from the official NeoForge MDK (see `TEMPLATE_LICENSE.txt`).
 
 ## Perks
 
-Each skill has a tree of 9 perks. You earn 1 perk point for every 10 levels in any skill. A perk needs its skill level and any one connected perk below it. Every capstone gives +25% XP in its skill. All Blades, Axes, Mining and Woodcutting perk effects work; the other trees' effects are still to come. The full list is in [docs/PERKS.md](docs/PERKS.md).
+Each skill has a tree of 9 perks. You earn 1 perk point for every 10 levels in any skill. A perk needs its skill level and any one connected perk below it. Every capstone gives +25% XP in its skill. All Blades, Axes, Archery, Defense, Mining and Woodcutting perk effects work; the other trees' effects are still to come. The full list is in [docs/PERKS.md](docs/PERKS.md).

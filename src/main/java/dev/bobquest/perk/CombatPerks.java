@@ -408,16 +408,9 @@ public final class CombatPerks {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        AttributeInstance speed = player.getAttribute(Attributes.ATTACK_SPEED);
-        if (speed == null) {
-            return;
-        }
-        boolean wanted = sword(player) && SkillService.hasPerk(player, PerkList.BLADES_QUICK_DRAW);
-        if (wanted && !speed.hasModifier(QUICK_DRAW_ID)) {
-            speed.addTransientModifier(new AttributeModifier(QUICK_DRAW_ID, QUICK_DRAW, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-        } else if (!wanted && speed.hasModifier(QUICK_DRAW_ID)) {
-            speed.removeModifier(QUICK_DRAW_ID);
-        }
+        PerkSupport.keepModifier(player, Attributes.ATTACK_SPEED, QUICK_DRAW_ID, QUICK_DRAW,
+                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL,
+                sword(player) && SkillService.hasPerk(player, PerkList.BLADES_QUICK_DRAW));
     }
 
     @SubscribeEvent

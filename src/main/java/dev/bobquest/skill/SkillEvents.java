@@ -15,6 +15,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -24,6 +26,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 
 @EventBusSubscriber(modid = Bobquest.MODID)
@@ -32,6 +35,8 @@ public final class SkillEvents {
     static final double XP_PER_DAMAGE = 6.0;
     /** Kill bonus per point of the victim's max health. */
     static final double XP_PER_KILL_HEALTH = 2.5;
+    /** Defense XP per point of mob damage blocked, absorbed or taken. */
+    static final double XP_PER_DEFENDED = 5.0;
     /** Mobs from monster spawners give a quarter of the XP. */
     static final double SPAWNER_MOB_FACTOR = 0.25;
 
@@ -105,7 +110,7 @@ public final class SkillEvents {
         return chunk.hasData(ModAttachments.PLACED_BLOCKS) && chunk.getData(ModAttachments.PLACED_BLOCKS).contains(pos);
     }
 
-    // ---- Combat: blades and axes ----
+    // ---- Combat: blades, axes, archery and defense ----
 
     @SubscribeEvent
     static void onSpawn(FinalizeSpawnEvent event) {
@@ -117,40 +122,64 @@ public final class SkillEvents {
     @SubscribeEvent
     static void onDamage(LivingDamageEvent.Post event) {
         LivingEntity target = event.getEntity();
-        ServerPlayer player = meleeAttacker(event.getSource(), target);
-        if (player == null) {
-            return;
+        if (target instanceof ServerPlayer defender) {
+            // Damage a shield stopped is counted in onShieldBlock instead.
+            defend(defender, event.getSource(), event.getOriginalDamage() - event.getBlockedDamage());
         }
-        Skill skill = combatSkill(player.getMainHandItem());
-        if (skill == null) {
+        Attacker attacker = attacker(event.getSource(), target);
+        if (attacker == null) {
             return;
         }
         float damage = Math.min(event.getNewDamage(), target.getMaxHealth());
         if (damage > 0) {
-            SkillService.grant(player, skill, damage * XP_PER_DAMAGE * mobFactor(target));
+            SkillService.grant(attacker.player(), attacker.skill(), damage * XP_PER_DAMAGE * mobFactor(target));
         }
     }
 
     @SubscribeEvent
     static void onDeath(LivingDeathEvent event) {
         LivingEntity target = event.getEntity();
-        ServerPlayer player = meleeAttacker(event.getSource(), target);
-        if (player == null) {
-            return;
-        }
-        Skill skill = combatSkill(player.getMainHandItem());
-        if (skill != null) {
-            SkillService.grant(player, skill, target.getMaxHealth() * XP_PER_KILL_HEALTH * mobFactor(target));
+        Attacker attacker = attacker(event.getSource(), target);
+        if (attacker != null) {
+            SkillService.grant(attacker.player(), attacker.skill(), target.getMaxHealth() * XP_PER_KILL_HEALTH * mobFactor(target));
         }
     }
 
-    /** The player who hit {@code target} in melee, or null. Players and armor stands give no combat XP. */
-    private static ServerPlayer meleeAttacker(DamageSource source, LivingEntity target) {
-        if (target instanceof Player || target instanceof ArmorStand) {
+    @SubscribeEvent
+    static void onShieldBlock(LivingShieldBlockEvent event) {
+        if (event.getBlocked() && event.getEntity() instanceof ServerPlayer defender) {
+            defend(defender, event.getDamageSource(), event.getBlockedDamage());
+        }
+    }
+
+    /** Defense XP for damage a mob tried to deal, whether armor, a shield or health took it. */
+    private static void defend(ServerPlayer defender, DamageSource source, float amount) {
+        if (amount <= 0 || !earnsXp(defender) || !(source.getEntity() instanceof LivingEntity mob)
+                || mob instanceof Player || mob instanceof ArmorStand) {
+            return;
+        }
+        float counted = Math.min(amount, defender.getMaxHealth());
+        SkillService.grant(defender, Skill.DEFENSE, counted * XP_PER_DEFENDED * mobFactor(mob));
+    }
+
+    private record Attacker(ServerPlayer player, Skill skill) {
+    }
+
+    /**
+     * The player and skill credited for hurting {@code target}: a sword or axe in melee, or an
+     * arrow they shot. Players and armor stands give no combat XP.
+     */
+    private static Attacker attacker(DamageSource source, LivingEntity target) {
+        if (target instanceof Player || target instanceof ArmorStand
+                || !(source.getEntity() instanceof ServerPlayer player) || !earnsXp(player)) {
             return null;
         }
-        if (source.getEntity() instanceof ServerPlayer player && source.getDirectEntity() == player && earnsXp(player)) {
-            return player;
+        if (source.getDirectEntity() == player) {
+            Skill skill = combatSkill(player.getMainHandItem());
+            return skill == null ? null : new Attacker(player, skill);
+        }
+        if (source.getDirectEntity() instanceof AbstractArrow && !(source.getDirectEntity() instanceof ThrownTrident)) {
+            return new Attacker(player, Skill.ARCHERY);
         }
         return null;
     }

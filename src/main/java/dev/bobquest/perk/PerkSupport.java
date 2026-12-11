@@ -9,10 +9,16 @@ import dev.bobquest.registry.ModDataMaps;
 import dev.bobquest.skill.Skill;
 import dev.bobquest.skill.SkillXp;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -120,6 +126,22 @@ public final class PerkSupport {
     public static Skill skillOf(BlockState state) {
         SkillXp xp = state.getBlockHolder().getData(ModDataMaps.BLOCK_XP);
         return xp == null ? null : xp.skill();
+    }
+
+    // ---- Attribute bonuses that last while a condition holds ----
+
+    /** Adds the modifier while wanted is true and removes it otherwise. Cheap to call every tick. */
+    public static void keepModifier(LivingEntity entity, Holder<Attribute> attribute, ResourceLocation id,
+            double amount, AttributeModifier.Operation operation, boolean wanted) {
+        AttributeInstance instance = entity.getAttribute(attribute);
+        if (instance == null) {
+            return;
+        }
+        if (wanted && !instance.hasModifier(id)) {
+            instance.addTransientModifier(new AttributeModifier(id, amount, operation));
+        } else if (!wanted && instance.hasModifier(id)) {
+            instance.removeModifier(id);
+        }
     }
 
     // ---- Chances and drops ----

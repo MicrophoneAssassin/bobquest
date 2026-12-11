@@ -57,15 +57,15 @@ Side A: **Sniper**. Side B: **Ranger**.
 
 | Slot | Level | Perk | Unlocked from | Effect | Active |
 | --- | --- | --- | --- | --- | --- |
-| Root | 0 | Steady Aim | (start) | Arrows deal 5% more damage. | Not yet |
-| A1 | 10 | Eagle Eye | Steady Aim | Sneaking while drawing a bow zooms in. | Not yet |
-| B1 | 10 | Fletcher | Steady Aim | 25% chance not to use up an arrow. | Not yet |
-| A2 | 20 | Long Shot | Eagle Eye | Arrows deal more damage the farther they fly. | Not yet |
-| Middle | 20 | Quick Nock | Eagle Eye or Fletcher | Draw bows 20% faster. | Not yet |
-| B2 | 20 | Recovery | Fletcher | Arrows that hit a mob drop back half the time. | Not yet |
-| A3 | 30 | Headshot | Long Shot or Quick Nock | Arrows that hit the head deal 50% more damage. | Not yet |
-| B3 | 30 | Volley | Quick Nock or Recovery | 10% chance a bow shot fires two extra arrows. | Not yet |
-| Capstone | 50 | Deadeye | Headshot or Volley | +25% Archery XP, and fully drawn arrows pierce one target. | Not yet |
+| Root | 0 | Steady Aim | (start) | Arrows deal 5% more damage. | Yes |
+| A1 | 10 | Eagle Eye | Steady Aim | Sneaking while drawing a bow zooms in. | Yes |
+| B1 | 10 | Fletcher | Steady Aim | 25% chance not to use up an arrow. | Yes |
+| A2 | 20 | Long Shot | Eagle Eye | Arrows deal more damage the farther they fly. | Yes |
+| Middle | 20 | Quick Nock | Eagle Eye or Fletcher | Draw bows 20% faster. | Yes |
+| B2 | 20 | Recovery | Fletcher | Arrows that hit a mob drop back half the time. | Yes |
+| A3 | 30 | Headshot | Long Shot or Quick Nock | Arrows that hit the head deal 50% more damage. | Yes |
+| B3 | 30 | Volley | Quick Nock or Recovery | 10% chance a bow shot fires two extra arrows. | Yes |
+| Capstone | 50 | Deadeye | Headshot or Volley | +25% Archery XP, and fully drawn arrows pierce one target. | Yes |
 
 ## Defense
 
@@ -73,15 +73,15 @@ Side A: **Shieldwall**. Side B: **Juggernaut**.
 
 | Slot | Level | Perk | Unlocked from | Effect | Active |
 | --- | --- | --- | --- | --- | --- |
-| Root | 0 | Toughened | (start) | +1 armor. | Not yet |
-| A1 | 10 | Shield Bash | Toughened | Attacking with a raised shield pushes enemies away. | Not yet |
-| B1 | 10 | Thick Skin | Toughened | Take 10% less damage while wearing a full set of armor. | Not yet |
-| A2 | 20 | Reflect | Shield Bash | Blocking an arrow sends it back. | Not yet |
-| Middle | 20 | Second Wind | Shield Bash or Thick Skin | Dropping below 30% health gives Regeneration for 5 seconds. Once a minute. | Not yet |
-| B2 | 20 | Unshakable | Thick Skin | 50% knockback resistance. | Not yet |
-| A3 | 30 | Bulwark | Reflect or Second Wind | Blocking stops all explosion damage. | Not yet |
-| B3 | 30 | Armor Care | Second Wind or Unshakable | Your armor wears out half as fast. | Not yet |
-| Capstone | 50 | Last Stand | Bulwark or Armor Care | +25% Defense XP, and once every 5 minutes a killing blow leaves you at 1 heart. | Not yet |
+| Root | 0 | Toughened | (start) | +1 armor. | Yes |
+| A1 | 10 | Shield Bash | Toughened | Blocking a melee hit with your shield shoves the attacker away. | Yes |
+| B1 | 10 | Thick Skin | Toughened | Take 10% less damage while wearing a full set of armor. | Yes |
+| A2 | 20 | Reflect | Shield Bash | Blocking an arrow sends it back. | Yes |
+| Middle | 20 | Second Wind | Shield Bash or Thick Skin | Dropping below 30% health gives Regeneration for 5 seconds. Once a minute. | Yes |
+| B2 | 20 | Unshakable | Thick Skin | 50% knockback resistance. | Yes |
+| A3 | 30 | Bulwark | Reflect or Second Wind | Blocking stops all explosion damage. | Yes |
+| B3 | 30 | Armor Care | Second Wind or Unshakable | Your armor wears out half as fast. | Yes |
+| Capstone | 50 | Last Stand | Bulwark or Armor Care | +25% Defense XP, and once every 5 minutes a killing blow leaves you at 1 heart. | Yes |
 
 ## Mining
 

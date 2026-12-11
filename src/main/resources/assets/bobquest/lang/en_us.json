@@ -108,7 +108,7 @@
   "perk.bobquest.defense.toughened": "Toughened",
   "perk.bobquest.defense.toughened.desc": "+1 armor.",
   "perk.bobquest.defense.shield_bash": "Shield Bash",
-  "perk.bobquest.defense.shield_bash.desc": "Attacking with a raised shield pushes enemies away.",
+  "perk.bobquest.defense.shield_bash.desc": "Blocking a melee hit with your shield shoves the attacker away.",
   "perk.bobquest.defense.thick_skin": "Thick Skin",
   "perk.bobquest.defense.thick_skin.desc": "Take 10% less damage while wearing a full set of armor.",
   "perk.bobquest.defense.reflect": "Reflect",
@@ -282,5 +282,6 @@
   "perk.bobquest.cooking.trail_rations": "Trail Rations",
   "perk.bobquest.cooking.trail_rations.desc": "You get hungry 15% slower.",
   "perk.bobquest.cooking.master_chef": "Master Chef",
-  "perk.bobquest.cooking.master_chef.desc": "+25% Cooking XP, and you can have two meal buffs at once."
+  "perk.bobquest.cooking.master_chef.desc": "+25% Cooking XP, and you can have two meal buffs at once.",
+  "bobquest.last_stand": "Last Stand! You cling to life."
 }
