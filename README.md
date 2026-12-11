@@ -83,6 +83,12 @@ There are three coins: **copper**, **silver** (9 copper) and **gold** (9 silver)
 
 All of these numbers are in `bobquest-common.toml`. The coin art is placeholder.
 
+## Discovery
+
+The first time you step inside a structure, its name appears on screen with a chime ("Plains Village", "Discovered"). Each structure counts once per player, and two villages are two places. Discoveries are saved for the map and journal to come.
+
+The structures that count are in the `bobquest:discoverable` structure tag: villages, outposts, temples, the witch hut, igloos, shipwrecks, ocean ruins and monuments, mansions, strongholds, ancient cities, trail ruins, trial chambers, fortresses, bastions and end cities. Mineshafts, ruined portals, buried treasure and nether fossils don't count. Names come from `place.<namespace>.<path>` lang keys, or from the structure's id in title case if there is none.
+
 ## In-game commands
 
 | Command | Who | What it does |
@@ -91,6 +97,8 @@ All of these numbers are in `bobquest-common.toml`. The coin art is placeholder.
 | `/bobquest skill set <player> <skill> <level>` | Operators | Jump a skill to a level |
 | `/bobquest skill addxp <player> <skill> <xp>` | Operators | Add raw XP |
 | `/bobquest reset <player>` | Operators | Wipe a player's skills |
+| `/bobquest places [player]` | Anyone (self), operators (others) | List discovered places |
+| `/bobquest places forget <player>` | Operators | Wipe a player's discovered places |
 | `/bobquest xprate [multiplier]` | Operators | Show or change the XP multiplier live (10 = 10x faster) |
 | `/bobquest perks [player]` | Anyone (self), operators (others) | List unlocked perks and unspent points |
 | `/bobquest perk tree <skill>` | Anyone | Show a skill's perk tree; click a perk to unlock it |
@@ -106,6 +114,6 @@ Some perks change parts of vanilla that NeoForge has no hook for (anvil costs an
 
 ## Status
 
-Phase 1 (core framework) is in progress. Done: all 12 skills with XP and all their perks, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, the perk system and commands, and 95 automated GameTests. Next: discovery popups and the structure pipeline.
+Phase 1 (core framework) is in progress. Done: all 12 skills with XP and all their perks, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the perk system and commands, and 99 automated GameTests. Next: the structure pipeline.
 
 Built from the official NeoForge MDK (see `TEMPLATE_LICENSE.txt`).

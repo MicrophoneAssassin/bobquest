@@ -1,5 +1,9 @@
 package dev.bobquest.command;
 
+import net.minecraft.core.BlockPos;
+import dev.bobquest.discovery.Place;
+import dev.bobquest.discovery.Discovery;
+import java.util.List;
 import java.util.Arrays;
 
 import com.mojang.brigadier.CommandDispatcher;
@@ -74,6 +78,15 @@ public final class BobquestCommand {
                         .requires(src -> src.hasPermission(2))
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(BobquestCommand::reset)))
+                .then(Commands.literal("places")
+                        .executes(ctx -> showPlaces(ctx.getSource(), ctx.getSource().getPlayerOrException()))
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .requires(src -> src.hasPermission(2))
+                                .executes(ctx -> showPlaces(ctx.getSource(), EntityArgument.getPlayer(ctx, "player"))))
+                        .then(Commands.literal("forget")
+                                .requires(src -> src.hasPermission(2))
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .executes(BobquestCommand::forgetPlaces))))
                 .then(Commands.literal("xprate")
                         .requires(src -> src.hasPermission(2))
                         .executes(ctx -> {
@@ -115,6 +128,25 @@ public final class BobquestCommand {
             }
             source.sendSuccess(() -> line, false);
         }
+        return 1;
+    }
+
+    private static int showPlaces(CommandSourceStack source, ServerPlayer player) {
+        List<Place> places = Discovery.data(player).places();
+        source.sendSuccess(() -> Component.translatable("bobquest.command.places_header", player.getDisplayName(),
+                places.size()).withStyle(ChatFormatting.GOLD), false);
+        for (Place place : places) {
+            BlockPos pos = place.approximatePos();
+            source.sendSuccess(() -> Component.translatable("bobquest.command.place_line", place.name(),
+                    pos.getX(), pos.getZ(), place.dimension().location().toString()), false);
+        }
+        return places.size();
+    }
+
+    private static int forgetPlaces(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
+        Discovery.data(player).clear();
+        ctx.getSource().sendSuccess(() -> Component.translatable("bobquest.command.places_forgotten", player.getDisplayName()), true);
         return 1;
     }
 

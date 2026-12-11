@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 import dev.bobquest.Bobquest;
 import dev.bobquest.alchemy.AlchemyData;
 import dev.bobquest.cooking.CookingData;
+import dev.bobquest.discovery.DiscoveryData;
 import dev.bobquest.economy.ExchangeData;
 import dev.bobquest.skill.PlacedBlocks;
 import dev.bobquest.skill.SkillData;
@@ -51,6 +52,13 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<ExchangeData>> EXCHANGE = ATTACHMENTS.register("exchange",
             () -> AttachmentType.builder(ExchangeData::new)
                     .serialize(ExchangeData.CODEC)
+                    .copyOnDeath()
+                    .build());
+
+    /** Places a player has discovered. Kept on death; only the server needs it until the map exists. */
+    public static final Supplier<AttachmentType<DiscoveryData>> DISCOVERY = ATTACHMENTS.register("discovery",
+            () -> AttachmentType.builder(DiscoveryData::new)
+                    .serialize(DiscoveryData.CODEC)
                     .copyOnDeath()
                     .build());
 

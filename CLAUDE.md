@@ -19,6 +19,7 @@ Minecraft sources for looking up vanilla code: `build/moddev/artifacts/neoforge-
 - `perk/`: one `<Skill>Perks` class per tree. `PerkSupport` has shared helpers: `later()` runs a job at the end of the tick, `roll()` (forced to succeed when `forcedRolls` is set in tests), `dropAt`, `smelted`, `keepModifier`.
 - `alchemy/`: ingredient alchemy. Ingredients and their one effect are the `ingredient` item data map; `AlchemyBrewing` is an `IBrewingRecipe` for the vanilla brewing stand, and ingredient potions store their recipe in custom data so each brewing step rebuilds them. Potion perks apply when a potion is taken out of the stand (`PlayerBrewedPotionEvent`), once per potion.
 - `cooking/`: the cooking pot block, its `bobquest:cooking_pot` recipe type (`data/bobquest/recipe/`), and meal buffs (the `meal_buff` item data map, tracked per player in `ModAttachments.COOKING`).
+- `discovery/`: discovering places. `Discovery` checks each player once a second against the `bobquest:discoverable` structure tag and shows a vanilla title card; `DiscoveryData` (`ModAttachments.DISCOVERY`) keeps each player's `Place`s (dimension, structure, start chunk) for the coming map.
 - `economy/`: coins (`Coin`, worth 1/9/81 copper; `Coins` counts, pays with change and hands out), chest coins (`CoinLootModifier`), mob coins (`CoinDrops`), and the coin exchange block with its per-player daily emerald cap (`ModAttachments.EXCHANGE`). Tunable numbers are in `Config`.
 - `registry/`: blocks, items, block entities, recipe types, potions, attachments and data maps.
 - `mixin/` + `src/main/resources/bobquest.mixins.json`: only for places NeoForge has no event (anvil, enchanting table, smithing table). `AnvilScreenMixin` is client-only and can't be covered by GameTests.
@@ -41,5 +42,6 @@ Minecraft sources for looking up vanilla code: `build/moddev/artifacts/neoforge-
 - All mock players share one name, and they stand near the world origin. The test world is saved between runs, so count only items that appear during the test.
 - Mock players can't receive mod payloads; attachment sync skips them.
 - Events often hand out copies: changing `ItemFishedEvent` drops or a crafted stack after the event has no effect. Spawn extras yourself, or find the real stack with `PerkSupport.later`.
+- To test structure code, generate a `StructureStart` with `Structure.generate` and record it in the chunk yourself (`/place structure` doesn't); see `DiscoveryTests.inStructure`, which also puts the chunk back.
 - Grant perks in tests with `SkillService.data(player).grantPerk(PerkList.X)`.
 - The `/bobquest xprate` test saves the config; `run/config/bobquest-common.toml` should read `skillXpMultiplier = 1.0`.
