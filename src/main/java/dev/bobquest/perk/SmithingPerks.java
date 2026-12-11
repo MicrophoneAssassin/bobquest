@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import dev.bobquest.Bobquest;
+import dev.bobquest.castle.CastlePerks;
 import dev.bobquest.skill.SkillService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -113,15 +114,16 @@ public final class SmithingPerks {
     // ---- Quality ----
 
     static Quality rollQuality(Player player, ItemStack stack, RandomSource random) {
-        if (SkillService.hasPerk(player, PerkList.SMITHING_LEGENDARY_SMITH) && PerkSupport.roll(random, LEGENDARY_CHANCE)) {
+        double luck = CastlePerks.gearQuality(player.getServer());
+        if (SkillService.hasPerk(player, PerkList.SMITHING_LEGENDARY_SMITH) && PerkSupport.roll(random, LEGENDARY_CHANCE * luck)) {
             return Quality.LEGENDARY;
         }
         boolean masterwork = isArmor(stack) && SkillService.hasPerk(player, PerkList.SMITHING_MASTERWORK_ARMOR)
                 || isWeapon(stack) && SkillService.hasPerk(player, PerkList.SMITHING_MASTERWORK_WEAPONS);
-        if (masterwork && PerkSupport.roll(random, SUPERIOR_CHANCE)) {
+        if (masterwork && PerkSupport.roll(random, SUPERIOR_CHANCE * luck)) {
             return Quality.SUPERIOR;
         }
-        if (SkillService.hasPerk(player, PerkList.SMITHING_APPRENTICE_SMITH) && PerkSupport.roll(random, FINE_CHANCE)) {
+        if (SkillService.hasPerk(player, PerkList.SMITHING_APPRENTICE_SMITH) && PerkSupport.roll(random, FINE_CHANCE * luck)) {
             return Quality.FINE;
         }
         return Quality.NONE;

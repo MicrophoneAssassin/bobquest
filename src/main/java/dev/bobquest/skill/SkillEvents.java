@@ -197,6 +197,9 @@ public final class SkillEvents {
 
     // ---- Smithing and enchanting ----
 
+    /** Gear worth this much crafting XP is iron or better, which castle goals count. */
+    private static final double IRON_GEAR_XP = 50;
+
     @SubscribeEvent
     static void onCrafted(PlayerEvent.ItemCraftedEvent event) {
         ItemStack crafted = event.getCrafting();
@@ -205,6 +208,9 @@ public final class SkillEvents {
         }
         if (earnsXp(player)) {
             SkillService.grant(player, Skill.SMITHING, SmithingPerks.craftXp(crafted) * crafted.getCount());
+        }
+        if (SmithingPerks.craftXp(crafted) >= IRON_GEAR_XP) {
+            dev.bobquest.castle.CastleService.record(player.server, dev.bobquest.castle.CastleGoal.Type.GEAR, crafted.getCount());
         }
         SmithingPerks.onCrafted(player, crafted);
     }

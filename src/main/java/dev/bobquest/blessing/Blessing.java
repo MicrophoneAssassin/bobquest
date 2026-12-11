@@ -11,8 +11,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import java.util.Locale;
 
 /**
- * Shrine blessings. A player carries at most one; praying at a shrine replaces it, and it lasts
- * until they die. Each is a mob effect ({@code bobquest:<id>_blessing}) with no cure, so milk and
+ * Shrine blessings. A player carries one (two once the castle's chapel is restored); praying at a
+ * shrine replaces it, and it lasts until they die. Each is a mob effect ({@code bobquest:<id>_blessing}) with no cure, so milk and
  * totems leave it alone. The three {@link #atSpawn} blessings have shrines by the starter tavern;
  * the rest are found at wild and town shrines, the {@link #rare} ones only far from spawn.
  */

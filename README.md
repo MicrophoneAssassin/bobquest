@@ -92,7 +92,7 @@ When a party member gets a kill bonus, party members within 32 blocks get half o
 
 ## Shrines
 
-Right-click a shrine's altar to take its blessing. You carry one blessing at a time: praying at another shrine replaces it. It lasts until you die (milk and totems don't remove it) and shows as a status effect.
+Right-click a shrine's altar to take its blessing. You carry one blessing at a time: praying at another shrine replaces it. Once the [castle's](#the-castle) Chapel is restored everyone can carry two, and a third replaces the older. It lasts until you die (milk and totems don't remove it) and shows as a status effect.
 
 | Blessing | Effect | Where |
 | --- | --- | --- |
@@ -138,7 +138,7 @@ There are three coins: **copper**, **silver** (9 copper) and **gold** (9 silver)
 - **Chests:** every generated chest holds 4 to 16 copper.
 - **Mobs:** hostile mobs you kill have a 30% chance to drop 1 or 2 copper. Mobs from spawners drop none.
 - **Distance:** both grow by 1x for every 1000 blocks from world spawn, up to 4x.
-- **Coin exchange:** crafted from 2 gold ingots, an emerald and 3 planks. Right-click it with emeralds to sell them for 3 copper each, up to 16 emeralds per player per day; right-click with a coin to buy an emerald for 9 copper (sneak to buy up to a stack). Right-click empty-handed to see the rates and what you can still sell today.
+- **Coin exchange:** crafted from 2 gold ingots, an emerald and 3 planks. Right-click it with emeralds to sell them for 3 copper each, up to 16 emeralds per player per day (32 once the castle's Treasury is restored); right-click with a coin to buy an emerald for 9 copper (sneak to buy up to a stack). Right-click empty-handed to see the rates and what you can still sell today.
 
 All of these numbers are in `bobquest-common.toml`. The coin art is placeholder.
 
@@ -176,9 +176,9 @@ Every new world has one ruined castle, 500 to 1,000 blocks from spawn, on the dr
 
 The castle belongs to everyone, and what the group restores stays restored. Nobody can break or place blocks on its grounds, mobs can't grief and explosions break nothing, but doors, barrels, beds and work stations can be used. Operators in creative mode can still build.
 
-The **steward's table**, under the striped canopy in the courtyard, shows each wing and what it needs. Press **Deliver** to hand in whatever you carry that a wing still needs, coins included. Kills, meals and discoveries count by themselves, whoever does them. The journal's Castle tab shows the same progress from anywhere.
+The **steward's table**, under the striped canopy in the courtyard, shows each wing and what it needs. Press **Deliver** to hand in whatever you carry that a wing still needs, coins included. Kills, meals, discoveries, skill levels and crafted gear count by themselves, whoever does them. The journal's Castle tab shows the same progress from anywhere.
 
-So far the **Gatehouse** (the gate, its towers and the whole front wall) can be restored, in three stages, and it's rebuilt a step further after each:
+The **Gatehouse** (the gate, its towers and the whole front wall) comes first. It's restored in three stages and rebuilt a step further after each:
 
 | Stage | Goals | Then |
 | --- | --- | --- |
@@ -188,9 +188,21 @@ So far the **Gatehouse** (the gate, its towers and the whole front wall) can be 
 
 While the first stage needs kills, squatters (zombies and skeletons in caps) keep turning up as long as someone is there, day or night.
 
-A restored wing has **furniture**: set spots where the group picks a look. The Gatehouse has banners in seven colors (3 silver each, red comes free) and lamps (lanterns, or soul lanterns for 6 silver). Once bought, switching back and forth is free.
+Once the grounds are cleared, the group can also work on the other five wings, in any order or all at once. Each has two stages: the first puts its walls and roof back up, the second fits it out. A restored wing does something for **every player, wherever they are**, and has something to use at the castle:
 
-The Great Hall, Chapel, Library, Forge and Treasury stand in ruins for now.
+| Wing | To rebuild it | To fit it out | For everyone, anywhere | At the castle |
+| --- | --- | --- | --- | --- |
+| Great Hall | 192 stone bricks, 128 logs, 1 gold | 32 wool, 12 candles, 24 cooking pot meals, 1 gold 6 silver | Meal buffs last 25% longer | Two cooking pots on hearths that never go out, tables for everyone |
+| Chapel | 160 stone bricks, 64 logs, 1 gold | 48 glass, 16 gold ingots, 60 undead killed anywhere, 1 gold 6 silver | Carry two shrine blessings | Altars for Stone, Ward, Hearth, Night, Wind and Hunt |
+| Library | 128 stone bricks, 192 planks, 1 gold | 48 books, 32 lapis lazuli, 20 skill levels gained, 2 gold | 10% more skill XP | An enchanting table at full power |
+| Forge | 96 stone bricks, 64 logs, 1 gold | 64 iron ingots, 64 coal, 16 pieces of iron or better gear crafted, 1 gold 6 silver | Chances of better quality gear are 25% higher (25% becomes about 31%) | The master's anvil, an anvil that never wears out, blast furnaces |
+| Treasury | 192 stone bricks, 32 iron ingots, 2 gold | 32 gold ingots, 32 emeralds, 8 newly discovered places, 4 gold | Sell twice as many emeralds a day | A coin exchange and the vault, a double chest everyone shares |
+
+The **master's anvil** (the golden one) mends gear for coins: 1 copper for every 40 durability, with no levels spent and enchantments kept. Use it with a damaged item to see the price; sneak and use it to pay.
+
+When all six wings are restored, the side and back walls and the back towers are rebuilt too, and lamps go up along the paths.
+
+A restored wing has **furniture**: set spots where the group picks a look. The first choice comes free; the others are bought once, and then switching back and forth is free. The Gatehouse and the Great Hall have banners in seven colors (3 silver each), the Great Hall and the Library carpets (3 silver), the Gatehouse and the Forge lamps (soul lanterns for 6 silver), the Chapel stained glass (6 silver), and the Treasury the treasure on show (emerald blocks for 1 gold, diamond blocks for 2).
 
 Worlds made before the castle don't get one by themselves: an operator can run `/bobquest castle place` to build one near spawn (it avoids water, villages, towns and places players have spent time), or `/bobquest castle place here`. To try the stages quickly, use `/bobquest castle advance`. Set `castle = false` in the config to make new worlds without one.
 
@@ -230,11 +242,11 @@ New worlds start with a **starter tavern** at spawn: the ground is levelled, the
 | `/bobquest townlevel <level>` | Operators | Set the level of the town you stand in |
 | `/bobquest castle` | Operators | Show where the castle is and how far each wing has come |
 | `/bobquest castle place [here]` | Operators | Build the castle near spawn, or with its gate in front of you |
-| `/bobquest castle advance [wing]` | Operators | Finish a wing's current stage (the gatehouse's by default) |
-| `/bobquest castle stage <wing> <stage>` | Operators | Put a wing at a stage; 0 is the ruin, 3 the restored gatehouse |
+| `/bobquest castle advance [wing]` | Operators | Finish a wing's current stage (by default the first wing that isn't restored) |
+| `/bobquest castle stage <wing> <stage>` | Operators | Put a wing at a stage; 0 is the ruin, 3 the restored gatehouse, 2 any other restored wing |
 | `/bobquest castle map [player]` | Operators | Hand out another map to the castle |
 | `/bobquest castle tp` | Operators | Go to the castle's courtyard |
-| `/bobquest castle forget` | Operators | Stop treating the castle as one (its blocks stay), so another can be placed |
+| `/bobquest castle forget` | Operators | Stop treating the castle as one (its blocks stay and the vault's contents drop), so another can be placed |
 | `/bobquest party` | Anyone | Show your party, role and invites |
 | `/bobquest party invite\|accept\|decline <player>` | Anyone | Invite someone, or answer their invite |
 | `/bobquest party leave` | Anyone | Leave your party |
@@ -251,6 +263,6 @@ Some perks change parts of vanilla that NeoForge has no hook for (anvil costs an
 
 ## Status
 
-Phases 1 to 3 are done; the latest release is 0.0.7. Phase 1 (the core framework) was playtested in co-op: all 12 skills with XP and all their perks, the skills screen (K) and perk commands, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot), generated buildings (`/bobquest generate`) and towns (`/bobquest town`), and the starter tavern with two starter packs. Phase 2 added parties with a party screen (O), picked roles with buffs and shared kill XP (0.0.4), then shrine blessings, a Sort button on chests and operator testing commands (0.0.5); parties were playtested in co-op. Phase 3 replaces buying a house with claimable towns: a charter, protection from mobs, five levels of projects, a town chest, golems and nicknames, and adds the journal (J) with map markers and free fast travel between waystones, the tavern and level 3 towns (0.0.6, not yet playtested). Phase 4 has started: the ruined castle, its protection, the steward's table and the Gatehouse are built (0.0.7, not yet seen in-game). 168 automated GameTests pass.
+Phases 1 to 3 are done; the latest release is 0.0.7. Phase 1 (the core framework) was playtested in co-op: all 12 skills with XP and all their perks, the skills screen (K) and perk commands, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot), generated buildings (`/bobquest generate`) and towns (`/bobquest town`), and the starter tavern with two starter packs. Phase 2 added parties with a party screen (O), picked roles with buffs and shared kill XP (0.0.4), then shrine blessings, a Sort button on chests and operator testing commands (0.0.5); parties were playtested in co-op. Phase 3 replaces buying a house with claimable towns: a charter, protection from mobs, five levels of projects, a town chest, golems and nicknames, and adds the journal (J) with map markers and free fast travel between waystones, the tavern and level 3 towns (0.0.6, not yet playtested). Phase 4: the ruined castle, its protection, the steward's table and the Gatehouse are out (0.0.7); the Great Hall, Chapel, Library, Forge and Treasury are built but not released or seen in-game yet. 171 automated GameTests pass.
 
-Next: try the castle in-game and play towns and the journal in co-op, then restore the castle's other wings. Later journal tabs: player pins and notes. Everything else we might add one day is in [docs/IDEAS.md](docs/IDEAS.md).
+Next: try the castle's new wings in-game and play towns and the journal in co-op, then generated dungeons. Later journal tabs: player pins and notes. Everything else we might add one day is in [docs/IDEAS.md](docs/IDEAS.md).

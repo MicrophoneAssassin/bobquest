@@ -2,6 +2,9 @@ package dev.bobquest.skill;
 
 import dev.bobquest.blessing.Blessing;
 import dev.bobquest.blessing.Blessings;
+import dev.bobquest.castle.CastleGoal;
+import dev.bobquest.castle.CastlePerks;
+import dev.bobquest.castle.CastleService;
 
 import dev.bobquest.Config;
 import dev.bobquest.perk.Perks;
@@ -45,6 +48,7 @@ public final class SkillService {
         if (Blessings.has(player, Blessing.LEARNING)) {
             bonus *= Blessings.LEARNING_XP;
         }
+        bonus *= CastlePerks.skillXp(player.server);
         long amount = Math.round(baseXp * bonus * Config.SKILL_XP_MULTIPLIER.get());
         if (amount <= 0) {
             return 0;
@@ -63,6 +67,7 @@ public final class SkillService {
         showProgress(player, skill, data, added);
         if (levelAfter > levelBefore) {
             announceLevelUp(player, skill, levelAfter, data.perkPointsEarned() - perksBefore, data.perkPointsEarned());
+            CastleService.record(player.server, CastleGoal.Type.LEVEL, levelAfter - levelBefore);
         }
         return added;
     }

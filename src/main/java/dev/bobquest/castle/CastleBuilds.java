@@ -2,6 +2,7 @@ package dev.bobquest.castle;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -60,6 +61,8 @@ public final class CastleBuilds {
     /** Where squatters turn up. */
     public static final List<BlockPos> SQUATTER_SPOTS = List.of(new BlockPos(14, 1, 9), new BlockPos(50, 1, 9),
             new BlockPos(24, 1, 22), new BlockPos(44, 1, 25), new BlockPos(26, 1, 32), new BlockPos(40, 1, 32), new BlockPos(21, 1, 28));
+    /** Lamps along the courtyard's paths once the whole castle is restored (x, z). */
+    private static final int[][] LAMP_POSTS = {{30, 14}, {34, 14}, {30, 30}, {34, 30}, {22, 20}, {46, 19}, {22, 33}, {46, 25}};
     /** The lowest and highest corners of everything the castle covers. */
     public static final BlockPos MIN = new BlockPos(-1, 0, -4);
     public static final BlockPos MAX = new BlockPos(65, 30, 61);
@@ -87,24 +90,18 @@ public final class CastleBuilds {
 
     // ---- What gets placed ----
 
-    /** The courtyard, the side and back walls (in ruins for now) and the steward's canopy. */
-    public static Blueprint grounds() {
+    /**
+     * The courtyard, the side and back walls and the steward's canopy. The walls are ruins until
+     * every wing is restored ({@code whole}); either way they replace all of the other.
+     */
+    public static Blueprint grounds(boolean whole) {
         Blueprint b = start();
-        Blueprint walls = new Blueprint();
-        wallRun(walls, 10, 51, (a, d) -> new BlockPos(1 + d, 0, a), Direction.EAST);
-        wallRun(walls, 10, 51, (a, d) -> new BlockPos(63 - d, 0, a), Direction.WEST);
-        wallRun(walls, 9, 55, (a, d) -> new BlockPos(a, 0, 59 - d), Direction.NORTH);
-        tower(walls, 4, 56, 13, 8);
-        battlement(walls, 4, 56, 13);
-        tower(walls, 60, 56, 13, 8);
-        battlement(walls, 60, 56, 13);
-        opening(walls, 3, 9, 52);
-        opening(walls, 61, 9, 52);
-        opening(walls, 8, 9, 57);
-        opening(walls, 56, 9, 57);
-        towerDoor(walls, 8, 56, Direction.EAST, false);
-        towerDoor(walls, 56, 56, Direction.WEST, false);
-        ruin(walls, 11, 3, 11, true);
+        Blueprint walls = walls(whole);
+        walls(!whole).blocks().forEach((p, state) -> {
+            if (p.getY() >= 1) {
+                walls.setIfEmpty(p.getX(), p.getY(), p.getZ(), AIR);
+            }
+        });
         b.blocks().putAll(walls.blocks());
 
         // Paths: gate to hall, round the well, and off to each building and the steward.
@@ -117,13 +114,41 @@ public final class CastleBuilds {
         well(b, 32, 22);
         canopy(b, 39, 16);
         b.set(STEWARD, ModBlocks.STEWARD_TABLE.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH));
+        for (int[] p : LAMP_POSTS) {
+            b.fill(p[0], 1, p[1], p[0], 2, p[1], whole ? FENCE : AIR);
+            b.set(p[0], 3, p[1], whole ? Blocks.LANTERN.defaultBlockState() : AIR);
+        }
         b.mark(Blueprint.REACH, STEWARD.south());
         b.mark(Blueprint.REACH, COURTYARD);
         SQUATTER_SPOTS.forEach(p -> b.mark(Blueprint.REACH, p));
         return b;
     }
 
-    /** A wing at a stage, filling its whole box. Wings without stages yet are always the ruin. */
+    private static Blueprint walls(boolean whole) {
+        Blueprint walls = new Blueprint();
+        wallRun(walls, 10, 51, (a, d) -> new BlockPos(1 + d, 0, a), Direction.EAST);
+        wallRun(walls, 10, 51, (a, d) -> new BlockPos(63 - d, 0, a), Direction.WEST);
+        wallRun(walls, 9, 55, (a, d) -> new BlockPos(a, 0, 59 - d), Direction.NORTH);
+        tower(walls, 4, 56, 13, 8);
+        battlement(walls, 4, 56, 13);
+        tower(walls, 60, 56, 13, 8);
+        battlement(walls, 60, 56, 13);
+        opening(walls, 3, 9, 52);
+        opening(walls, 61, 9, 52);
+        opening(walls, 8, 9, 57);
+        opening(walls, 56, 9, 57);
+        towerDoor(walls, 8, 55, Direction.EAST, whole);
+        towerDoor(walls, 56, 55, Direction.WEST, whole);
+        if (whole) {
+            ladder(walls, 1, 56, Direction.EAST, 13);
+            ladder(walls, 63, 56, Direction.WEST, 13);
+        } else {
+            ruin(walls, 11, 3, 11, true);
+        }
+        return walls;
+    }
+
+    /** A wing at a stage, filling its whole box. */
     public static Blueprint wing(CastleWing wing, int stage, Map<CastleDecor, Integer> decor) {
         Blueprint b = start();
         Blueprint built;
@@ -138,16 +163,30 @@ public final class CastleBuilds {
                 scaffolds(built, true);
             } else if (stage == 2) {
                 scaffolds(built, false);
-            } else if (stage >= 3) {
-                for (CastleDecor slot : CastleDecor.values()) {
-                    if (slot.wing() == wing) {
-                        built.blocks().putAll(decor(slot, decor.getOrDefault(slot, 0)));
-                    }
-                }
             }
         } else {
             built = shell(wing);
-            ruin(built, 20 + wing.ordinal() * 7, 2, wing == CastleWing.HALL ? 12 : 8, true);
+            if (stage == 0) {
+                ruin(built, 20 + wing.ordinal() * 7, 2, wing == CastleWing.HALL ? 12 : 8, true);
+            } else {
+                CastleRooms.raise(wing, built);
+                if (stage < wing.stages().size()) {
+                    CastleRooms.supplies(wing, built);
+                } else {
+                    CastleRooms.fit(wing, built);
+                }
+            }
+        }
+        if (stage >= wing.stages().size()) {
+            for (CastleDecor slot : CastleDecor.values()) {
+                if (slot.wing() == wing) {
+                    built.blocks().putAll(decor(slot, decor.getOrDefault(slot, 0)));
+                }
+            }
+        }
+        if (wing == CastleWing.GATEHOUSE || stage > 0) {
+            // In the ruins rubble may lie on these spots.
+            built.points(Blueprint.REACH).forEach(p -> b.mark(Blueprint.REACH, p));
         }
         built.blocks().forEach((p, state) -> {
             if (box.has(p) || p.getY() == 0) {
@@ -190,13 +229,14 @@ public final class CastleBuilds {
                     out.put(new BlockPos(p[0], p[1], p[2]), standing);
                 }
             }
+            default -> CastleRooms.decor(slot, block.defaultBlockState(), out);
         }
         return out;
     }
 
     /** The whole castle in one blueprint, for tests. */
     public static Blueprint whole(Map<CastleWing, Integer> stages) {
-        Blueprint b = grounds();
+        Blueprint b = grounds(Arrays.stream(CastleWing.values()).allMatch(w -> stages.getOrDefault(w, 0) >= w.stages().size()));
         for (CastleWing wing : CastleWing.values()) {
             Blueprint w = wing(wing, stages.getOrDefault(wing, 0), new EnumMap<>(CastleDecor.class));
             w.blocks().forEach(b::set);
@@ -228,6 +268,9 @@ public final class CastleBuilds {
         Blueprint b = new Blueprint();
         wallRun(b, 9, 19, (a, d) -> new BlockPos(a, 0, 1 + d), Direction.SOUTH);
         wallRun(b, 45, 55, (a, d) -> new BlockPos(a, 0, 1 + d), Direction.SOUTH);
+        // The first step of the side walls, up to where the grounds take over.
+        wallRun(b, 9, 9, (a, d) -> new BlockPos(1 + d, 0, a), Direction.EAST);
+        wallRun(b, 9, 9, (a, d) -> new BlockPos(63 - d, 0, a), Direction.WEST);
         for (int cx : new int[]{4, 60}) {
             tower(b, cx, 4, 13, 8);
             battlement(b, cx, 4, 13);
@@ -389,7 +432,7 @@ public final class CastleBuilds {
         }
     }
 
-    // ---- The wings that only stand in ruins so far ----
+    // ---- The other wings, bare: what their ruins are made from and CastleRooms builds on ----
 
     private static Blueprint shell(CastleWing wing) {
         Blueprint b = new Blueprint();
@@ -684,7 +727,7 @@ public final class CastleBuilds {
     }
 
     /** A ladder from the ground up through every floor to {@code top}. */
-    private static void ladder(Blueprint b, int x, int z, Direction facing, int top) {
+    static void ladder(Blueprint b, int x, int z, Direction facing, int top) {
         for (int y = 1; y <= top; y++) {
             b.set(x, y, z, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, facing));
         }
@@ -748,15 +791,15 @@ public final class CastleBuilds {
         b.set(h.relative(head.getOpposite()), foot.setValue(BedBlock.PART, BedPart.FOOT));
     }
 
-    private static BlockState barrel(Direction facing) {
+    static BlockState barrel(Direction facing) {
         return Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, facing);
     }
 
-    private static BlockState stair(Block block, Direction facing, boolean upsideDown) {
+    static BlockState stair(Block block, Direction facing, boolean upsideDown) {
         return block.defaultBlockState().setValue(StairBlock.FACING, facing).setValue(StairBlock.HALF, upsideDown ? Half.TOP : Half.BOTTOM);
     }
 
-    private static BlockState slab(Block block) {
+    static BlockState slab(Block block) {
         return block.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM);
     }
 

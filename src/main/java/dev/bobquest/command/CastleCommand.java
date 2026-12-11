@@ -16,7 +16,6 @@ import dev.bobquest.castle.Castle;
 import dev.bobquest.castle.CastleBuilds;
 import dev.bobquest.castle.CastleService;
 import dev.bobquest.castle.CastleWing;
-import dev.bobquest.journal.Travel;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -37,7 +36,7 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
  * Operators only, for old worlds and for testing:
  * /bobquest castle                          where the castle is and how far each wing has come
  * /bobquest castle place [here]             build one near spawn, or with its gate in front of you
- * /bobquest castle advance [wing]           finish the wing's current stage (the gatehouse's by default)
+ * /bobquest castle advance [wing]           finish the wing's current stage (by default the first wing that isn't restored)
  * /bobquest castle stage [wing] [stage]     put a wing at a stage (0 is the ruin)
  * /bobquest castle map [player]             hand out another copy of the map
  * /bobquest castle tp                       go to its courtyard
@@ -75,7 +74,7 @@ public final class CastleCommand {
                                 .executes(ctx -> place(ctx.getSource(), false))
                                 .then(Commands.literal("here").executes(ctx -> place(ctx.getSource(), true))))
                         .then(Commands.literal("advance")
-                                .executes(ctx -> advance(ctx.getSource(), CastleWing.GATEHOUSE))
+                                .executes(ctx -> advance(ctx.getSource(), next(ctx.getSource())))
                                 .then(wingArgument().executes(ctx -> advance(ctx.getSource(), wing(ctx)))))
                         .then(Commands.literal("stage")
                                 .then(wingArgument()
@@ -150,6 +149,11 @@ public final class CastleCommand {
         return 1;
     }
 
+    private static CastleWing next(CommandSourceStack source) throws CommandSyntaxException {
+        Castle castle = castle(source);
+        return Arrays.stream(CastleWing.values()).filter(w -> !castle.restored(w)).findFirst().orElse(CastleWing.TREASURY);
+    }
+
     private static int advance(CommandSourceStack source, CastleWing wing) throws CommandSyntaxException {
         Castle castle = castle(source);
         if (!CastleService.finishStage(source.getServer(), wing)) {
@@ -181,9 +185,8 @@ public final class CastleCommand {
     }
 
     private static int forget(CommandSourceStack source) throws CommandSyntaxException {
-        castle(source).clear();
-        CastleService.changed(source.getServer());
-        Travel.changed(source.getServer());
+        castle(source);
+        CastleService.forget(source.getServer());
         source.sendSuccess(() -> Component.translatable("bobquest.command.castle.forgotten"), true);
         return 1;
     }

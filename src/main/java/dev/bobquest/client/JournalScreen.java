@@ -195,11 +195,25 @@ public class JournalScreen extends Screen {
         Component where = where(new Row(title, Level.OVERWORLD.location(), castle.pos().getX(), castle.pos().getZ(), "", 0));
         texts.add(new Text(right - font.width(where), y, where, SkillsScreen.GRAY));
         y += 16;
-        for (CastleStatePayload.WingEntry wing : castle.wings()) {
+        // All the goals together are taller than the panel: scroll by whole wings.
+        int bottom = top + panelHeight - 4;
+        List<CastleStatePayload.WingEntry> wings = castle.wings();
+        int last = wings.size();
+        for (int space = bottom - y; last > 0 && space >= height(castle, wings.get(last - 1)); last--) {
+            space -= height(castle, wings.get(last - 1));
+        }
+        scroll = Mth.clamp(scroll, 0, last);
+        int shown = scroll;
+        for (; shown < wings.size() && (shown == scroll || y + height(castle, wings.get(shown)) <= bottom); shown++) {
+            CastleStatePayload.WingEntry wing = wings.get(shown);
             Component progress = StewardScreen.progress(wing);
-            texts.add(new Text(left + 6, y, wing.wing().displayName(), wing.wing().open() ? SkillsScreen.WHITE : DIM_TEXT));
+            boolean locked = StewardScreen.locked(castle, wing.wing());
+            texts.add(new Text(left + 6, y, wing.wing().displayName(), wing.wing().open() && !locked ? SkillsScreen.WHITE : DIM_TEXT));
             texts.add(new Text(right - font.width(progress), y, progress, wing.restored() ? 0xFF80E080 : DIM_TEXT));
             y += 13;
+            if (locked) {
+                continue;
+            }
             for (CastleStatePayload.GoalEntry goal : wing.goals()) {
                 Component count = StewardScreen.count(goal);
                 texts.add(new Text(left + 18, y, CastleGoal.name(goal.key()), SkillsScreen.GRAY));
@@ -207,6 +221,15 @@ public class JournalScreen extends Screen {
                 y += 11;
             }
         }
+        if (shown - scroll < wings.size()) {
+            Component more = Component.translatable("bobquest.screen.journal.scroll", scroll + 1, shown, wings.size());
+            texts.add(new Text(left + panelWidth - 6 - font.width(more), top + panelHeight + 4, more, DIM_TEXT));
+        }
+    }
+
+    /** How tall a wing is in the castle tab. Wings that can't be worked on yet only show their name. */
+    private static int height(CastleStatePayload castle, CastleStatePayload.WingEntry wing) {
+        return 13 + (StewardScreen.locked(castle, wing.wing()) ? 0 : 11 * wing.goals().size());
     }
 
     private Component hereName() {

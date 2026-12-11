@@ -2,6 +2,7 @@ package dev.bobquest.castle;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 
 import dev.bobquest.Bobquest;
 import dev.bobquest.discovery.Discovery;
@@ -27,12 +28,14 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.Containers;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 import net.minecraft.world.level.saveddata.maps.MapId;
@@ -74,7 +77,7 @@ public final class CastleService {
         castle.clear();
         castle.moveTo(gate, front);
         CastleSite.level(level, gate, front);
-        place(level, castle, CastleBuilds.grounds());
+        place(level, castle, CastleBuilds.grounds(false));
         for (CastleWing wing : CastleWing.values()) {
             placeWing(level, castle, wing);
         }
@@ -87,6 +90,10 @@ public final class CastleService {
     /** Places a wing as its current stage, moving players out of the way of new walls. */
     private static void placeWing(ServerLevel level, Castle castle, CastleWing wing) {
         place(level, castle, CastleBuilds.wing(wing, castle.stage(wing), castle.chosen));
+        clearOut(level, castle);
+    }
+
+    private static void clearOut(ServerLevel level, Castle castle) {
         for (ServerPlayer player : level.players()) {
             if (castle.contains(level, player.blockPosition()) && !player.isSpectator() && !level.noCollision(player)) {
                 BlockPos safe = castle.world(CastleBuilds.COURTYARD);
@@ -164,7 +171,7 @@ public final class CastleService {
         }
         for (CastleWing wing : CastleWing.values()) {
             CastleWing.Stage stage = castle.current(wing);
-            if (stage == null) {
+            if (stage == null || !castle.workable(wing)) {
                 continue;
             }
             boolean counted = false;
@@ -202,7 +209,7 @@ public final class CastleService {
     public static int deliver(ServerPlayer player, CastleWing wing) {
         Castle castle = Castle.get(player.server);
         CastleWing.Stage stage = castle.current(wing);
-        if (!castle.exists() || stage == null) {
+        if (!castle.exists() || stage == null || !castle.workable(wing)) {
             return 0;
         }
         int taken = 0;
@@ -267,6 +274,9 @@ public final class CastleService {
         if (castle.restored(wing)) {
             broadcast(server, Component.translatable("bobquest.castle.restored", wing.displayName().copy().withStyle(ChatFormatting.GOLD),
                     Component.translatable("bobquest.castle.unlock." + wing.id())));
+            if (castle.whole()) {
+                broadcast(server, Component.translatable("bobquest.castle.whole", name()).withStyle(ChatFormatting.YELLOW));
+            }
         }
         ServerLevel level = server.overworld();
         BlockPos p = castle.world(CastleBuilds.STEWARD);
@@ -279,9 +289,27 @@ public final class CastleService {
     /** Puts a wing at a stage (0 is the ruin) with none of that stage's goals started, and rebuilds it. */
     public static void setStage(MinecraftServer server, CastleWing wing, int stage) {
         Castle castle = Castle.get(server);
+        boolean whole = castle.whole();
         castle.setStage(wing, stage);
         placeWing(server.overworld(), castle, wing);
+        if (castle.whole() != whole) {
+            place(server.overworld(), castle, CastleBuilds.grounds(!whole));
+            // Castles from before 0.0.8 lack the piece of side wall that belongs to the gatehouse.
+            place(server.overworld(), castle, CastleBuilds.wing(CastleWing.GATEHOUSE, castle.stage(CastleWing.GATEHOUSE), castle.chosen));
+            clearOut(server.overworld(), castle);
+        }
         CastleUpkeep.tidy(server.overworld(), castle);
+        changed(server);
+        Travel.changed(server);
+    }
+
+    /** Forgets the castle, leaving its blocks. What's in the vault drops at the vault's door. */
+    public static void forget(MinecraftServer server) {
+        Castle castle = Castle.get(server);
+        if (castle.exists()) {
+            Containers.dropContents(server.overworld(), castle.world(CastleRooms.VAULT.west()), castle.vault());
+        }
+        castle.clear();
         changed(server);
         Travel.changed(server);
     }
@@ -307,8 +335,13 @@ public final class CastleService {
         castle.setDirty();
         ServerLevel level = player.server.overworld();
         Rotation rotation = BuildingPlacer.rotation(castle.front);
-        CastleBuilds.decor(slot, option).forEach((local, state) ->
-                level.setBlock(castle.world(local), state.rotate(rotation), PLACE_FLAGS));
+        Map<BlockPos, BlockState> blocks = CastleBuilds.decor(slot, option);
+        blocks.forEach((local, state) -> level.setBlock(castle.world(local), state.rotate(rotation), PLACE_FLAGS));
+        // Then let panes join up with each other and the wall.
+        blocks.keySet().forEach(local -> {
+            BlockPos pos = castle.world(local);
+            level.setBlock(pos, Block.updateFromNeighbourShapes(level.getBlockState(pos), level, pos), PLACE_FLAGS);
+        });
         player.level().playSound(null, player.blockPosition(), SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.0f, 1.0f);
         changed(player.server);
         return true;

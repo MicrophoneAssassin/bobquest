@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "bobquest:block/master_anvil"
+    },
+    "facing=west": {
+      "model": "bobquest:block/master_anvil",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "bobquest:block/master_anvil",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "bobquest:block/master_anvil",
+      "y": 270
+    }
+  }
+}

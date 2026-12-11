@@ -96,6 +96,24 @@ public final class Coins {
         return Math.min(Config.COIN_DISTANCE_MAX.get(), 1.0 + distance / Config.COIN_DISTANCE_STEP.get());
     }
 
+    /** Copper as gold, silver and copper coins, e.g. "2g 6s 3c". */
+    public static String describe(int amount) {
+        int gold = amount / 81;
+        int silver = amount % 81 / 9;
+        int copper = amount % 9;
+        StringBuilder s = new StringBuilder();
+        if (gold > 0) {
+            s.append(gold).append("g ");
+        }
+        if (silver > 0) {
+            s.append(silver).append("s ");
+        }
+        if (copper > 0 || s.isEmpty()) {
+            s.append(copper).append("c");
+        }
+        return s.toString().trim();
+    }
+
     private static int ceilDiv(int a, int b) {
         return (a + b - 1) / b;
     }

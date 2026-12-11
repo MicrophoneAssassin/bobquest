@@ -14,6 +14,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.AbstractCandleBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -21,6 +22,7 @@ import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.EntityMobGriefingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDestroyBlockEvent;
 import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
+import net.neoforged.neoforge.event.entity.player.AnvilRepairEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
@@ -70,6 +72,10 @@ public final class CastleProtection {
     /** The block still reacts (a door opens), but the held item isn't used on it. */
     @SubscribeEvent
     static void onUseOnBlock(PlayerInteractEvent.RightClickBlock event) {
+        // A hand snuffs candles out, and nobody could light them again.
+        if (event.getLevel().getBlockState(event.getPos()).getBlock() instanceof AbstractCandleBlock && blocks(event.getEntity(), event.getPos())) {
+            event.setUseBlock(TriState.FALSE);
+        }
         if (!event.getItemStack().isEmpty() && blocks(event.getEntity(), event.getPos())) {
             event.setUseItem(TriState.FALSE);
             BlockState clicked = event.getLevel().getBlockState(event.getPos());
@@ -93,6 +99,14 @@ public final class CastleProtection {
     /** The client may have guessed that an item was used up; show it what it really holds. */
     private static void resend(Player player) {
         player.inventoryMenu.sendAllDataToRemote();
+    }
+
+    /** The forge's anvil never wears out: nobody could replace it. */
+    @SubscribeEvent
+    static void onAnvil(AnvilRepairEvent event) {
+        if (Castle.at(event.getEntity().level(), event.getEntity().blockPosition()) != null) {
+            event.setBreakChance(0);
+        }
     }
 
     @SubscribeEvent

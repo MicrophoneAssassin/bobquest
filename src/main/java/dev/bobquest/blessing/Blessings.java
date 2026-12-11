@@ -1,5 +1,11 @@
 package dev.bobquest.blessing;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+
+import dev.bobquest.castle.CastlePerks;
 import dev.bobquest.Bobquest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -36,6 +42,9 @@ public final class Blessings {
     /** Rare blessings (Fortune, Learning) are only found this many blocks or more from the world's centre. */
     public static final int RARE_DISTANCE = 1000;
 
+    /** Which blessing a player was given last, in their own saved data. */
+    private static final String LATEST = "bobquest.latest_blessing";
+
     private Blessings() {
     }
 
@@ -43,7 +52,7 @@ public final class Blessings {
         blessing.bind(effect);
     }
 
-    /** The blessing a player carries, or null. */
+    /** The blessing a player carries (the first in the list if they have two), or null. */
     public static Blessing current(LivingEntity entity) {
         for (Blessing b : Blessing.values()) {
             if (entity.hasEffect(b.effect())) {
@@ -57,18 +66,27 @@ public final class Blessings {
         return entity.hasEffect(blessing.effect());
     }
 
+    /** Every blessing a player carries. */
+    public static List<Blessing> all(LivingEntity entity) {
+        return Arrays.stream(Blessing.values()).filter(b -> has(entity, b)).toList();
+    }
+
     /**
-     * Gives a blessing, replacing any other. Returns false if the player already carries this one.
+     * Gives a blessing. It replaces the one the player carries, or the older of two once the
+     * castle's chapel lets everyone carry two. Returns false if the player already carries it.
      */
     public static boolean bless(ServerPlayer player, Blessing blessing) {
         if (has(player, blessing)) {
             return false;
         }
-        for (Blessing other : Blessing.values()) {
-            if (other != blessing) {
-                player.removeEffect(other.effect());
-            }
+        String latest = player.getPersistentData().getString(LATEST);
+        List<Blessing> oldest = new ArrayList<>(all(player));
+        oldest.sort(Comparator.comparing(b -> b.id().equals(latest)));
+        int extra = oldest.size() - (CastlePerks.blessings(player.server) - 1);
+        for (int i = 0; i < extra; i++) {
+            player.removeEffect(oldest.get(i).effect());
         }
+        player.getPersistentData().putString(LATEST, blessing.id());
         player.addEffect(new MobEffectInstance(blessing.effect(), MobEffectInstance.INFINITE_DURATION, 0, true, false, true));
         return true;
     }

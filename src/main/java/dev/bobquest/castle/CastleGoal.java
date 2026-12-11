@@ -21,7 +21,13 @@ public record CastleGoal(Type type, String key, Ingredient ingredient, Item icon
         /** Servings cooked in any cooking pot. */
         COOK,
         /** Places discovered by any player. */
-        DISCOVER
+        DISCOVER,
+        /** Undead killed by players anywhere. */
+        UNDEAD,
+        /** Skill levels gained by any player. */
+        LEVEL,
+        /** Gear crafted from iron or better by any player. */
+        GEAR
     }
 
     public Component displayName() {

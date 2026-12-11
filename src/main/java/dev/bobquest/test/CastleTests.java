@@ -8,6 +8,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import dev.bobquest.blessing.Blessing;
+import dev.bobquest.blessing.Blessings;
+import dev.bobquest.blessing.ShrineBlock;
+import dev.bobquest.castle.CastlePerks;
+import dev.bobquest.castle.CastleRooms;
+import dev.bobquest.castle.MasterAnvilBlock;
+import dev.bobquest.cooking.CookingPotBlockEntity;
+import dev.bobquest.economy.ExchangeBlock;
+import dev.bobquest.perk.CookingPerks;
+import dev.bobquest.skill.Skill;
+import dev.bobquest.skill.SkillService;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.event.entity.player.AnvilRepairEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import dev.bobquest.Bobquest;
 import dev.bobquest.castle.Castle;
 import dev.bobquest.castle.CastleBuilds;
@@ -42,6 +58,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.CarpetBlock;
+import net.minecraft.world.level.block.EnchantingTableBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.LevelStem;
@@ -67,12 +86,16 @@ public class CastleTests {
     /** Where the test castles' gates go. */
     private static final int FAR = 1200;
 
-    /** At every stage of the gatehouse you can walk from the gate to the steward and into each wing. */
+    /** At every stage you can walk from the gate to the steward and everything that matters in each wing. */
     @GameTest(template = "empty")
     public static void castleCanBeWalkedThrough(GameTestHelper helper) {
         List<String> problems = new ArrayList<>();
         for (int stage = 0; stage <= CastleWing.GATEHOUSE.stages().size(); stage++) {
-            Blueprint b = CastleBuilds.whole(Map.of(CastleWing.GATEHOUSE, stage));
+            Map<CastleWing, Integer> stages = new EnumMap<>(CastleWing.class);
+            for (CastleWing wing : CastleWing.values()) {
+                stages.put(wing, Math.min(stage, wing.stages().size()));
+            }
+            Blueprint b = CastleBuilds.whole(stages);
             // The yard's bare ground isn't part of the blueprint.
             for (int x = CastleBuilds.MIN.getX(); x <= CastleBuilds.MAX.getX(); x++) {
                 for (int z = CastleBuilds.MIN.getZ() - 1; z <= CastleBuilds.MAX.getZ(); z++) {
@@ -86,9 +109,10 @@ public class CastleTests {
                 }
             }
             if (stage == CastleWing.GATEHOUSE.stages().size()) {
-                // Restored: the tower floors, the room over the gate, its roof and the wall walks.
+                // Restored: the tower floors, the room over the gate, its roof, the wall walks and the back towers.
                 for (BlockPos p : List.of(new BlockPos(24, 9, 3), new BlockPos(32, 9, 3), new BlockPos(32, 14, 3), new BlockPos(14, 9, 3),
-                        new BlockPos(50, 9, 3), new BlockPos(4, 9, 4), new BlockPos(60, 14, 4))) {
+                        new BlockPos(50, 9, 3), new BlockPos(4, 9, 4), new BlockPos(60, 14, 4),
+                        new BlockPos(3, 9, 30), new BlockPos(61, 9, 30), new BlockPos(32, 9, 57), new BlockPos(4, 14, 56), new BlockPos(60, 1, 56))) {
                     if (!reached.contains(p)) {
                         problems.add("restored: can't reach " + p.toShortString());
                     }
@@ -122,12 +146,22 @@ public class CastleTests {
                 helper.assertTrue(other == null, wing.id() + " overlaps " + other + " at " + p.toShortString());
             }
         }
-        CastleBuilds.grounds().blocks().forEach((p, state) -> helper.assertTrue(p.getY() < 1 || state.isAir() || !owner.containsKey(p),
-                "the grounds reach into " + owner.get(p) + " at " + p.toShortString()));
+        List<Set<BlockPos>> grounds = new ArrayList<>();
+        for (boolean whole : new boolean[]{false, true}) {
+            Set<BlockPos> covered = new HashSet<>();
+            CastleBuilds.grounds(whole).blocks().forEach((p, state) -> {
+                helper.assertTrue(p.getY() < 1 || !owner.containsKey(p), "the grounds reach into " + owner.get(p) + " at " + p.toShortString());
+                if (p.getY() >= 1) {
+                    covered.add(p);
+                }
+            });
+            grounds.add(covered);
+        }
+        helper.assertTrue(grounds.get(0).equals(grounds.get(1)), "whole walls replace all of the ruined ones");
         helper.succeed();
     }
 
-    /** Every banner and lamp of every option hangs on or stands on something. */
+    /** Every banner, lamp and carpet of every option hangs on or stands on something. */
     @GameTest(template = "empty")
     public static void furnitureIsHeldUp(GameTestHelper helper) {
         for (CastleDecor slot : CastleDecor.values()) {
@@ -138,7 +172,11 @@ public class CastleTests {
                 for (Map.Entry<BlockPos, BlockState> e : CastleBuilds.decor(slot, option).entrySet()) {
                     BlockState state = e.getValue();
                     helper.assertTrue(b.get(e.getKey()) == state, slot.id() + " is in place at " + e.getKey().toShortString());
-                    BlockPos holder = slot == CastleDecor.LIGHTS
+                    if (!(state.getBlock() instanceof LanternBlock || state.getBlock() instanceof CarpetBlock
+                            || state.getBlock() instanceof net.minecraft.world.level.block.WallBannerBlock)) {
+                        continue;
+                    }
+                    BlockPos holder = state.getBlock() instanceof CarpetBlock ? e.getKey().below() : state.getBlock() instanceof LanternBlock
                             ? state.getValue(LanternBlock.HANGING) ? e.getKey().above() : e.getKey().below()
                             : e.getKey().relative(state.getValue(net.minecraft.world.level.block.WallBannerBlock.FACING).getOpposite());
                     BlockState held = b.get(holder);
@@ -388,6 +426,180 @@ public class CastleTests {
         helper.assertValueEqual(before.getInventory().countItem(Items.FILLED_MAP), 1, "in the pack");
         before.discard();
         done(helper);
+    }
+
+    /** Placed in the world, every block of the restored castle is where the design says: nothing falls off or goes out. */
+    @GameTest(template = "empty", batch = "castle_whole", timeoutTicks = 400)
+    public static void theWholeCastleHoldsTogether(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Castle castle = build(helper, Direction.EAST);
+        Map<CastleWing, Integer> stages = new EnumMap<>(CastleWing.class);
+        BlockPos backWall = castle.world(new BlockPos(32, 8, 57));
+        for (CastleWing wing : CastleWing.values()) {
+            helper.assertFalse(castle.whole(), "not whole before " + wing.id());
+            CastleService.setStage(level.getServer(), wing, wing.stages().size());
+            stages.put(wing, wing.stages().size());
+        }
+        helper.assertTrue(castle.whole(), "whole");
+        helper.assertTrue(level.getBlockState(backWall).is(Blocks.STONE_BRICKS), "the back wall stands again");
+        helper.runAfterDelay(30, () -> {
+            CastleBuilds.whole(stages).blocks().forEach((p, want) -> {
+                BlockState have = level.getBlockState(castle.world(p));
+                helper.assertTrue(have.is(want.getBlock()) || want.isAir() && have.isAir(), "at " + p.toShortString() + " " + have + ", not " + want);
+                helper.assertTrue(have.canSurvive(level, castle.world(p)), have + " at " + p.toShortString() + " can't stay");
+            });
+            // The windows' panes join up, also when the glass is switched.
+            ServerPlayer player = ClaimTests.player(helper);
+            Coins.give(player, 54);
+            helper.assertTrue(CastleService.furnish(player, CastleDecor.CHAPEL_GLASS, 1), "yellow windows");
+            BlockState pane = level.getBlockState(castle.world(new BlockPos(53, 8, 27)));
+            helper.assertTrue(pane.is(Blocks.YELLOW_STAINED_GLASS_PANE)
+                    && net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION.entrySet().stream()
+                    .filter(e -> e.getKey().getAxis().isHorizontal() && pane.getValue(e.getValue())).count() == 2,
+                    "joined on both sides: " + pane);
+            CastleService.setStage(level.getServer(), CastleWing.HALL, 0);
+            CastleBuilds.grounds(false).blocks().forEach((p, want) -> helper.assertTrue(level.getBlockState(castle.world(p)).is(want.getBlock())
+                    || want.isAir() && level.getBlockState(castle.world(p)).isAir(), "ruined walls again at " + p.toShortString()));
+            player.discard();
+            done(helper);
+        });
+    }
+
+    /** The other wings wait for the grounds to be cleared, then count what players do anywhere. */
+    @GameTest(template = "empty", batch = "castle_goals", timeoutTicks = 400)
+    public static void wingsCountWhatPlayersDo(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        MinecraftServer server = level.getServer();
+        Castle castle = build(helper, Direction.NORTH);
+        ServerPlayer player = ClaimTests.player(helper);
+        CastleUpkeep.check(at(player, castle.world(CastleBuilds.COURTYARD)), castle);
+        player.getInventory().add(new ItemStack(Items.STONE_BRICKS, 64));
+        helper.assertValueEqual(CastleService.deliver(player, CastleWing.HALL), 0, "nothing for the hall before the grounds are cleared");
+        CastleService.setStage(server, CastleWing.GATEHOUSE, CastleWing.CLEARED);
+        helper.assertValueEqual(CastleService.deliver(player, CastleWing.HALL), 64, "then stone bricks");
+
+        CastleService.setStage(server, CastleWing.CHAPEL, 1);
+        CastleService.setStage(server, CastleWing.LIBRARY, 1);
+        CastleService.setStage(server, CastleWing.FORGE, 1);
+        Zombie zombie = EntityType.ZOMBIE.create(level);
+        BlockPos here = helper.absolutePos(new BlockPos(1, 1, 1));
+        zombie.moveTo(here.getX() + 0.5, here.getY(), here.getZ() + 0.5);
+        level.addFreshEntity(zombie);
+        zombie.hurt(level.damageSources().playerAttack(player), 1000f);
+        helper.assertValueEqual(castle.count(CastleWing.CHAPEL, 2), 1, "undead killed away from the castle count for the chapel");
+
+        SkillService.grant(player, Skill.MINING, 100_000);
+        int levels = SkillService.data(player).level(Skill.MINING);
+        helper.assertTrue(castle.count(CastleWing.LIBRARY, 2) > 0 && castle.count(CastleWing.LIBRARY, 2) <= levels, "skill levels count for the library");
+
+        NeoForge.EVENT_BUS.post(new PlayerEvent.ItemCraftedEvent(player, new ItemStack(Items.STONE_PICKAXE), new SimpleContainer(9)));
+        helper.assertValueEqual(castle.count(CastleWing.FORGE, 2), 0, "stone tools don't count for the forge");
+        NeoForge.EVENT_BUS.post(new PlayerEvent.ItemCraftedEvent(player, new ItemStack(Items.IRON_PICKAXE), new SimpleContainer(9)));
+        helper.assertValueEqual(castle.count(CastleWing.FORGE, 2), 1, "iron ones do");
+        player.discard();
+        done(helper);
+    }
+
+    /** What each restored wing gives: something for everyone anywhere, and something to use at the castle. */
+    @GameTest(template = "empty", batch = "castle_perks", timeoutTicks = 400)
+    public static void restoredWingsHelpEveryone(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        MinecraftServer server = level.getServer();
+        Castle castle = build(helper, Direction.SOUTH);
+        ServerPlayer player = ClaimTests.player(helper);
+
+        // Great Hall: longer meals, hot pots and hearths that are lit again.
+        double meal = CookingPerks.buffDurationFactor(player);
+        CastleService.setStage(server, CastleWing.HALL, 1);
+        helper.assertValueEqual(CookingPerks.buffDurationFactor(player), meal, "no change until it's fitted out");
+        CastleService.setStage(server, CastleWing.HALL, 2);
+        helper.assertValueEqual(CookingPerks.buffDurationFactor(player), meal * CastlePerks.MEAL_DURATION, "meal buffs last longer");
+        BlockPos hearth = castle.world(CastleRooms.HEARTHS.get(0));
+        helper.assertTrue(level.getBlockEntity(hearth.above()) instanceof CookingPotBlockEntity pot && pot.heated(), "a hot cooking pot");
+        level.setBlockAndUpdate(hearth, level.getBlockState(hearth).setValue(CampfireBlock.LIT, false));
+        CastleUpkeep.relight(level, castle);
+        helper.assertTrue(level.getBlockState(hearth).getValue(CampfireBlock.LIT), "the hearth is lit again");
+
+        // Chapel: altars, and two blessings at once, the older one making room.
+        Blessings.bless(player, Blessing.WARD);
+        Blessings.bless(player, Blessing.STONE);
+        helper.assertValueEqual(Blessings.all(player), List.of(Blessing.STONE), "one blessing at first");
+        CastleService.setStage(server, CastleWing.CHAPEL, 2);
+        CastleRooms.ALTARS.forEach((p, blessing) -> helper.assertTrue(
+                level.getBlockState(castle.world(p)).getOptionalValue(ShrineBlock.BLESSING).orElse(null) == blessing, "an altar for " + blessing));
+        Blessings.bless(player, Blessing.NIGHT);
+        helper.assertValueEqual(Blessings.all(player), List.of(Blessing.STONE, Blessing.NIGHT), "two blessings");
+        Blessings.bless(player, Blessing.HUNT);
+        helper.assertValueEqual(Blessings.all(player), List.of(Blessing.NIGHT, Blessing.HUNT), "the oldest goes");
+
+        // Library: more XP and an enchanting table at full power.
+        long before = SkillService.data(player).xp(Skill.FISHING);
+        SkillService.grant(player, Skill.FISHING, 100);
+        helper.assertValueEqual(SkillService.data(player).xp(Skill.FISHING) - before, 100L, "plain XP");
+        CastleService.setStage(server, CastleWing.LIBRARY, 2);
+        SkillService.grant(player, Skill.FISHING, 100);
+        helper.assertValueEqual(SkillService.data(player).xp(Skill.FISHING) - before, 210L, "10% more XP");
+        BlockPos table = castle.world(CastleRooms.ENCHANTING_TABLE);
+        long shelves = EnchantingTableBlock.BOOKSHELF_OFFSETS.stream().filter(o -> EnchantingTableBlock.isValidBookShelf(level, table, o)).count();
+        helper.assertTrue(level.getBlockState(table).is(Blocks.ENCHANTING_TABLE) && shelves >= 15, shelves + " shelves round the enchanting table");
+
+        // Forge: better gear odds, repairs for coins and an anvil that doesn't wear out.
+        helper.assertValueEqual(CastlePerks.gearQuality(server), 1.0, "plain odds");
+        CastleService.setStage(server, CastleWing.FORGE, 2);
+        helper.assertValueEqual(CastlePerks.gearQuality(server), CastlePerks.GEAR_QUALITY, "better odds");
+        ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+        sword.setDamageValue(1001);
+        helper.assertValueEqual(MasterAnvilBlock.price(sword), 26, "1 copper for every 40 durability");
+        helper.assertFalse(MasterAnvilBlock.repair(player, sword), "can't pay");
+        Coins.give(player, 30);
+        helper.assertTrue(MasterAnvilBlock.repair(player, sword) && !sword.isDamaged(), "mended");
+        helper.assertValueEqual(Coins.total(player), 4, "paid");
+        helper.assertFalse(MasterAnvilBlock.repair(player, sword), "nothing left to mend");
+        sword.setDamageValue(100);
+        BlockPos anvil = castle.world(CastleRooms.MASTER_ANVIL);
+        player.teleportTo(anvil.getX() + 0.5, anvil.getY(), anvil.getZ() + 2.5);
+        player.setItemInHand(InteractionHand.MAIN_HAND, sword);
+        BlockHitResult hit = new BlockHitResult(anvil.getCenter(), Direction.UP, anvil, false);
+        player.gameMode.useItemOn(player, level, sword, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(sword.isDamaged(), "using it only says the price");
+        player.setShiftKeyDown(true);
+        player.gameMode.useItemOn(player, level, sword, InteractionHand.MAIN_HAND, hit);
+        player.setShiftKeyDown(false);
+        helper.assertFalse(sword.isDamaged(), "sneaking pays");
+        var wear = new AnvilRepairEvent(player, sword, sword, ItemStack.EMPTY);
+        NeoForge.EVENT_BUS.post(wear);
+        helper.assertValueEqual(wear.getBreakChance(), 0f, "anvils at the castle don't wear out");
+
+        // Candles can't be snuffed out by hand.
+        CastleService.setStage(server, CastleWing.CHAPEL, 2);
+        BlockPos candle = castle.world(new BlockPos(53, 2, 42));
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.gameMode.useItemOn(player, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(candle.getCenter(), Direction.UP, candle, false));
+        helper.assertTrue(level.getBlockState(candle).getValue(net.minecraft.world.level.block.CandleBlock.LIT), "the candles still burn");
+
+        // Treasury: twice the emeralds, and the vault, which is saved and spills when the castle is forgotten.
+        int limit = ExchangeBlock.limit(player);
+        CastleService.setStage(server, CastleWing.TREASURY, 2);
+        helper.assertValueEqual(ExchangeBlock.limit(player), limit * 2, "twice as many emeralds a day");
+        helper.assertTrue(level.getBlockState(castle.world(CastleRooms.EXCHANGE)).is(ModBlocks.EXCHANGE.get()), "a coin exchange");
+        helper.assertTrue(level.getBlockState(castle.world(CastleRooms.VAULT)).is(ModBlocks.CASTLE_VAULT.get()), "the vault");
+        castle.vault().setItem(53, new ItemStack(Items.NETHER_STAR, 3));
+        helper.assertTrue(castle.isDirty(), "the vault is saved when it changes");
+        helper.assertValueEqual(load(castle, helper).vault().getItem(53).getCount(), 3, "what's in the vault is saved");
+        BlockPos door = castle.world(CastleRooms.VAULT);
+        player.discard();
+        CastleService.setStage(server, CastleWing.GATEHOUSE, 0);
+        CastleService.forget(server);
+        var dropped = level.getEntitiesOfClass(ItemEntity.class, new AABB(door).inflate(4), e -> e.getItem().is(Items.NETHER_STAR));
+        helper.assertValueEqual(dropped.stream().mapToInt(e -> e.getItem().getCount()).sum(), 3, "the vault spills out");
+        dropped.forEach(ItemEntity::discard);
+        helper.assertTrue(castle.vault().isEmpty() && CastlePerks.skillXp(server) == 1.0, "nothing left behind");
+        helper.succeed();
+    }
+
+    private static ServerPlayer at(ServerPlayer player, BlockPos pos) {
+        player.teleportTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        return player;
     }
 
     private static Castle load(Castle castle, GameTestHelper helper) {

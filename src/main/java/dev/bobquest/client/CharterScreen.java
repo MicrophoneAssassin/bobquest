@@ -223,22 +223,8 @@ public class CharterScreen extends Screen {
         return y;
     }
 
-    /** Copper as gold, silver and copper coins, e.g. "2g 6s 3c". */
     static String copper(int amount) {
-        int gold = amount / 81;
-        int silver = amount % 81 / 9;
-        int copper = amount % 9;
-        StringBuilder s = new StringBuilder();
-        if (gold > 0) {
-            s.append(gold).append("g ");
-        }
-        if (silver > 0) {
-            s.append(silver).append("s ");
-        }
-        if (copper > 0 || s.isEmpty()) {
-            s.append(copper).append("c");
-        }
-        return s.toString().trim();
+        return dev.bobquest.economy.Coins.describe(amount);
     }
 
     private void send(Action action) {

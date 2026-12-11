@@ -38,7 +38,8 @@ public final class CookingPerks {
     // ---- Meal buffs ----
 
     public static double buffDurationFactor(ServerPlayer player) {
-        return SkillService.hasPerk(player, PerkList.COOKING_HOME_COOK) ? HOME_COOK_FACTOR : 1.0;
+        return (SkillService.hasPerk(player, PerkList.COOKING_HOME_COOK) ? HOME_COOK_FACTOR : 1.0)
+                * dev.bobquest.castle.CastlePerks.mealDuration(player.server);
     }
 
     public static int buffExtraLevels(ServerPlayer player) {

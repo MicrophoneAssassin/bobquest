@@ -10,6 +10,7 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
@@ -17,6 +18,9 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -37,6 +41,7 @@ public final class Castle extends SavedData {
     public static final int MARGIN = 12;
     /** How far below its ground the castle is protected. */
     private static final int DEPTH = 16;
+    public static final int VAULT_SIZE = 54;
 
     /** A new world is owed a castle, built once the server has started. */
     boolean pending;
@@ -52,6 +57,12 @@ public final class Castle extends SavedData {
     final Map<CastleDecor, Set<String>> owned = new EnumMap<>(CastleDecor.class);
     final Map<CastleDecor, Integer> chosen = new EnumMap<>(CastleDecor.class);
     private BoundingBox area;
+    /** The treasury's vault, shared by everyone. */
+    private final SimpleContainer vault = new SimpleContainer(VAULT_SIZE);
+
+    public Castle() {
+        vault.addListener(v -> setDirty());
+    }
 
     static final class Progress {
         int stage;
@@ -134,6 +145,11 @@ public final class Castle extends SavedData {
         wings.clear();
         owned.clear();
         chosen.clear();
+        vault.clearContent();
+    }
+
+    public SimpleContainer vault() {
+        return vault;
     }
 
     // ---- Wings ----
@@ -146,6 +162,16 @@ public final class Castle extends SavedData {
 
     public boolean restored(CastleWing wing) {
         return wing.open() && stage(wing) >= wing.stages().size();
+    }
+
+    /** Whether every wing is restored, which puts the rest of the walls back up too. */
+    public boolean whole() {
+        return Arrays.stream(CastleWing.values()).allMatch(this::restored);
+    }
+
+    /** Whether the group can work on the wing yet: all but the gatehouse wait until the grounds are cleared. */
+    public boolean workable(CastleWing wing) {
+        return wing == CastleWing.GATEHOUSE || stage(CastleWing.GATEHOUSE) >= CastleWing.CLEARED;
     }
 
     /** The stage being worked on, or null if the wing is restored or can't be yet. */
@@ -210,6 +236,12 @@ public final class Castle extends SavedData {
                 c.wings.put(wing, p);
             }
         }
+        NonNullList<ItemStack> items = NonNullList.withSize(VAULT_SIZE, ItemStack.EMPTY);
+        ContainerHelper.loadAllItems(tag.getCompound("vault"), items, registries);
+        for (int i = 0; i < VAULT_SIZE; i++) {
+            c.vault.setItem(i, items.get(i));
+        }
+        c.setDirty(false);
         CompoundTag decor = tag.getCompound("decor");
         for (CastleDecor slot : CastleDecor.values()) {
             if (decor.contains(slot.id())) {
@@ -256,6 +288,11 @@ public final class Castle extends SavedData {
             d.put(slot.id(), t);
         }
         tag.put("decor", d);
+        NonNullList<ItemStack> items = NonNullList.withSize(VAULT_SIZE, ItemStack.EMPTY);
+        for (int i = 0; i < VAULT_SIZE; i++) {
+            items.set(i, vault.getItem(i));
+        }
+        tag.put("vault", ContainerHelper.saveAllItems(new CompoundTag(), items, registries));
         return tag;
     }
 }

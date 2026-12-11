@@ -94,6 +94,23 @@ public final class ModBlocks {
                     .sound(SoundType.WOOD)
                     .noOcclusion()));
 
+    /** The castle forge's repair anvil. Comes with the forge; unbreakable and without an item. */
+    public static final DeferredBlock<dev.bobquest.castle.MasterAnvilBlock> MASTER_ANVIL = BLOCKS.register("master_anvil",
+            () -> new dev.bobquest.castle.MasterAnvilBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(-1.0f, 3600000.0f)
+                    .noLootTable()
+                    .sound(SoundType.ANVIL)
+                    .noOcclusion()));
+
+    /** The door of the castle treasury's shared vault. Comes with the treasury; unbreakable and without an item. */
+    public static final DeferredBlock<dev.bobquest.castle.CastleVaultBlock> CASTLE_VAULT = BLOCKS.register("castle_vault",
+            () -> new dev.bobquest.castle.CastleVaultBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(-1.0f, 3600000.0f)
+                    .noLootTable()
+                    .sound(SoundType.METAL)));
+
     static {
         for (Coin coin : Coin.values()) {
             DeferredItem<Item> item = ITEMS.registerSimpleItem(coin.id(), new Item.Properties());

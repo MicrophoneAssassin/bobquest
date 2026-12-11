@@ -25,7 +25,11 @@ import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -96,12 +100,17 @@ public final class CastleUpkeep {
         inside.remove(event.getEntity().getUUID());
     }
 
-    /** Any monster a player kills on the grounds counts, not only squatters. */
+    /** Any monster a player kills on the grounds counts, not only squatters, and undead count anywhere. */
     @SubscribeEvent
     static void onDeath(LivingDeathEvent event) {
-        if (event.getEntity() instanceof Enemy && event.getSource().getEntity() instanceof ServerPlayer player
-                && Castle.at(event.getEntity().level(), event.getEntity().blockPosition()) != null) {
+        if (!(event.getSource().getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (event.getEntity() instanceof Enemy && Castle.at(event.getEntity().level(), event.getEntity().blockPosition()) != null) {
             CastleService.record(player.server, CastleGoal.Type.KILL, 1);
+        }
+        if (event.getEntity() instanceof Enemy && event.getEntity().getType().is(EntityTypeTags.UNDEAD)) {
+            CastleService.record(player.server, CastleGoal.Type.UNDEAD, 1);
         }
     }
 
@@ -125,6 +134,7 @@ public final class CastleUpkeep {
         }
         if (second % GUARD_EVERY_SECONDS == 0) {
             postGuard(level, castle);
+            relight(level, castle);
         }
     }
 
@@ -145,7 +155,7 @@ public final class CastleUpkeep {
     /** Whether some wing is at a stage that still needs kills. */
     static boolean wantsKills(Castle castle) {
         for (CastleWing wing : CastleWing.values()) {
-            CastleWing.Stage stage = castle.current(wing);
+            CastleWing.Stage stage = castle.workable(wing) ? castle.current(wing) : null;
             for (int i = 0; stage != null && i < stage.goals().size(); i++) {
                 CastleGoal goal = stage.goals().get(i);
                 if (goal.type() == CastleGoal.Type.KILL && castle.count(wing, i) < goal.count()) {
@@ -214,6 +224,19 @@ public final class CastleUpkeep {
         golem.restrictTo(gate, GUARD_RANGE);
         level.addFreshEntity(golem);
         return golem;
+    }
+
+    /** Lights the hearths again if something put them out, since nobody can do it by hand. */
+    public static void relight(ServerLevel level, Castle castle) {
+        for (BlockPos local : CastleRooms.HEARTHS) {
+            BlockPos pos = castle.world(local);
+            if (level.isLoaded(pos)) {
+                BlockState state = level.getBlockState(pos);
+                if (state.is(Blocks.CAMPFIRE) && !state.getValue(CampfireBlock.LIT)) {
+                    level.setBlockAndUpdate(pos, state.setValue(CampfireBlock.LIT, true));
+                }
+            }
+        }
     }
 
     /** After a stage change: squatters leave when no goal needs them, guards when the gate isn't restored. */

@@ -129,12 +129,22 @@ public class StewardScreen extends Screen {
             texts.add(new Text(x + colWidth - font.width(count), y + 4, count, goal.have() >= goal.need() ? GREEN : SkillsScreen.GRAY));
             y += ROW;
         }
+        if (locked(state, wing)) {
+            wrapped(x, y + 4, colWidth, Component.translatable("bobquest.screen.steward.locked"), DIM_TEXT);
+            return;
+        }
         addRenderableWidget(Button.builder(Component.translatable("bobquest.screen.charter.deliver"),
                         b -> PacketDistributor.sendToServer(new CastleActionPayload(Action.DELIVER, wing.ordinal(), 0)))
                 .bounds(x, y + 4, colWidth, 20)
                 .tooltip(Tooltip.create(Component.translatable("bobquest.screen.steward.deliver_tip")))
                 .build());
         wrapped(x, y + 30, colWidth, Component.translatable("bobquest.screen.steward.note"), DIM_TEXT);
+    }
+
+    /** Whether a wing must wait until the gatehouse's first stage, clearing the grounds, is done. */
+    static boolean locked(CastleStatePayload state, CastleWing wing) {
+        return wing != CastleWing.GATEHOUSE && state.wings().stream()
+                .anyMatch(e -> e.wing() == CastleWing.GATEHOUSE && e.stage() < CastleWing.CLEARED);
     }
 
     /** A goal's progress, coins written as coins. */

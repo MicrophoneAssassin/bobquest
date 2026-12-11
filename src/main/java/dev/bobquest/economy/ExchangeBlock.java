@@ -3,6 +3,7 @@ package dev.bobquest.economy;
 import com.mojang.serialization.MapCodec;
 
 import dev.bobquest.Config;
+import dev.bobquest.castle.CastlePerks;
 import dev.bobquest.registry.ModAttachments;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -71,7 +72,7 @@ public class ExchangeBlock extends Block {
         int count = Math.min(emeralds.getCount(), remaining(player));
         if (count <= 0) {
             player.sendSystemMessage(Component.translatable("bobquest.exchange.limit",
-                    Config.EMERALDS_PER_DAY.get()).withStyle(ChatFormatting.RED));
+                    limit(player)).withStyle(ChatFormatting.RED));
             return 0;
         }
         emeralds.shrink(count);
@@ -96,7 +97,12 @@ public class ExchangeBlock extends Block {
 
     /** Emeralds the player may still sell today. */
     public static int remaining(ServerPlayer player) {
-        return Math.max(0, Config.EMERALDS_PER_DAY.get() - data(player).soldOn(today(player)));
+        return Math.max(0, limit(player) - data(player).soldOn(today(player)));
+    }
+
+    /** Emeralds a player may sell each day; more once the castle's treasury is restored. */
+    public static int limit(ServerPlayer player) {
+        return Config.EMERALDS_PER_DAY.get() * CastlePerks.emeraldLimit(player.server);
     }
 
     private static ExchangeData data(ServerPlayer player) {
