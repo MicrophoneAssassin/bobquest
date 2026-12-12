@@ -1,0 +1,428 @@
+package dev.bobquest.encounter;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
+
+import dev.bobquest.Bobquest;
+import dev.bobquest.discovery.Place;
+import dev.bobquest.economy.Coins;
+import dev.bobquest.encounter.EncounterData.Site;
+import dev.bobquest.encounter.EncounterData.Status;
+import dev.bobquest.encounter.SpotFinder.Spot;
+import dev.bobquest.journal.Journal;
+import dev.bobquest.registry.ModBlocks;
+import it.unimi.dsi.fastutil.longs.LongSet;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.Unbreakable;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+/**
+ * Guarded places. Once a second each player's surroundings are checked for structures an
+ * {@link Encounter} guards. The first time one is near and fully loaded, guards, a named leader and a
+ * sealed stash are put in spots {@link SpotFinder} finds. That happens once per place and nothing comes
+ * back. When the leader dies the stash opens, with a separate share of loot for every player.
+ */
+@EventBusSubscriber(modid = Bobquest.MODID)
+public final class EncounterService {
+    private static final int CHECK_EVERY_TICKS = 20;
+    /** Structures within this many chunks of a player are set up. */
+    private static final int CHUNK_RANGE = 3;
+    /** Added to guards' health and damage per distance step from spawn (see {@link Coins#distanceFactor}). */
+    public static final double HEALTH_PER_STEP = 0.35;
+    public static final double DAMAGE_PER_STEP = 0.2;
+    private static final int GUARD_LEASH = 14;
+    private static final int LEADER_LEASH = 8;
+    private static final int CLEARED_MESSAGE_RANGE = 64;
+
+    private static final String GUARD_TAG = Bobquest.MODID + ":guard";
+    private static final ResourceLocation HEALTH_ID = Bobquest.id("encounter_health");
+
+    private EncounterService() {
+    }
+
+    // ---- Finding and setting up places ----
+
+    @SubscribeEvent
+    static void onTick(PlayerTickEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % CHECK_EVERY_TICKS == 10 && !player.isSpectator()) {
+            check(player);
+        }
+    }
+
+    /** Sets up or refreshes every guarded place near the player. */
+    public static void check(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        if (Encounters.all().isEmpty()) {
+            return;
+        }
+        var structures = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        EncounterData data = EncounterData.get(level.getServer());
+        for (int dx = -CHUNK_RANGE; dx <= CHUNK_RANGE; dx++) {
+            for (int dz = -CHUNK_RANGE; dz <= CHUNK_RANGE; dz++) {
+                LevelChunk chunk = level.getChunkSource().getChunkNow(player.chunkPosition().x + dx, player.chunkPosition().z + dz);
+                if (chunk == null) {
+                    continue;
+                }
+                // Looking up a start can load its chunk, so walk over a copy.
+                for (var entry : List.copyOf(chunk.getAllReferences().entrySet())) {
+                    ResourceLocation id = structures.getKey(entry.getKey());
+                    ResourceLocation encounter = id == null ? null : Encounters.guarding(id);
+                    if (encounter == null) {
+                        continue;
+                    }
+                    for (long startChunk : entry.getValue().toLongArray()) {
+                        Place place = new Place(level.dimension(), id, startChunk);
+                        Site site = data.site(place);
+                        if (site != null) {
+                            refresh(level, site);
+                        } else {
+                            setUp(level, place, encounter, entry.getKey());
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static void setUp(ServerLevel level, Place place, ResourceLocation encounter, Structure structure) {
+        List<StructureStart> starts = new ArrayList<>();
+        level.structureManager().fillStartsForStructure(structure, LongSet.of(place.startChunk()), starts::add);
+        if (!starts.isEmpty()) {
+            setUp(level, place, encounter, starts.getFirst().getPieces().stream().map(StructurePiece::getBoundingBox).toList(),
+                    Coins.distanceFactor(level, starts.getFirst().getBoundingBox().getCenter()));
+        }
+    }
+
+    /**
+     * Puts an encounter's guards, leader and stash in a structure made of these boxes. Returns null when
+     * it must be tried again later: on peaceful, or while part of the structure isn't loaded.
+     */
+    public static Site setUp(ServerLevel level, Place place, ResourceLocation id, Collection<BoundingBox> pieces, double distanceFactor) {
+        Encounter encounter = Encounters.get(id);
+        if (encounter == null || pieces.isEmpty() || level.getDifficulty() == Difficulty.PEACEFUL || !loaded(level, pieces)) {
+            return null;
+        }
+        EncounterData data = EncounterData.get(level.getServer());
+        RandomSource random = level.getRandom();
+        Placement placement = place(level, new SpotFinder(level, pieces), encounter.leader().type());
+        if (placement == null) {
+            Bobquest.LOGGER.info("No room for {} at {}", id, place);
+            return data.add(place, id, Status.SKIPPED);
+        }
+        Site site = data.add(place, id, Status.GUARDED);
+        site.stash = placement.stash();
+        site.leaderPos = placement.leader();
+        site.leaderName = encounter.leaderNames().get(random.nextInt(encounter.leaderNames().size()));
+        level.setBlockAndUpdate(site.stash, ModBlocks.STASH.get().defaultBlockState()
+                .setValue(StashBlock.FACING, facing(placement, site.stash)));
+        spawnLeader(level, site, encounter, distanceFactor);
+
+        List<BlockPos> taken = new ArrayList<>(List.of(site.leaderPos, site.stash));
+        int count = encounter.guardCount(distanceFactor, random);
+        for (int i = 0; i < count; i++) {
+            Encounter.Fighter guard = encounter.pickGuard(random);
+            BlockPos pos = guardSpot(level, placement.spots(), taken, guard.type());
+            if (pos != null && spawn(level, guard, pos, distanceFactor, GUARD_LEASH, null) != null) {
+                taken.add(pos);
+            }
+        }
+        return site;
+    }
+
+    private static boolean loaded(ServerLevel level, Collection<BoundingBox> pieces) {
+        for (BoundingBox box : pieces) {
+            for (int x = (box.minX() - SpotFinder.MARGIN) >> 4; x <= (box.maxX() + SpotFinder.MARGIN) >> 4; x++) {
+                for (int z = (box.minZ() - SpotFinder.MARGIN) >> 4; z <= (box.maxZ() + SpotFinder.MARGIN) >> 4; z++) {
+                    if (level.getChunkSource().getChunkNow(x, z) == null) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    /** Where the stash and the leader go, and every spot still reachable with the stash in place. */
+    private record Placement(BlockPos stash, BlockPos leader, List<Spot> spots) {
+    }
+
+    /** The stash goes deep inside, under a roof and against a wall if possible, where it blocks nobody's way; the leader beside it. */
+    private static Placement place(ServerLevel level, SpotFinder finder, EntityType<?> leader) {
+        List<Spot> all = finder.find(null);
+        List<Spot> candidates = all.stream().filter(Spot::inside)
+                .sorted(Comparator.comparingInt((Spot s) -> stashScore(level, s)).reversed()).limit(8).toList();
+        Placement best = null;
+        for (Spot stash : candidates) {
+            List<Spot> left = finder.find(stash.pos());
+            BlockPos leaderPos = left.stream().map(Spot::pos)
+                    .filter(p -> p.distSqr(stash.pos()) >= 2 && fits(level, leader, p))
+                    .min(Comparator.comparingDouble(p -> p.distSqr(stash.pos()) + 8 * Mth.square(p.getY() - stash.pos().getY()))).orElse(null);
+            if (leaderPos != null && leaderPos.distSqr(stash.pos()) <= 100 && (best == null || left.size() > best.spots().size())) {
+                best = new Placement(stash.pos(), leaderPos, left);
+                if (left.size() >= all.size() * 0.95) {
+                    break;
+                }
+            }
+        }
+        return best;
+    }
+
+    private static int stashScore(ServerLevel level, Spot spot) {
+        int walls = 0;
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos wall = spot.pos().relative(side);
+            if (level.getBlockState(wall).isFaceSturdy(level, wall, side.getOpposite())) {
+                walls++;
+            }
+        }
+        // In the open, a long way in may only mean it is on top of something, like a tent.
+        boolean roofed = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spot.pos().getX(), spot.pos().getZ()) > spot.pos().getY();
+        int depth = !roofed ? Math.min(spot.steps(), 10) : 12 + 2 * Math.min(spot.steps(), 60);
+        return depth + (walls == 1 || walls == 2 ? 6 : 0);
+    }
+
+    /** The stash faces the first side someone can stand on. */
+    private static Direction facing(Placement placement, BlockPos stash) {
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            if (placement.spots().stream().anyMatch(s -> s.pos().equals(stash.relative(side)))) {
+                return side;
+            }
+        }
+        return Direction.NORTH;
+    }
+
+    /** A random spot with room for this mob, well apart from the others if it can be, and inside rather than around the edge. */
+    private static BlockPos guardSpot(ServerLevel level, List<Spot> spots, List<BlockPos> taken, EntityType<?> type) {
+        List<Spot> shuffled = new ArrayList<>(spots);
+        Collections.shuffle(shuffled, new java.util.Random(level.getRandom().nextLong()));
+        shuffled.sort(Comparator.comparing(s -> !s.inside()));
+        for (int apart : new int[] {5, 3, 1}) {
+            for (Spot spot : shuffled) {
+                if (taken.stream().allMatch(t -> t.distSqr(spot.pos()) >= apart * apart) && fits(level, type, spot.pos())) {
+                    return spot.pos();
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean fits(ServerLevel level, EntityType<?> type, BlockPos pos) {
+        return level.noCollision(type.getSpawnAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5));
+    }
+
+    // ---- The guards ----
+
+    private static void spawnLeader(ServerLevel level, Site site, Encounter encounter, double distanceFactor) {
+        Mob leader = spawn(level, encounter.leader(), site.leaderPos, distanceFactor, LEADER_LEASH, site.leaderName);
+        site.leader = leader == null ? null : leader.getUUID();
+        EncounterData.get(level.getServer()).setDirty();
+    }
+
+    private static Mob spawn(ServerLevel level, Encounter.Fighter fighter, BlockPos pos, double distanceFactor, int leash, String name) {
+        if (!(fighter.type().create(level) instanceof Mob mob)) {
+            Bobquest.LOGGER.error("Encounter fighter {} isn't a mob", EntityType.getKey(fighter.type()));
+            return null;
+        }
+        mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, level.getRandom().nextFloat() * 360, 0);
+        SpawnGroupData group = mob instanceof Zombie ? new Zombie.ZombieGroupData(false, false) : null;
+        EventHooks.finalizeMobSpawn(mob, level, level.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, group);
+        fighter.equipment().forEach((slot, item) -> {
+            ItemStack stack = new ItemStack(item);
+            if (slot == EquipmentSlot.HEAD) {
+                // A helmet keeps the undead from burning by day, so it must last, and then must not drop.
+                stack.set(DataComponents.UNBREAKABLE, new Unbreakable(false));
+                mob.setDropChance(slot, 0);
+            }
+            mob.setItemSlot(slot, stack);
+        });
+        mob.setCanPickUpLoot(false);
+        mob.setPersistenceRequired();
+        if (name != null) {
+            mob.setCustomName(Component.literal(name).withStyle(ChatFormatting.GOLD));
+            mob.setCustomNameVisible(true);
+        }
+        AttributeInstance health = mob.getAttribute(Attributes.MAX_HEALTH);
+        if (health != null) {
+            double multiplier = fighter.health() * (1 + HEALTH_PER_STEP * (distanceFactor - 1));
+            health.addOrReplacePermanentModifier(new AttributeModifier(HEALTH_ID, multiplier - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            mob.setHealth(mob.getMaxHealth());
+        }
+        CompoundTag guard = new CompoundTag();
+        guard.put("home", NbtUtils.writeBlockPos(pos));
+        guard.putInt("leash", leash);
+        guard.putDouble("damage", 1 + DAMAGE_PER_STEP * (distanceFactor - 1));
+        mob.getPersistentData().put(GUARD_TAG, guard);
+        return level.addFreshEntity(mob) ? mob : null;
+    }
+
+    public static boolean isGuard(Entity entity) {
+        return entity.getPersistentData().contains(GUARD_TAG);
+    }
+
+    /** Guards drift back to their posts; vanilla doesn't save that, so it is set again each time one loads. */
+    @SubscribeEvent
+    static void onJoin(EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide() && event.getEntity() instanceof PathfinderMob mob && isGuard(mob)) {
+            CompoundTag guard = mob.getPersistentData().getCompound(GUARD_TAG);
+            NbtUtils.readBlockPos(guard, "home").ifPresent(home -> {
+                mob.restrictTo(home, guard.getInt("leash"));
+                mob.goalSelector.addGoal(5, new MoveTowardsRestrictionGoal(mob, 1.0));
+            });
+        }
+    }
+
+    /** Covers arrows as well as melee, which an attack damage attribute wouldn't. */
+    @SubscribeEvent
+    static void onDamage(LivingIncomingDamageEvent event) {
+        Entity attacker = event.getSource().getEntity();
+        if (attacker != null && isGuard(attacker)) {
+            event.setAmount((float) (event.getAmount() * attacker.getPersistentData().getCompound(GUARD_TAG).getDouble("damage")));
+        }
+    }
+
+    // ---- Clearing ----
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    static void onDeath(LivingDeathEvent event) {
+        if (event.getEntity().level() instanceof ServerLevel level && isGuard(event.getEntity())) {
+            Site site = EncounterData.get(level.getServer()).ledBy(event.getEntity().getUUID());
+            if (site != null) {
+                clear(level, site);
+            }
+        }
+    }
+
+    /** A leader that vanishes without dying (the server went peaceful, or it turned into something else) is put back later. */
+    @SubscribeEvent
+    static void onLeave(EntityLeaveLevelEvent event) {
+        if (event.getLevel() instanceof ServerLevel level && event.getEntity().getRemovalReason() == Entity.RemovalReason.DISCARDED
+                && isGuard(event.getEntity())) {
+            EncounterData data = EncounterData.get(level.getServer());
+            Site site = data.ledBy(event.getEntity().getUUID());
+            if (site != null) {
+                site.leader = null;
+                data.setDirty();
+            }
+        }
+    }
+
+    private static void clear(ServerLevel level, Site site) {
+        site.status = Status.CLEARED;
+        site.leader = null;
+        EncounterData.get(level.getServer()).setDirty();
+        if (level.isLoaded(site.stash)) {
+            openBlock(level, site);
+        }
+        for (ServerPlayer player : level.players()) {
+            if (player.blockPosition().closerThan(site.stash, CLEARED_MESSAGE_RANGE)) {
+                player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 50, 20));
+                player.connection.send(new ClientboundSetSubtitleTextPacket(
+                        Component.translatable("bobquest.encounter.cleared").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)));
+                player.connection.send(new ClientboundSetTitleTextPacket(site.place.name().copy().withStyle(ChatFormatting.GREEN)));
+                player.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.MASTER, 0.5f, 1.2f);
+            }
+        }
+        Journal.syncAll(level.getServer());
+    }
+
+    /** Catches up on what couldn't happen while the place was unloaded. */
+    public static void refresh(ServerLevel level, Site site) {
+        if (!level.isLoaded(site.stash)) {
+            return;
+        }
+        if (site.status == Status.CLEARED) {
+            openBlock(level, site);
+        } else if (site.status == Status.GUARDED && site.leader == null && level.getDifficulty() != Difficulty.PEACEFUL) {
+            Encounter encounter = Encounters.get(site.encounter);
+            if (encounter != null && level.isLoaded(site.leaderPos)) {
+                spawnLeader(level, site, encounter, Coins.distanceFactor(level, site.stash));
+            }
+        }
+    }
+
+    private static void openBlock(ServerLevel level, Site site) {
+        BlockState state = level.getBlockState(site.stash);
+        if (state.is(ModBlocks.STASH.get()) && state.getValue(StashBlock.LOCKED)) {
+            level.setBlockAndUpdate(site.stash, state.setValue(StashBlock.LOCKED, false));
+            level.playSound(null, site.stash, SoundEvents.VAULT_OPEN_SHUTTER, SoundSource.BLOCKS, 1, 1);
+        }
+    }
+
+    // ---- The stash ----
+
+    /** This player's share of a cleared place's stash, rolled the first time they open it; null while it is sealed. */
+    public static SimpleContainer openShare(ServerLevel level, Site site, ServerPlayer player) {
+        if (site.status != Status.CLEARED) {
+            return null;
+        }
+        UUID id = player.getUUID();
+        SimpleContainer share = site.share(id);
+        Encounter encounter = Encounters.get(site.encounter);
+        if (share == null && encounter != null) {
+            share = site.addShare(id);
+            LootParams params = new LootParams.Builder(level)
+                    .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(site.stash))
+                    .withParameter(LootContextParams.THIS_ENTITY, player)
+                    .withLuck(player.getLuck())
+                    .create(LootContextParamSets.CHEST);
+            level.getServer().reloadableRegistries().getLootTable(encounter.lootAt(Coins.distanceFactor(level, site.stash)))
+                    .fill(share, params, level.getRandom().nextLong());
+        }
+        return share;
+    }
+}

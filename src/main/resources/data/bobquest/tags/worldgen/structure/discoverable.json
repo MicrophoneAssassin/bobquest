@@ -23,6 +23,7 @@
     "minecraft:fortress",
     "minecraft:bastion_remnant",
     "minecraft:end_city",
-    "#bobquest:generated_places"
+    "#bobquest:generated_places",
+    "#bobquest:other_mod_places"
   ]
 }

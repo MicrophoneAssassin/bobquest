@@ -291,7 +291,9 @@ public class JournalScreen extends BobquestScreen {
     private List<Row> rows() {
         List<Row> rows = new ArrayList<>();
         switch (tab) {
-            case PLACES -> state.places().forEach(p -> rows.add(new Row(Place.name(p.structure()), p.dimension(), p.x(), p.z(), "", SkillsScreen.WHITE)));
+            case PLACES -> state.places().forEach(p -> rows.add(new Row(
+                    p.cleared() ? Component.translatable("bobquest.screen.journal.cleared", Place.name(p.structure())) : Place.name(p.structure()),
+                    p.dimension(), p.x(), p.z(), "", p.cleared() ? 0xFF80E080 : SkillsScreen.WHITE)));
             case TOWNS -> state.towns().forEach(t -> rows.add(new Row(
                     Component.translatable("bobquest.screen.journal.town", t.name(), t.level()), t.dimension(), t.pos().getX(), t.pos().getZ(), "", SkillsScreen.WHITE)));
             case CASTLE -> {

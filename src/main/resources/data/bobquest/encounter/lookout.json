@@ -1,0 +1,41 @@
+{
+  "structures": [
+    "structory_towers:pillager_lookout"
+  ],
+  "guards": [
+    {
+      "type": "minecraft:pillager",
+      "weight": 4,
+      "equipment": {
+        "mainhand": "minecraft:crossbow"
+      }
+    },
+    {
+      "type": "minecraft:vindicator",
+      "weight": 1,
+      "equipment": {
+        "mainhand": "minecraft:iron_axe"
+      }
+    }
+  ],
+  "min_guards": 4,
+  "max_guards": 6,
+  "leader": {
+    "type": "minecraft:vindicator",
+    "health": 3.0,
+    "equipment": {
+      "mainhand": "minecraft:iron_axe"
+    }
+  },
+  "leader_names": [
+    "Captain Rusk",
+    "Captain Vane",
+    "Warden Grist",
+    "Captain Sallow"
+  ],
+  "loot": [
+    "bobquest:chests/stash_near",
+    "bobquest:chests/stash_mid",
+    "bobquest:chests/stash_far"
+  ]
+}

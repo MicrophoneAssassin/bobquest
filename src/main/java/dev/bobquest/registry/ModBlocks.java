@@ -103,6 +103,16 @@ public final class ModBlocks {
                     .sound(SoundType.ANVIL)
                     .noOcclusion()));
 
+    /** A guarded place's stash. Placed with its guards; unbreakable and without an item. */
+    public static final DeferredBlock<dev.bobquest.encounter.StashBlock> STASH = BLOCKS.register("stash",
+            () -> new dev.bobquest.encounter.StashBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(-1.0f, 3600000.0f)
+                    .noLootTable()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
+                    .sound(SoundType.WOOD)
+                    .noOcclusion()));
+
     /** The door of the castle treasury's shared vault. Comes with the treasury; unbreakable and without an item. */
     public static final DeferredBlock<dev.bobquest.castle.CastleVaultBlock> CASTLE_VAULT = BLOCKS.register("castle_vault",
             () -> new dev.bobquest.castle.CastleVaultBlock(BlockBehaviour.Properties.of()

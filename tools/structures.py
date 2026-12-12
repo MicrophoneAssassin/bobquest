@@ -10,6 +10,7 @@ For each structure in STRUCTURES it writes the worldgen files Minecraft needs:
   data/bobquest/worldgen/processor_list/<name>.json     biome palette, weathering, chest loot
 and also:
   data/bobquest/tags/worldgen/structure/generated_places.json  (part of bobquest:discoverable)
+  data/bobquest/tags/worldgen/structure/other_mod_places.json  (also part of it, all optional)
   assets/bobquest/lang/en_us.json                        (place names, merged in)
   docs/STRUCTURES.md                                     (how to build, and the list)
 
@@ -72,8 +73,11 @@ PALETTES = [
 #
 # exclusion: (structure set, chunks) keeps copies at least that far from that set's copies
 # (vanilla allows one set), e.g. ("minecraft:villages", 8).
+#
+# wild=False: no structure set, so it never generates in new chunks. The structure stays registered, so
+# worlds that already have copies still load, and /place structure still works.
 STRUCTURES = [
-    dict(name="ruined_watchtower", title="Ruined Watchtower",
+    dict(name="ruined_watchtower", title="Ruined Watchtower", wild=False,
          buildings=[("watchtower", 1)], weathering=(0.55, 0.95), max_slope=4,
          biomes="#minecraft:is_overworld", spacing=24, separation=8, terrain="beard_thin",
          palette=True, loot="bobquest:chests/ruins", exclusion=("minecraft:villages", 4), discoverable=True),
@@ -138,6 +142,59 @@ GENERATED = [
     dict(name="field", title="Field", loot=None,
          about="A fenced field of one crop, 7 or 9 wide, watered by a channel, with a gate at the front."),
 ]
+
+# Places from other mods that count as discoveries when that mod is installed, and their names. Each goes in
+# the tag as an optional entry, so nothing happens without the mod. Ids checked 2026-12-11 against
+# YUNG's Better Dungeons 5.1.4, Structory 1.3.14 and Structory: Towers 1.0.15 (their 1.21.1 releases).
+OTHER_MODS = {
+    "YUNG's Better Dungeons": {
+        "betterdungeons:small_dungeon": "Small Dungeon",
+        "betterdungeons:spider_dungeon": "Spider Cave",
+        "betterdungeons:skeleton_dungeon": "Catacombs",
+        "betterdungeons:zombie_dungeon": "Zombie Dungeon",
+        "betterdungeons:small_nether_dungeon": "Small Nether Dungeon",
+    },
+    "Structory": {
+        "structory:abandoned_camp": "Abandoned Camp",
+        "structory:abandoned_chapel": "Abandoned Chapel",
+        "structory:boat": "Moored Boat",
+        "structory:dense_forest_ruin": "Forest Ruin",
+        "structory:firetower": "Firetower",
+        "structory:graveyard": "Old Graveyard",
+        "structory:jungle_ruin": "Jungle Ruin",
+        "structory:northern_ruin": "Northern Ruin",
+        "structory:old_manor": "Old Manor",
+        "structory:outcast_villager_desert": "Desert Outcasts",
+        "structory:outcast_villager_grassy": "Outcast Settlement",
+        "structory:ruin_grassy": "Overgrown Ruin",
+        "structory:swamp_ruin": "Swamp Ruin",
+        "structory:taiga_ruin_surface": "Taiga Ruin",
+        "structory:taiga_ruin_underground": "Buried Taiga Ruin",
+    },
+    "Structory: Towers": {
+        "structory_towers:ancient_temple": "Ancient Temple",
+        "structory_towers:engineer_tower": "Engineer's Tower",
+        "structory_towers:farmer_outpost": "Farmer's Outpost",
+        "structory_towers:foraging_outpost": "Forager's Outpost",
+        "structory_towers:great_toadstool": "Great Toadstool",
+        "structory_towers:lighthouse": "Lighthouse",
+        "structory_towers:mirage_outpost": "Mirage Outpost",
+        "structory_towers:nomad_outpost": "Nomad Outpost",
+        "structory_towers:ocean_pillar": "Ocean Pillar",
+        "structory_towers:overgrown_mangrove": "Overgrown Mangrove",
+        "structory_towers:pillager_lookout": "Pillager Lookout",
+        "structory_towers:quarter_outpost": "Quarter Outpost",
+        "structory_towers:sacred_relic_temple": "Sacred Relic Temple",
+        "structory_towers:small_firetower": "Small Firetower",
+        "structory_towers:taiga_outpost": "Taiga Outpost",
+        "structory_towers:warped_greatsword": "Warped Greatsword",
+        "structory_towers:wizard_tower": "Wizard's Tower",
+        "structory_towers:nether/fortress_tower": "Fortress Tower",
+        "structory_towers:nether/strange_outpost": "Strange Outpost",
+        "structory_towers:nether/warped_outpost": "Warped Outpost",
+        "structory_towers:end/end_tower": "End Tower",
+    },
+}
 
 TERRAIN = {"beard_thin", "beard_box", "bury", "encapsulate", "none"}
 
@@ -251,8 +308,9 @@ def write_worldgen():
                      "salt": zlib.crc32(n.encode()) & 0x7FFFFFFF}
         if "exclusion" in s:
             placement["exclusion_zone"] = {"other_set": s["exclusion"][0], "chunk_count": s["exclusion"][1]}
-        write_json(DATA / f"worldgen/structure_set/{n}.json", {
-            "structures": [{"structure": f"bobquest:{n}", "weight": 1}], "placement": placement})
+        if s.get("wild", True):
+            write_json(DATA / f"worldgen/structure_set/{n}.json", {
+                "structures": [{"structure": f"bobquest:{n}", "weight": 1}], "placement": placement})
         if s.get("town"):
             write_json(DATA / f"worldgen/structure/{n}.json", {
                 "type": "bobquest:town",
@@ -316,14 +374,19 @@ def write_worldgen():
                    processors(dict(palette=True, weathering=None, loot=g["loot"])))
     write_json(DATA / "tags/worldgen/structure/generated_places.json",
                {"values": [f"bobquest:{s['name']}" for s in STRUCTURES if s["discoverable"]]})
+    write_json(DATA / "tags/worldgen/structure/other_mod_places.json",
+               {"values": [{"id": i, "required": False} for places in OTHER_MODS.values() for i in places]})
 
 
 def write_lang():
     path = ROOT / "src/main/resources/assets/bobquest/lang/en_us.json"
     lang = json.loads(path.read_text(encoding="utf-8"))
-    lang = {k: v for k, v in lang.items() if not k.startswith("place.bobquest.")}
+    others = {"place." + i.replace(":", "."): title for places in OTHER_MODS.values() for i, title in places.items()}
+    ours = ("place.bobquest.", *{k.rsplit(".", 1)[0] + "." for k in others})
+    lang = {k: v for k, v in lang.items() if not k.startswith(ours)}
     for s in STRUCTURES:
         lang[f"place.bobquest.{s['name']}"] = s["title"]
+    lang.update(others)
     path.write_text(json.dumps(lang, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
@@ -348,8 +411,7 @@ shared by its seed; the chat message has a clickable command to build it again. 
   chests and barrels from its loot table.
 
 GENERATED_TABLE
-In world generation, a place made of a generated building (the Ruined Watchtower and the Abandoned
-Homestead below) picks a building type, seed, facing and weathering for each copy, then checks the
+In world generation, a place made of a generated building (such as the Abandoned Homestead below) picks a building type, seed, facing and weathering for each copy, then checks the
 ground under the footprint: if it rises or falls more than the place's `max_slope`, or any of it is
 water, that copy is skipped. The building is built chunk by chunk as the world generates, with its
 door at ground level. Each place can also keep a distance from vanilla villages (its exclusion zone).
@@ -441,7 +503,8 @@ def write_doc():
         away = f"`{s['exclusion'][0]}` by {s['exclusion'][1]} chunks" if "exclusion" in s else "—"
         status = "generated town" if s.get("town") else "generated" if generated(s) else "placeholder build" if s["placeholder"] else "built by the group"
         biomes = ", ".join(f"`{b}`" for b in s["biomes"]) if isinstance(s["biomes"], list) else f"`{s['biomes']}`"
-        lines.append(f"| {s['title']} | {pieces} | {biomes} | {s['spacing']} (min {s['separation']}) | "
+        spacing = f"{s['spacing']} (min {s['separation']})" if s.get("wild", True) else "no longer generates"
+        lines.append(f"| {s['title']} | {pieces} | {biomes} | {spacing} | "
                      f"{weathering} | {loot} | {away} | {status} |\n")
     lines.append("\n## Special builds\n\nThese are placed by the mod's code rather than spread by world generation.\n\n")
     lines.append("| Build | File | Where | Loot | Status |\n|---|---|---|---|---|\n")
@@ -449,6 +512,12 @@ def write_doc():
         pieces = ", ".join(f"`{p}`" for p, _ in s["pieces"])
         status = "placeholder build" if s["placeholder"] else "built by the group"
         lines.append(f"| {s['title']} | {pieces} | {s['where']} | `{s['loot']}` | {status} |\n")
+    lines.append("\n## Places from other mods\n\nThese mods are optional and installed separately. With one installed, its places count as "
+                 "discoveries under these names, and its chests get coins.\n\n| Mod | Places |\n|---|---|\n")
+    for mod, places in OTHER_MODS.items():
+        lines.append(f"| {mod} | " + ", ".join(f"{title} (`{i}`)" for i, title in places.items()) + " |\n")
+    lines.append("\nSome of them, and any structure listed in a `data/<namespace>/encounter/` file, are also guarded: "
+                 "see `src/main/java/dev/bobquest/encounter/CLAUDE.md` for the file format.\n")
     (ROOT / "docs/STRUCTURES.md").write_text("".join(lines), encoding="utf-8")
 
 

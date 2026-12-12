@@ -1,0 +1,168 @@
+{
+  "values": [
+    {
+      "id": "betterdungeons:small_dungeon",
+      "required": false
+    },
+    {
+      "id": "betterdungeons:spider_dungeon",
+      "required": false
+    },
+    {
+      "id": "betterdungeons:skeleton_dungeon",
+      "required": false
+    },
+    {
+      "id": "betterdungeons:zombie_dungeon",
+      "required": false
+    },
+    {
+      "id": "betterdungeons:small_nether_dungeon",
+      "required": false
+    },
+    {
+      "id": "structory:abandoned_camp",
+      "required": false
+    },
+    {
+      "id": "structory:abandoned_chapel",
+      "required": false
+    },
+    {
+      "id": "structory:boat",
+      "required": false
+    },
+    {
+      "id": "structory:dense_forest_ruin",
+      "required": false
+    },
+    {
+      "id": "structory:firetower",
+      "required": false
+    },
+    {
+      "id": "structory:graveyard",
+      "required": false
+    },
+    {
+      "id": "structory:jungle_ruin",
+      "required": false
+    },
+    {
+      "id": "structory:northern_ruin",
+      "required": false
+    },
+    {
+      "id": "structory:old_manor",
+      "required": false
+    },
+    {
+      "id": "structory:outcast_villager_desert",
+      "required": false
+    },
+    {
+      "id": "structory:outcast_villager_grassy",
+      "required": false
+    },
+    {
+      "id": "structory:ruin_grassy",
+      "required": false
+    },
+    {
+      "id": "structory:swamp_ruin",
+      "required": false
+    },
+    {
+      "id": "structory:taiga_ruin_surface",
+      "required": false
+    },
+    {
+      "id": "structory:taiga_ruin_underground",
+      "required": false
+    },
+    {
+      "id": "structory_towers:ancient_temple",
+      "required": false
+    },
+    {
+      "id": "structory_towers:engineer_tower",
+      "required": false
+    },
+    {
+      "id": "structory_towers:farmer_outpost",
+      "required": false
+    },
+    {
+      "id": "structory_towers:foraging_outpost",
+      "required": false
+    },
+    {
+      "id": "structory_towers:great_toadstool",
+      "required": false
+    },
+    {
+      "id": "structory_towers:lighthouse",
+      "required": false
+    },
+    {
+      "id": "structory_towers:mirage_outpost",
+      "required": false
+    },
+    {
+      "id": "structory_towers:nomad_outpost",
+      "required": false
+    },
+    {
+      "id": "structory_towers:ocean_pillar",
+      "required": false
+    },
+    {
+      "id": "structory_towers:overgrown_mangrove",
+      "required": false
+    },
+    {
+      "id": "structory_towers:pillager_lookout",
+      "required": false
+    },
+    {
+      "id": "structory_towers:quarter_outpost",
+      "required": false
+    },
+    {
+      "id": "structory_towers:sacred_relic_temple",
+      "required": false
+    },
+    {
+      "id": "structory_towers:small_firetower",
+      "required": false
+    },
+    {
+      "id": "structory_towers:taiga_outpost",
+      "required": false
+    },
+    {
+      "id": "structory_towers:warped_greatsword",
+      "required": false
+    },
+    {
+      "id": "structory_towers:wizard_tower",
+      "required": false
+    },
+    {
+      "id": "structory_towers:nether/fortress_tower",
+      "required": false
+    },
+    {
+      "id": "structory_towers:nether/strange_outpost",
+      "required": false
+    },
+    {
+      "id": "structory_towers:nether/warped_outpost",
+      "required": false
+    },
+    {
+      "id": "structory_towers:end/end_tower",
+      "required": false
+    }
+  ]
+}

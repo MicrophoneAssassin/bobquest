@@ -8,6 +8,7 @@ import dev.bobquest.blessing.Blessing;
 import dev.bobquest.blessing.Blessings;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -18,7 +19,7 @@ import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.common.loot.LootModifier;
 
 /**
- * Adds coins to every generated chest (any loot table under {@code chests/}): between
+ * Adds coins to every generated chest (see {@link #isChest}): between
  * {@code min_copper} and {@code max_copper}, times the distance factor where the chest stands.
  * A player with the Fortune blessing who opens it gets more coins, and stackable items may come doubled.
  */
@@ -40,7 +41,8 @@ public class CoinLootModifier extends LootModifier {
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context) {
         Vec3 origin = context.getParamOrNull(LootContextParams.ORIGIN);
-        if (origin == null || !context.getQueriedLootTableId().getPath().startsWith("chests/")) {
+        if (origin == null || !isChest(context.getQueriedLootTableId())
+                || context.hasParam(LootContextParams.DAMAGE_SOURCE) || context.hasParam(LootContextParams.BLOCK_STATE)) {
             return loot;
         }
         boolean fortune = context.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof Player player
@@ -57,6 +59,15 @@ public class CoinLootModifier extends LootModifier {
         int amount = (int) Math.round(base * factor);
         loot.addAll(Coins.stacksFor(amount));
         return loot;
+    }
+
+    /**
+     * Whether a loot table is a generated chest's: any table with a {@code chests} folder (vanilla and most
+     * mods have it first, YUNG's has {@code <dungeon>/chests/}), and all of Structory's, which has no such folder.
+     */
+    public static boolean isChest(ResourceLocation table) {
+        return table.getPath().startsWith("chests/") || table.getPath().contains("/chests/")
+                || table.getNamespace().equals("structory") || table.getNamespace().equals("structory_towers");
     }
 
     @Override

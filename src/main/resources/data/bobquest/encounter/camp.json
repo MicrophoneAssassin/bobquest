@@ -1,0 +1,41 @@
+{
+  "structures": [
+    "structory:abandoned_camp"
+  ],
+  "guards": [
+    {
+      "type": "minecraft:pillager",
+      "weight": 3,
+      "equipment": {
+        "mainhand": "minecraft:crossbow"
+      }
+    },
+    {
+      "type": "minecraft:vindicator",
+      "weight": 1,
+      "equipment": {
+        "mainhand": "minecraft:iron_axe"
+      }
+    }
+  ],
+  "min_guards": 2,
+  "max_guards": 4,
+  "leader": {
+    "type": "minecraft:vindicator",
+    "health": 2.5,
+    "equipment": {
+      "mainhand": "minecraft:iron_axe"
+    }
+  },
+  "leader_names": [
+    "Scab Harrow",
+    "Lefty Crake",
+    "Black Maud",
+    "Tollman Pike"
+  ],
+  "loot": [
+    "bobquest:chests/stash_near",
+    "bobquest:chests/stash_mid",
+    "bobquest:chests/stash_far"
+  ]
+}

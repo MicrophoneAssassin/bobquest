@@ -1,0 +1,44 @@
+{
+  "structures": [
+    "structory:graveyard"
+  ],
+  "guards": [
+    {
+      "type": "minecraft:zombie",
+      "weight": 3,
+      "equipment": {
+        "head": "minecraft:leather_helmet"
+      }
+    },
+    {
+      "type": "minecraft:skeleton",
+      "weight": 3,
+      "equipment": {
+        "head": "minecraft:leather_helmet",
+        "mainhand": "minecraft:bow"
+      }
+    }
+  ],
+  "min_guards": 4,
+  "max_guards": 6,
+  "leader": {
+    "type": "minecraft:skeleton",
+    "health": 3.0,
+    "equipment": {
+      "head": "minecraft:golden_helmet",
+      "chest": "minecraft:chainmail_chestplate",
+      "mainhand": "minecraft:iron_sword"
+    }
+  },
+  "leader_names": [
+    "The Gravekeeper",
+    "Old Sexton Mould",
+    "Hollow Wick",
+    "Bonnet Marrow"
+  ],
+  "loot": [
+    "bobquest:chests/stash_near",
+    "bobquest:chests/stash_mid",
+    "bobquest:chests/stash_far"
+  ]
+}

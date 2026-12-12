@@ -6,6 +6,7 @@ import java.util.List;
 import dev.bobquest.Bobquest;
 import dev.bobquest.discovery.Discovery;
 import dev.bobquest.discovery.Place;
+import dev.bobquest.encounter.EncounterData;
 import dev.bobquest.journal.Travel;
 import dev.bobquest.journal.TravelPoint;
 import dev.bobquest.journal.Waystones;
@@ -33,8 +34,8 @@ public record JournalStatePayload(int open, String from, boolean canRename, List
     public static final int OPEN = 1;
     public static final JournalStatePayload EMPTY = new JournalStatePayload(SYNC, "", false, List.of(), List.of(), List.of());
 
-    /** A discovered place; its name comes from the structure id on the client. */
-    public record PlaceEntry(ResourceLocation structure, ResourceLocation dimension, int x, int z) {
+    /** A discovered place; its name comes from the structure id on the client. {@code cleared}: its guards' leader is dead. */
+    public record PlaceEntry(ResourceLocation structure, ResourceLocation dimension, int x, int z, boolean cleared) {
     }
 
     public record TownEntry(int id, String name, int level, int radius, ResourceLocation dimension, BlockPos pos) {
@@ -51,9 +52,10 @@ public record JournalStatePayload(int open, String from, boolean canRename, List
 
     public static JournalStatePayload of(ServerPlayer player, int open) {
         List<PlaceEntry> places = new ArrayList<>();
+        EncounterData encounters = EncounterData.get(player.server);
         for (Place place : Discovery.data(player).places()) {
             BlockPos pos = place.approximatePos();
-            places.add(new PlaceEntry(place.structure(), place.dimension().location(), pos.getX(), pos.getZ()));
+            places.add(new PlaceEntry(place.structure(), place.dimension().location(), pos.getX(), pos.getZ(), encounters.cleared(place)));
         }
         List<TownEntry> towns = new ArrayList<>();
         for (Town town : TownService.towns(player.server).all()) {
@@ -82,6 +84,7 @@ public record JournalStatePayload(int open, String from, boolean canRename, List
             buf.writeResourceLocation(p.dimension());
             buf.writeVarInt(p.x());
             buf.writeVarInt(p.z());
+            buf.writeBoolean(p.cleared());
         }
         buf.writeVarInt(s.towns.size());
         for (TownEntry t : s.towns) {
@@ -109,7 +112,7 @@ public record JournalStatePayload(int open, String from, boolean canRename, List
         int n = buf.readVarInt();
         List<PlaceEntry> places = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {
-            places.add(new PlaceEntry(buf.readResourceLocation(), buf.readResourceLocation(), buf.readVarInt(), buf.readVarInt()));
+            places.add(new PlaceEntry(buf.readResourceLocation(), buf.readResourceLocation(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean()));
         }
         n = buf.readVarInt();
         List<TownEntry> towns = new ArrayList<>(n);

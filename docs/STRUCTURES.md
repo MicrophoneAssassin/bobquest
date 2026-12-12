@@ -31,8 +31,7 @@ shared by its seed; the chat message has a clickable command to build it again. 
 | `well` | none | A 5 by 5 well for a town square: a stone rim round a water shaft, four posts and a roof. |
 | `field` | none | A fenced field of one crop, 7 or 9 wide, watered by a channel, with a gate at the front. |
 
-In world generation, a place made of a generated building (the Ruined Watchtower and the Abandoned
-Homestead below) picks a building type, seed, facing and weathering for each copy, then checks the
+In world generation, a place made of a generated building (such as the Abandoned Homestead below) picks a building type, seed, facing and weathering for each copy, then checks the
 ground under the footprint: if it rises or falls more than the place's `max_slope`, or any of it is
 water, that copy is skipped. The building is built chunk by chunk as the world generates, with its
 door at ground level. Each place can also keep a distance from vanilla villages (its exclusion zone).
@@ -118,7 +117,7 @@ this way any more: they are laid out by code, see Towns above.
 
 | Place | Builds | Biomes | Spacing (chunks) | Weathering | Loot | Keeps away from | Status |
 |---|---|---|---|---|---|---|---|
-| Ruined Watchtower | generated: `watchtower` | `#minecraft:is_overworld` | 24 (min 8) | 55%–95% | `bobquest:chests/ruins` | `minecraft:villages` by 4 chunks | generated |
+| Ruined Watchtower | generated: `watchtower` | `#minecraft:is_overworld` | no longer generates | 55%–95% | `bobquest:chests/ruins` | `minecraft:villages` by 4 chunks | generated |
 | Abandoned Homestead | generated: `cottage`, `house`, `longhouse` | `minecraft:plains`, `minecraft:sunflower_plains`, `minecraft:meadow`, `minecraft:forest`, `minecraft:flower_forest`, `minecraft:birch_forest`, `minecraft:savanna`, `minecraft:taiga`, `minecraft:snowy_plains`, `minecraft:cherry_grove`, `minecraft:dark_forest` | 28 (min 9) | 20%–75% | `bobquest:chests/hamlet` | `minecraft:villages` by 6 chunks | generated |
 | Wayside Shrine | generated: `shrine` | `#minecraft:is_overworld` | 20 (min 6) | 0%–40% | none | `minecraft:villages` by 3 chunks | generated |
 | Abandoned Hamlet | town: square, roads, buildings by role | `#minecraft:has_structure/village_plains`, `#minecraft:has_structure/village_savanna`, `#minecraft:has_structure/village_snowy`, `#minecraft:has_structure/village_taiga`, `#minecraft:has_structure/village_desert`, `minecraft:meadow`, `minecraft:forest`, `minecraft:birch_forest`, `minecraft:cherry_grove` | 36 (min 12) | 10%–50% | `bobquest:chests/hamlet` | `minecraft:villages` by 10 chunks | generated town |
@@ -130,3 +129,15 @@ These are placed by the mod's code rather than spread by world generation.
 | Build | File | Where | Loot | Status |
 |---|---|---|---|---|
 | Starter Tavern | `starter_tavern` | At spawn in each new world. New players, and players without a bed, start inside it. | `bobquest:chests/starter_tavern` | placeholder build |
+
+## Places from other mods
+
+These mods are optional and installed separately. With one installed, its places count as discoveries under these names, and its chests get coins.
+
+| Mod | Places |
+|---|---|
+| YUNG's Better Dungeons | Small Dungeon (`betterdungeons:small_dungeon`), Spider Cave (`betterdungeons:spider_dungeon`), Catacombs (`betterdungeons:skeleton_dungeon`), Zombie Dungeon (`betterdungeons:zombie_dungeon`), Small Nether Dungeon (`betterdungeons:small_nether_dungeon`) |
+| Structory | Abandoned Camp (`structory:abandoned_camp`), Abandoned Chapel (`structory:abandoned_chapel`), Moored Boat (`structory:boat`), Forest Ruin (`structory:dense_forest_ruin`), Firetower (`structory:firetower`), Old Graveyard (`structory:graveyard`), Jungle Ruin (`structory:jungle_ruin`), Northern Ruin (`structory:northern_ruin`), Old Manor (`structory:old_manor`), Desert Outcasts (`structory:outcast_villager_desert`), Outcast Settlement (`structory:outcast_villager_grassy`), Overgrown Ruin (`structory:ruin_grassy`), Swamp Ruin (`structory:swamp_ruin`), Taiga Ruin (`structory:taiga_ruin_surface`), Buried Taiga Ruin (`structory:taiga_ruin_underground`) |
+| Structory: Towers | Ancient Temple (`structory_towers:ancient_temple`), Engineer's Tower (`structory_towers:engineer_tower`), Farmer's Outpost (`structory_towers:farmer_outpost`), Forager's Outpost (`structory_towers:foraging_outpost`), Great Toadstool (`structory_towers:great_toadstool`), Lighthouse (`structory_towers:lighthouse`), Mirage Outpost (`structory_towers:mirage_outpost`), Nomad Outpost (`structory_towers:nomad_outpost`), Ocean Pillar (`structory_towers:ocean_pillar`), Overgrown Mangrove (`structory_towers:overgrown_mangrove`), Pillager Lookout (`structory_towers:pillager_lookout`), Quarter Outpost (`structory_towers:quarter_outpost`), Sacred Relic Temple (`structory_towers:sacred_relic_temple`), Small Firetower (`structory_towers:small_firetower`), Taiga Outpost (`structory_towers:taiga_outpost`), Warped Greatsword (`structory_towers:warped_greatsword`), Wizard's Tower (`structory_towers:wizard_tower`), Fortress Tower (`structory_towers:nether/fortress_tower`), Strange Outpost (`structory_towers:nether/strange_outpost`), Warped Outpost (`structory_towers:nether/warped_outpost`), End Tower (`structory_towers:end/end_tower`) |
+
+Some of them, and any structure listed in a `data/<namespace>/encounter/` file, are also guarded: see `src/main/java/dev/bobquest/encounter/CLAUDE.md` for the file format.
