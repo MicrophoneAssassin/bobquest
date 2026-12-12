@@ -6,7 +6,9 @@ A NeoForge mod for Minecraft 1.21.1 that adds RPG progression to vanilla: skills
 
 Design plan: https://claude.ai/artifact/EJcJthC91JSrahH1BfvGC3
 
-## Setup
+**Want to play?** The [install guide](docs/INSTALL.md) has step-by-step instructions and links to every mod file.
+
+## Setup for development
 
 - Java 21 (Temurin)
 - Mod id `bobquest`, package `dev.bobquest`
