@@ -1,0 +1,93 @@
+"""Builds the Bobquest modpack for the Modrinth App, Prism Launcher and other launchers that read .mrpack files.
+
+    .\\gradlew.bat build
+    python tools/modpack.py
+
+Writes build/modpack/Bobquest-<version>.mrpack. Other mods are only linked: the launcher downloads them from
+Modrinth, so their jars are never redistributed. Bobquest's own jar is inside the pack.
+
+MODS is the pack's mod list. Keep the versions the same as in docs/INSTALL.md and gradle.properties.
+"""
+import hashlib
+import json
+import sys
+import urllib.parse
+import urllib.request
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+API = "https://api.modrinth.com/v2/versions?ids="
+
+BOTH = {"client": "required", "server": "required"}
+CLIENT_OPTIONAL = {"client": "optional", "server": "unsupported"}
+
+# Modrinth version id (the last part of the version page's address), expected file name, who needs it.
+# Structure mods are needed on the client too, for single player.
+MODS = [
+    ("Gzh2DpBL", "irons_spellbooks-1.21.1-3.16.4.jar", BOTH),
+    ("LCz9eJnc", "irons_lib-1.21.1-2.1.1.jar", BOTH),
+    ("QEqpUJ1G", "geckolib-neoforge-1.21.1-4.7.5.1.jar", BOTH),
+    ("yohfFbgD", "curios-neoforge-9.5.1+1.21.1.jar", BOTH),
+    ("q60QWuOK", "player-animation-lib-forge-2.0.1+1.21.1.jar", BOTH),
+    ("D6aZn0Em", "YungsBetterDungeons-1.21.1-NeoForge-5.1.4.jar", BOTH),
+    ("2prKITKh", "YungsApi-1.21.1-NeoForge-5.1.9.jar", BOTH),
+    ("MXU49bpN", "Structory_1.21.x_v1.3.14.jar", BOTH),
+    ("lefqbuOP", "Structory_Towers_1.21.x_v1.0.15.jar", BOTH),
+    ("qolm27Hq", "journeymap-neoforge-1.21.1-6.0.11.jar", CLIENT_OPTIONAL),
+]
+
+
+def properties():
+    lines = (ROOT / "gradle.properties").read_text(encoding="utf-8").splitlines()
+    return dict(line.split("=", 1) for line in lines if "=" in line and not line.startswith("#"))
+
+
+def linked_files():
+    ids = json.dumps([version for version, _, _ in MODS])
+    request = urllib.request.Request(API + urllib.parse.quote(ids), headers={"User-Agent": "modpack-builder"})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        versions = {version["id"]: version for version in json.load(response)}
+    files = []
+    for version_id, name, env in MODS:
+        if version_id not in versions:
+            sys.exit(f"Modrinth has no version {version_id} ({name})")
+        file = next((f for f in versions[version_id]["files"] if f["filename"] == name), None)
+        if file is None:
+            sys.exit(f"Modrinth version {version_id} has no file called {name}")
+        files.append({
+            "path": f"mods/{name}",
+            "hashes": {"sha1": file["hashes"]["sha1"], "sha512": file["hashes"]["sha512"]},
+            "env": env,
+            "downloads": [file["url"]],
+            "fileSize": file["size"],
+        })
+    return files
+
+
+def main():
+    props = properties()
+    version = props["mod_version"]
+    jar = ROOT / "build" / "libs" / f"bobquest-{version}.jar"
+    if not jar.exists():
+        sys.exit(f"{jar} is missing: run gradlew build first")
+    index = {
+        "formatVersion": 1,
+        "game": "minecraft",
+        "versionId": version,
+        "name": "Bobquest",
+        "summary": "RPG skills, perks, magic, towns and exploration for a small group of friends.",
+        "files": linked_files(),
+        "dependencies": {"minecraft": props["minecraft_version"], "neoforge": props["neo_version"]},
+    }
+    out = ROOT / "build" / "modpack" / f"Bobquest-{version}.mrpack"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as pack:
+        pack.writestr("modrinth.index.json", json.dumps(index, indent=2))
+        pack.write(jar, f"overrides/mods/{jar.name}")
+    print(f"{out.relative_to(ROOT)}: {len(MODS)} linked mods and {jar.name}")
+    print(f"{jar.name} sha256 {hashlib.sha256(jar.read_bytes()).hexdigest()}")
+
+
+if __name__ == "__main__":
+    main()

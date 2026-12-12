@@ -4,6 +4,21 @@ Bobquest needs **Minecraft Java Edition 1.21.1** and **NeoForge 21.1.268 or newe
 
 Version 0.1.0 doesn't need the magic mods. Already have it? Go to [Updating from 0.1.0](#updating-from-010).
 
+## The easy way: the modpack
+
+The modpack sets up NeoForge, Bobquest, the magic mods, the four recommended exploration mods and JourneyMap for you.
+
+1. Install the [Modrinth App](https://modrinth.com/app) or [Prism Launcher](https://prismlauncher.org/), and sign in with your Minecraft account.
+2. Download `Bobquest-<version>.mrpack` from the [newest release](https://github.com/MicrophoneAssassin/bobquest/releases), under **Assets**. Don't unzip it.
+3. In the launcher, add a new instance and import that file.
+4. Start the instance.
+
+The pack gets its own game folder, so worlds you already have don't show up in it. To bring one along, copy its folder from `saves` in the old game folder to `saves` in the new one. The same goes for updating: import the new pack, then copy your worlds over.
+
+To join a server, its Bobquest and magic mods have to be the same versions as the pack's. The server itself still needs the files below; see [Running a server](#running-a-server).
+
+Installing by hand instead? Read on.
+
 ## Downloads
 
 Versions for other Minecraft releases won't work, so use the links below: they go straight to the right version.

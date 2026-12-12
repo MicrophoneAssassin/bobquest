@@ -11,6 +11,7 @@ Minecraft 1.21.1, NeoForge 21.1.268 (ModDevGradle), Java 21. Mod id `bobquest`, 
 python tools/perks.py              # regenerate PerkList.java, perk lang entries and docs/PERKS.md
 python tools/uniques.py            # redraw the unique items' textures and models
 python tools/structures.py         # regenerate worldgen JSON, place names and docs/STRUCTURES.md
+python tools/modpack.py            # after build: the .mrpack modpack in build/modpack; its mod list is in the script
 ```
 
 Minecraft sources for looking up vanilla code: `build/moddev/artifacts/neoforge-21.1.268-sources.jar`.
