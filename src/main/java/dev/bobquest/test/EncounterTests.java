@@ -115,7 +115,7 @@ public class EncounterTests {
             SimpleContainer mine = EncounterService.openShare(level, site, player);
             helper.assertFalse(mine.isEmpty(), "there is loot");
             helper.assertTrue(mine.getItems().stream().mapToInt(Coins::value).sum() > 0, "with coins");
-            ServerPlayer friend = helper.makeMockServerPlayerInLevel();
+            ServerPlayer friend = MockPlayers.join(helper);
             helper.assertFalse(friend.getUUID().equals(player.getUUID()), "two different players");
             mine.clearContent();
             helper.assertFalse(EncounterService.openShare(level, site, friend).isEmpty(), "a friend has their own share");
@@ -343,7 +343,7 @@ public class EncounterTests {
             oldReferences.put(touched, old);
         });
         Tower tower = new Tower(level, new Place(level.dimension(), WATCHTOWER, chunkPos.toLong()), piece, door);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.join(helper);
         try {
             chunk.setStartForStructure(structure, new StructureStart(structure, chunkPos, 0, new PiecesContainer(List.of(piece))));
             oldReferences.keySet().forEach(c -> c.addReferenceForStructure(structure, chunkPos.toLong()));

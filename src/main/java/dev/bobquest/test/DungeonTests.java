@@ -79,9 +79,9 @@ public class DungeonTests {
     @GameTest(template = "empty_camp", batch = "dungeonParty")
     public static void partyMembersInsideAreOfferedToo(GameTestHelper helper) {
         inDungeon(helper, (d, player) -> {
-            ServerPlayer friend = helper.makeMockServerPlayerInLevel();
-            ServerPlayer away = helper.makeMockServerPlayerInLevel();
-            ServerPlayer stranger = helper.makeMockServerPlayerInLevel();
+            ServerPlayer friend = MockPlayers.join(helper);
+            ServerPlayer away = MockPlayers.join(helper);
+            ServerPlayer stranger = MockPlayers.join(helper);
             try {
                 for (ServerPlayer member : new ServerPlayer[] {friend, away}) {
                     PartyService.invite(player, member);
@@ -156,8 +156,8 @@ public class DungeonTests {
     @GameTest(template = "empty_camp", batch = "dungeonUniques")
     public static void everyPlayerGetsOneRollForAUnique(GameTestHelper helper) {
         inDungeon(helper, (d, player) -> {
-            ServerPlayer friend = helper.makeMockServerPlayerInLevel();
-            ServerPlayer unlucky = helper.makeMockServerPlayerInLevel();
+            ServerPlayer friend = MockPlayers.join(helper);
+            ServerPlayer unlucky = MockPlayers.join(helper);
             try {
                 d.walkIn(player);
                 PerkSupport.forcedRolls = true;

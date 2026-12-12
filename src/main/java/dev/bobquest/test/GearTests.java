@@ -259,7 +259,7 @@ public class GearTests {
     }
 
     private static ServerPlayer player(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.join(helper);
         player.setGameMode(GameType.SURVIVAL);
         return player;
     }

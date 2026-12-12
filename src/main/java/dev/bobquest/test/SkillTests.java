@@ -170,7 +170,7 @@ public class SkillTests {
     // ---- Helpers ----
 
     private static ServerPlayer survivalPlayer(GameTestHelper helper, ItemStack mainHand) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.join(helper);
         player.setGameMode(GameType.SURVIVAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, mainHand);
         SkillService.data(player).reset();

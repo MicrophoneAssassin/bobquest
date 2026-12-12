@@ -174,8 +174,26 @@ KINDS = {
 # id fails silently: check ids against the mod's files. Checked 2026-12-11 against YUNG's Better Dungeons 5.1.4,
 # Structory 1.3.14 and Structory: Towers 1.0.15, and 2026-12-12 against Dungeons and Taverns 4.4.4 (the jar) and
 # Towns and Towers 1.13.11 (its source). Left out of Dungeons and Taverns: wells, deepslate_camp and
-# underground_house, too small or common for a title card. Towns and Towers' "exclusives" need biome mods.
+# underground_house, too small or common for a title card. Iron's Spells (required) was checked 2026-12-12
+# against 1.21.1-3.16.4. Towns and Towers' "exclusives" need biome mods.
 OTHER_MODS = {
+    "Iron's Spells 'n Spellbooks": {
+        "dungeons": {
+            "irons_spellbooks:ancient_battleground": "Legion Outpost",
+            "irons_spellbooks:catacombs": "Ancient Catacombs",
+            "irons_spellbooks:citadel": "The Citadel",
+            "irons_spellbooks:evoker_fort": "Evoker Fort",
+            "irons_spellbooks:ice_spider_den": "Ice Spider Den",
+        },
+        "towers": {
+            "irons_spellbooks:mountain_tower": "Mountain Tower",
+            "irons_spellbooks:pyromancer_tower": "Pyromancer's Tower",
+        },
+        None: {
+            "irons_spellbooks:impaled_icebreaker": "Impaled Icebreaker",
+            "irons_spellbooks:mangrove_hut": "Mangrove Hut",
+        },
+    },
     "YUNG's Better Dungeons": {
         "dungeons": {
             "betterdungeons:small_dungeon": "Small Dungeon",
@@ -742,7 +760,7 @@ def write_doc():
         pieces = ", ".join(f"`{p}`" for p, _ in s["pieces"])
         status = "placeholder build" if s["placeholder"] else "built by the group"
         lines.append(f"| {s['title']} | {pieces} | {s['where']} | `{s['loot']}` | {status} |\n")
-    lines.append("\n## Places from other mods\n\nThese mods are optional and installed separately. With one installed, its places count as "
+    lines.append("\n## Places from other mods\n\nBobquest needs Iron's Spells 'n Spellbooks; the others are optional. All are installed separately. With one installed, its places count as "
                  "discoveries under these names, and its chests get coins.\n\nThe kinds are structure tags (`#bobquest:dungeons` and so on), which also hold vanilla's and our own "
                  "places of that kind.\n\n| Mod | Kind | Places |\n|---|---|---|\n")
     for mod, kinds in OTHER_MODS.items():

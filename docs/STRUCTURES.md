@@ -134,12 +134,15 @@ These are placed by the mod's code rather than spread by world generation.
 
 ## Places from other mods
 
-These mods are optional and installed separately. With one installed, its places count as discoveries under these names, and its chests get coins.
+Bobquest needs Iron's Spells 'n Spellbooks; the others are optional. All are installed separately. With one installed, its places count as discoveries under these names, and its chests get coins.
 
 The kinds are structure tags (`#bobquest:dungeons` and so on), which also hold vanilla's and our own places of that kind.
 
 | Mod | Kind | Places |
 |---|---|---|
+| Iron's Spells 'n Spellbooks | `dungeons` | Legion Outpost (`irons_spellbooks:ancient_battleground`), Ancient Catacombs (`irons_spellbooks:catacombs`), The Citadel (`irons_spellbooks:citadel`), Evoker Fort (`irons_spellbooks:evoker_fort`), Ice Spider Den (`irons_spellbooks:ice_spider_den`) |
+| Iron's Spells 'n Spellbooks | `towers` | Mountain Tower (`irons_spellbooks:mountain_tower`), Pyromancer's Tower (`irons_spellbooks:pyromancer_tower`) |
+| Iron's Spells 'n Spellbooks | none | Impaled Icebreaker (`irons_spellbooks:impaled_icebreaker`), Mangrove Hut (`irons_spellbooks:mangrove_hut`) |
 | YUNG's Better Dungeons | `dungeons` | Small Dungeon (`betterdungeons:small_dungeon`), Spider Cave (`betterdungeons:spider_dungeon`), Catacombs (`betterdungeons:skeleton_dungeon`), Zombie Dungeon (`betterdungeons:zombie_dungeon`), Small Nether Dungeon (`betterdungeons:small_nether_dungeon`) |
 | Structory | `dungeons` | Old Graveyard (`structory:graveyard`) |
 | Structory | `towers` | Firetower (`structory:firetower`) |

@@ -170,7 +170,7 @@ public class CampTests {
             Map<Structure, StructureStart> oldStarts = new HashMap<>(chunk.getAllStarts());
             Map<Structure, LongSet> oldReferences = new HashMap<>();
             chunk.getAllReferences().forEach((s, refs) -> oldReferences.put(s, new LongOpenHashSet(refs)));
-            ServerPlayer player = helper.makeMockServerPlayerInLevel();
+            ServerPlayer player = MockPlayers.join(helper);
             AABB area = AABB.of(piece.getBoundingBox()).inflate(8);
             try {
                 chunk.setStartForStructure(structure, new StructureStart(structure, chunkPos, 0, new PiecesContainer(List.of(piece))));

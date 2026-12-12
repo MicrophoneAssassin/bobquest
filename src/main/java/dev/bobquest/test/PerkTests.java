@@ -241,7 +241,7 @@ public class PerkTests {
     // ---- Helpers ----
 
     private static ServerPlayer perkPlayer(GameTestHelper helper, ItemStack mainHand, String... perks) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.join(helper);
         player.setGameMode(GameType.SURVIVAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, mainHand);
         SkillData data = SkillService.data(player);
@@ -258,7 +258,7 @@ public class PerkTests {
 
     @GameTest(template = "empty")
     public static void screenUnlocksSpendPoints(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.join(helper);
         SkillData data = SkillService.data(player);
         var root = Perks.get(Skill.MINING, PerkSlot.ROOT);
         var next = Perks.get(Skill.MINING, PerkSlot.A1);

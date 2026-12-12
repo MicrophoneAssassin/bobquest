@@ -170,7 +170,7 @@ public class CraftingSkillTests {
     // ---- Helpers ----
 
     private static ServerPlayer perkPlayer(GameTestHelper helper, String... perks) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.join(helper);
         player.setGameMode(GameType.SURVIVAL);
         SkillData data = SkillService.data(player);
         data.reset();

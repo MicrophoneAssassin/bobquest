@@ -26,7 +26,7 @@ public class InventoryTests {
 
     @GameTest(template = "empty")
     public static void sortMergesAndOrdersChest(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.join(helper);
         player.setGameMode(GameType.SURVIVAL);
         player.getInventory().clearContent();
         player.getInventory().setItem(0, new ItemStack(Items.DIRT, 5));
@@ -56,7 +56,7 @@ public class InventoryTests {
 
     @GameTest(template = "empty")
     public static void bonusPointsAndFreeGrants(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.join(helper);
         SkillData data = SkillService.data(player);
         data.reset();
         data.addBonusPoints(3);
@@ -72,7 +72,7 @@ public class InventoryTests {
 
     @GameTest(template = "empty")
     public static void kitsFillTheInventory(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.join(helper);
         player.getInventory().clearContent();
         helper.assertValueEqual(TestingCommand.giveKit(player, "adventurer"), 13, "adventurer stacks");
         helper.assertTrue(player.getInventory().countItem(Items.IRON_SWORD) == 1, "iron sword");
@@ -85,8 +85,8 @@ public class InventoryTests {
 
     @GameTest(template = "empty")
     public static void ironKitCommandEquipsEveryone(GameTestHelper helper) {
-        ServerPlayer bare = helper.makeMockServerPlayerInLevel();
-        ServerPlayer armored = helper.makeMockServerPlayerInLevel();
+        ServerPlayer bare = MockPlayers.join(helper);
+        ServerPlayer armored = MockPlayers.join(helper);
         bare.getInventory().clearContent();
         armored.getInventory().clearContent();
         armored.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));

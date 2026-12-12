@@ -381,10 +381,11 @@ public final class SkillEvents {
 
     /**
      * The player and skill credited for hurting {@code target}: a sword or axe in melee, or an
-     * arrow they shot. Players and armor stands give no combat XP.
+     * arrow they shot. Players and armor stands give no combat XP, and spells none to these skills, whatever
+     * the caster holds.
      */
     private static Attacker attacker(DamageSource source, LivingEntity target) {
-        if (target instanceof Player || target instanceof ArmorStand
+        if (target instanceof Player || target instanceof ArmorStand || dev.bobquest.magic.Spells.isSpell(source)
                 || !(source.getEntity() instanceof ServerPlayer player) || !earnsXp(player)) {
             return null;
         }

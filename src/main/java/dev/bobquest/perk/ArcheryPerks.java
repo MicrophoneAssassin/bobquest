@@ -3,6 +3,7 @@ package dev.bobquest.perk;
 import java.util.Optional;
 
 import dev.bobquest.Bobquest;
+import dev.bobquest.magic.Spells;
 import dev.bobquest.skill.SkillService;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -123,7 +124,7 @@ public final class ArcheryPerks {
 
     @SubscribeEvent
     static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (!(event.getSource().getDirectEntity() instanceof AbstractArrow arrow)) {
+        if (!(event.getSource().getDirectEntity() instanceof AbstractArrow arrow) || Spells.isSpell(event.getSource())) {
             return;
         }
         ServerPlayer player = shooter(arrow);
@@ -166,7 +167,8 @@ public final class ArcheryPerks {
     /** Recovery: an arrow that hits a mob sometimes drops back to be picked up. */
     @SubscribeEvent
     static void onDamage(LivingDamageEvent.Post event) {
-        if (!(event.getSource().getDirectEntity() instanceof AbstractArrow arrow) || event.getEntity() instanceof Player) {
+        if (!(event.getSource().getDirectEntity() instanceof AbstractArrow arrow) || Spells.isSpell(event.getSource())
+                || event.getEntity() instanceof Player) {
             return;
         }
         ServerPlayer player = shooter(arrow);

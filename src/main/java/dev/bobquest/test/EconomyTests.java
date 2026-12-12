@@ -156,7 +156,7 @@ public class EconomyTests {
     // ---- Helpers ----
 
     private static ServerPlayer player(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.join(helper);
         player.setGameMode(GameType.SURVIVAL);
         player.getInventory().clearContent();
         return player;

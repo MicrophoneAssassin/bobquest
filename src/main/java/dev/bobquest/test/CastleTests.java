@@ -293,6 +293,9 @@ public class CastleTests {
         BlockState before = level.getBlockState(ground);
         helper.assertFalse(player.gameMode.destroyBlock(ground), "can't dig in the yard");
         helper.assertTrue(level.getBlockState(ground) == before, "the ground is untouched");
+        MagicTests.standOver(player, ground);
+        MagicTests.dig(player);
+        helper.assertTrue(level.getBlockState(ground) == before, "nor with a digging spell");
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT, 8));
         player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND,
                 new BlockHitResult(ground.north(2).getCenter(), Direction.UP, ground.north(2), false));

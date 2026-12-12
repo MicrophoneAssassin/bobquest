@@ -171,7 +171,7 @@ public class CombatPerkTests {
     // ---- Helpers ----
 
     private static ServerPlayer perkPlayer(GameTestHelper helper, Item weapon, String... perks) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.join(helper);
         player.setGameMode(GameType.SURVIVAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(weapon));
         SkillData data = SkillService.data(player);

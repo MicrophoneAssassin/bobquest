@@ -3,6 +3,14 @@
     "minecraft:pillager_outpost",
     "bobquest:ruined_watchtower",
     {
+      "id": "irons_spellbooks:mountain_tower",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:pyromancer_tower",
+      "required": false
+    },
+    {
       "id": "structory:firetower",
       "required": false
     },

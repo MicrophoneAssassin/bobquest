@@ -1,6 +1,42 @@
 {
   "values": [
     {
+      "id": "irons_spellbooks:ancient_battleground",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:catacombs",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:citadel",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:evoker_fort",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:ice_spider_den",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:mountain_tower",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:pyromancer_tower",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:impaled_icebreaker",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:mangrove_hut",
+      "required": false
+    },
+    {
       "id": "betterdungeons:small_dungeon",
       "required": false
     },

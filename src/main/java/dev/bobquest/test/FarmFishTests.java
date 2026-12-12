@@ -190,7 +190,7 @@ public class FarmFishTests {
     // ---- Helpers ----
 
     private static ServerPlayer perkPlayer(GameTestHelper helper, ItemStack mainHand, String... perks) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.join(helper);
         player.setGameMode(GameType.SURVIVAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, mainHand);
         SkillData data = SkillService.data(player);

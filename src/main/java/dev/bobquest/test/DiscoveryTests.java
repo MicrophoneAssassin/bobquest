@@ -33,7 +33,7 @@ public class DiscoveryTests {
 
     @GameTest(template = "empty")
     public static void enteringAStructureDiscoversItOnce(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.join(helper);
         inStructure(helper, player, BuiltinStructures.SWAMP_HUT, () -> {
             helper.assertTrue(Discovery.check(player), "first visit discovers the hut");
             helper.assertFalse(Discovery.check(player), "second visit does not");
@@ -46,7 +46,7 @@ public class DiscoveryTests {
 
     @GameTest(template = "empty")
     public static void smallStructuresAreNotPlaces(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.join(helper);
         inStructure(helper, player, BuiltinStructures.BURIED_TREASURE, () ->
                 helper.assertFalse(Discovery.check(player), "buried treasure isn't discoverable"));
         helper.assertTrue(Discovery.data(player).places().isEmpty(), "nothing recorded");
@@ -55,7 +55,7 @@ public class DiscoveryTests {
 
     @GameTest(template = "empty")
     public static void eachVillageIsItsOwnPlace(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.join(helper);
         ResourceLocation village = BuiltinStructures.VILLAGE_PLAINS.location();
         helper.assertTrue(Discovery.discover(player, new Place(Level.OVERWORLD, village, ChunkPos.asLong(0, 0))), "first village");
         helper.assertTrue(Discovery.discover(player, new Place(Level.OVERWORLD, village, ChunkPos.asLong(40, 0))), "second village");

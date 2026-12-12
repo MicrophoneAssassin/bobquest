@@ -3,6 +3,9 @@
   "entries": [
     "bobquest:bookworm",
     "bobquest:chest_coins",
-    "bobquest:found_gear"
+    "bobquest:found_gear",
+    "bobquest:magic_generic",
+    "bobquest:magic_good",
+    "bobquest:magic_treasure"
   ]
 }

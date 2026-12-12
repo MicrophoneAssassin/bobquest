@@ -1,6 +1,7 @@
 package dev.bobquest.gear;
 
 import dev.bobquest.Bobquest;
+import dev.bobquest.magic.Spells;
 import dev.bobquest.perk.SmithingPerks;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -49,9 +50,10 @@ public final class GearEvents {
         return weapon == null ? null : FoundGear.bonusOf(weapon);
     }
 
-    /** The weapon a player hit someone else with: the held one, or the bow an arrow came from. Null if it was no player. */
+    /** The weapon a player hit someone else with: the held one, or the bow an arrow came from. Null if it was no player, or a spell. */
     static ItemStack weapon(DamageSource source, LivingEntity target) {
-        if (!(source.getEntity() instanceof ServerPlayer player) || player == target || source.is(DamageTypes.THORNS)) {
+        if (!(source.getEntity() instanceof ServerPlayer player) || player == target || source.is(DamageTypes.THORNS)
+                || Spells.isSpell(source)) {
             return null;
         }
         return source.getWeaponItem();

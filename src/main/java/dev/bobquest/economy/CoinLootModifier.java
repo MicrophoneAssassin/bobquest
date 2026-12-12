@@ -6,11 +6,13 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import dev.bobquest.blessing.Blessing;
 import dev.bobquest.blessing.Blessings;
+import io.redspace.ironsspellbooks.IronsSpellbooks;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DecoratedPotBlock;
 import net.minecraft.world.level.block.DispenserBlock;
@@ -64,7 +66,8 @@ public class CoinLootModifier extends LootModifier {
 
     /**
      * Whether this loot is for a generated chest. Pots and dispensers can use a chest's loot table too, but a coin
-     * could push out the one item a pot holds, and a dispenser would shoot it.
+     * could push out the one item a pot holds, and a dispenser would shoot it. Iron's Spells builds bookshelves and
+     * stores out of barrels, over a hundred in its citadel alone, so there only the chests count.
      */
     public static boolean fillsChest(LootContext context) {
         Vec3 origin = context.getParamOrNull(LootContextParams.ORIGIN);
@@ -73,6 +76,9 @@ public class CoinLootModifier extends LootModifier {
             return false;
         }
         Block block = context.getLevel().getBlockState(BlockPos.containing(origin)).getBlock();
+        if (block instanceof BarrelBlock && context.getQueriedLootTableId().getNamespace().equals(IronsSpellbooks.MODID)) {
+            return false;
+        }
         return !(block instanceof DecoratedPotBlock || block instanceof DispenserBlock);
     }
 

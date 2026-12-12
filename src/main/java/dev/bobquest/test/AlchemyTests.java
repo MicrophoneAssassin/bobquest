@@ -258,7 +258,7 @@ public class AlchemyTests {
     // ---- Helpers ----
 
     private static ServerPlayer alchemist(GameTestHelper helper, String... perks) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.join(helper);
         player.setGameMode(GameType.SURVIVAL);
         SkillData data = SkillService.data(player);
         data.reset();

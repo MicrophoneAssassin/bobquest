@@ -31,6 +31,23 @@ repositories {
     maven { url "https://jm.gserv.me/repository/maven-public/" }
     // squaremap's API (optional web map integration).
     mavenCentral()
+    // Iron's Spells 'n Spellbooks (required) and the four mods it needs.
+    exclusiveContent {
+        forRepository { maven { url "https://code.redspace.io/releases" } }
+        filter { includeGroup "io.redspace" }
+    }
+    exclusiveContent {
+        forRepository { maven { url "https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/" } }
+        filter { includeGroup "software.bernie.geckolib" }
+    }
+    exclusiveContent {
+        forRepository { maven { url "https://maven.theillusivec4.top/" } }
+        filter { includeGroup "top.theillusivec4.curios" }
+    }
+    exclusiveContent {
+        forRepository { maven { url "https://maven.kosmx.dev/" } }
+        filter { includeGroup "dev.kosmx.player-anim" }
+    }
 }
 
 base {
@@ -123,6 +140,13 @@ dependencies {
     compileOnly "info.journeymap:journeymap-api-neoforge:2.0.0-1.21.1-SNAPSHOT"
     compileOnly "xyz.jpenilla:squaremap-api:1.3.2"
 
+    // Magic: required at runtime, but not bundled; players install these themselves (docs/INSTALL.md).
+    implementation "io.redspace:irons_spellbooks:${irons_spells_version}"
+    implementation "io.redspace:irons_lib:${irons_lib_version}"
+    implementation "top.theillusivec4.curios:curios-neoforge:${curios_version}"
+    runtimeOnly "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+    runtimeOnly "dev.kosmx.player-anim:player-animation-lib-forge:${player_animator_version}"
+
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
@@ -158,6 +182,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_name               : mod_name,
             mod_license            : mod_license,
             mod_version            : mod_version,
+            irons_spells_version   : irons_spells_version,
     ]
     inputs.properties replaceProperties
     expand replaceProperties

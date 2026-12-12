@@ -78,6 +78,18 @@ The **cooking pot** is crafted from 7 copper ingots in a cauldron shape. Put it 
 
 Some vanilla foods give smaller buffs too: mushroom stew, beetroot soup, rabbit stew, pumpkin pie, cookies and cooked salmon. You can have one meal buff at a time (two with Master Chef). A new one replaces the oldest. Recipes are in `data/bobquest/recipe/` and buffs in `data/bobquest/data_maps/item/meal_buff.json`, and both can be changed by datapack. The meal icons are placeholder art.
 
+## Magic
+
+Spells come from [Iron's Spells 'n Spellbooks](https://modrinth.com/mod/irons-spells-n-spellbooks), which Bobquest needs (see the [install guide](docs/INSTALL.md)). Find scrolls, put them in a spellbook at an inscription table, pick a spell with the wheel (**R**) and cast it with **V** or by right-clicking with a staff. Spells use mana, which comes back by itself.
+
+What Bobquest changes:
+
+- Party members' harmful spells don't hurt, push or curse each other. Healing circles work on everyone.
+- Iron's places count as discoveries. Their chests get Bobquest coins, gear qualities and extra loot; their barrels, which are mostly bookshelves, don't.
+- Scrolls and other magic finds also turn up in Bobquest's ruins, bandit camps, alchemists' houses and stashes, and in the extra loot of dangerous places.
+- Spells don't train Blades, Axes or Archery or set off those skills' perks, whatever you hold. Two magic skills, Sorcery and Mending, are planned.
+- Digging spells can't change the castle.
+
 ## Parties
 
 Everyone who logs in joins the same party, and a player who hasn't picked a role yet is asked for one. If you leave or are removed, you stay out until you accept an invite. In a world that already has parties, the biggest one becomes the shared party and other parties stay as they are. Server owners can turn this off with `autoJoinParty` in `config/bobquest-common.toml`.

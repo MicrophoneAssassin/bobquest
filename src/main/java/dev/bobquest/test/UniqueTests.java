@@ -381,7 +381,7 @@ public class UniqueTests {
 
     /** A survival player holding the unique, or nothing for null. */
     private static ServerPlayer player(GameTestHelper helper, Unique unique) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.join(helper);
         player.setGameMode(GameType.SURVIVAL);
         if (unique != null) {
             player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(unique.item()));

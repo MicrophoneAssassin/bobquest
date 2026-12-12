@@ -258,7 +258,7 @@ public class PartyTests {
     // ---- Helpers ----
 
     static ServerPlayer player(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = MockPlayers.join(helper);
         player.setGameMode(GameType.SURVIVAL);
         SkillService.data(player).reset();
         return player;

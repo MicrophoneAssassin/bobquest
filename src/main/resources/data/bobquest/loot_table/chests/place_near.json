@@ -4,6 +4,7 @@
     {
       "rolls": 1,
       "entries": [
+        {"type": "minecraft:item", "name": "irons_spellbooks:scroll", "weight": 5, "functions": [{"function": "irons_spellbooks:randomize_spell", "quality": {"type": "minecraft:uniform", "min": 0.0, "max": 0.3}}]},
         {"type": "minecraft:item", "name": "minecraft:iron_ingot", "weight": 5, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 4}}]},
         {"type": "minecraft:item", "name": "minecraft:gold_ingot", "weight": 4, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 4}}]},
         {"type": "minecraft:item", "name": "minecraft:emerald", "weight": 3, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}}]},

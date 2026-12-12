@@ -1,6 +1,6 @@
 # Installing Bobquest
 
-Bobquest needs **Minecraft Java Edition 1.21.1** and **NeoForge 21.1.268 or newer** (a 21.1 version). Everything else on this page is optional.
+Bobquest needs **Minecraft Java Edition 1.21.1** and **NeoForge 21.1.268 or newer** (a 21.1 version). Versions after 0.1.0 also need Iron's Spells 'n Spellbooks, which adds the magic, and the four small mods it uses. Everything else on this page is optional.
 
 ## Downloads
 
@@ -12,6 +12,11 @@ Versions for other Minecraft releases won't work, so use the links below: they g
 |---|---|
 | [NeoForge 21.1.268](https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.268/neoforge-21.1.268-installer.jar) | `neoforge-21.1.268-installer.jar` |
 | [Bobquest](https://github.com/MicrophoneAssassin/bobquest/releases) (newest release at the top, under **Assets**) | `bobquest-<version>.jar` |
+| [Iron's Spells 'n Spellbooks 1.21.1-3.16.4](https://modrinth.com/mod/irons-spells-n-spellbooks/version/Gzh2DpBL) | `irons_spellbooks-1.21.1-3.16.4.jar` |
+| [Iron's Lib 1.21.1-2.1.1](https://modrinth.com/mod/irons-lib/version/LCz9eJnc) | `irons_lib-1.21.1-2.1.1.jar` |
+| [GeckoLib 4.7.5.1](https://modrinth.com/mod/geckolib/version/QEqpUJ1G) | `geckolib-neoforge-1.21.1-4.7.5.1.jar` |
+| [Curios API 9.5.1](https://modrinth.com/mod/curios/version/yohfFbgD) | `curios-neoforge-9.5.1+1.21.1.jar` |
+| [playerAnimator 2.0.1](https://modrinth.com/mod/playeranimator/version/q60QWuOK) | `player-animation-lib-forge-2.0.1+1.21.1.jar` |
 
 **Recommended: more places to explore**
 
@@ -34,12 +39,13 @@ Versions for other Minecraft releases won't work, so use the links below: they g
 | Mod | Single player | Joining a server | The server |
 |---|---|---|---|
 | Bobquest | Yes | Yes | Yes |
+| Iron's Spells, Iron's Lib, GeckoLib, Curios and playerAnimator | Yes | Yes | Yes |
 | YUNG's Better Dungeons and YUNG's API | Optional | No | Optional |
 | Structory and Structory: Towers | Optional | No | Optional |
 | JourneyMap | Optional | Optional | No |
 | squaremap | No | No | Optional |
 
-Everyone on a server needs the same Bobquest version as the server.
+Everyone on a server needs the same versions of Bobquest and the magic mods as the server.
 
 ## Playing (Windows)
 
@@ -47,7 +53,7 @@ Everyone on a server needs the same Bobquest version as the server.
 2. Run Minecraft 1.21.1 once from the normal launcher, then close the game and the launcher.
 3. Double-click the NeoForge installer, choose **Install client** and press the button to go ahead.
 4. Press Win+R, type `%APPDATA%\.minecraft` and press Enter. Make a folder called `mods` there if there isn't one.
-5. Put the Bobquest jar and any other mods you picked in `mods`. Don't unzip them.
+5. Put the Bobquest jar, the five magic mods and any other mods you picked in `mods`. Don't unzip them.
 6. Open the launcher, pick the **NeoForge** profile next to the Play button and press Play.
 
 To check that it worked, join a world and press **K**: the skills screen should open.
@@ -77,6 +83,6 @@ New places, from Bobquest or the other mods, only show up in parts of the world 
 
 ## If something goes wrong
 
-- **The game says a mod is missing or needs another version:** check that the files match the ones above. The usual causes are YUNG's Better Dungeons without YUNG's API, or a file made for another Minecraft version.
+- **The game says a mod is missing or needs another version:** check that the files match the ones above. The usual causes are one of the five magic mods missing, YUNG's Better Dungeons without YUNG's API, or a file made for another Minecraft version.
 - **You can't join the server:** your Bobquest version probably isn't the server's.
 - **K does nothing:** check that you started the **NeoForge** profile, and that no other mod uses the same key (Options > Controls > Key Binds).

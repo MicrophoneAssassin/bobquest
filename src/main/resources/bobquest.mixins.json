@@ -8,7 +8,10 @@
     "EnchantmentMenuMixin",
     "FireBlockMixin",
     "PlayerMixin",
-    "SmithingMenuMixin"
+    "SmithingMenuMixin",
+    "magic.AcidOrbMixin",
+    "magic.AoeEntityMixin",
+    "magic.DamageSourcesMixin"
   ],
   "client": [
     "AnvilScreenMixin",
