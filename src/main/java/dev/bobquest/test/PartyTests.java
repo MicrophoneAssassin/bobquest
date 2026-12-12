@@ -2,18 +2,22 @@ package dev.bobquest.test;
 
 import dev.bobquest.Bobquest;
 import dev.bobquest.Config;
+import dev.bobquest.network.PingActionPayload;
+import dev.bobquest.network.PingPayload;
 import dev.bobquest.party.Parties;
 import dev.bobquest.party.Parties.Party;
 import dev.bobquest.party.PartyBuffs;
 import dev.bobquest.party.PartyCompass;
 import dev.bobquest.party.PartyRole;
 import dev.bobquest.party.PartyService;
+import dev.bobquest.party.Pings;
 import dev.bobquest.skill.Skill;
 import dev.bobquest.skill.SkillService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
@@ -22,6 +26,7 @@ import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -159,6 +164,99 @@ public class PartyTests {
         helper.assertValueEqual(PartyCompass.turn(170, -170), 20f, "the short way round");
         helper.assertValueEqual(PartyCompass.turn(720 + 90, 45), -45f, "yaw can be any number of turns");
         helper.succeed();
+    }
+
+    // ---- Pings ----
+
+    @GameTest(template = "empty")
+    public static void pingsNeedAPartyAndWaitBetween(GameTestHelper helper) {
+        ServerPlayer a = player(helper);
+        ServerPlayer b = player(helper);
+        place(helper, a, new Vec3(1.5, 1, 1.5));
+        helper.setBlock(SPOT, Blocks.INFESTED_STONE);
+        helper.assertTrue(Pings.ping(a, blockPing(helper, SPOT)) == null, "not without a party");
+        party(a, b);
+        PingPayload ping = Pings.ping(a, blockPing(helper, SPOT));
+        helper.assertTrue(ping != null, "pinged");
+        helper.assertValueEqual(ping.owner(), a.getUUID(), "by a");
+        helper.assertValueEqual(ping.label(), Blocks.STONE.getName(), "silverfish stay secret");
+        helper.assertTrue(Pings.ping(a, blockPing(helper, SPOT)) == null, "not twice at once");
+        helper.runAfterDelay(11, () -> {
+            helper.assertTrue(Pings.ping(a, blockPing(helper, SPOT)) != null, "again a moment later");
+            disband(a, b);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void pingsRefuseBadTargets(GameTestHelper helper) {
+        ServerPlayer a = player(helper);
+        ServerPlayer b = player(helper);
+        party(a, b);
+        place(helper, a, new Vec3(1.5, 1, 1.5));
+        helper.setBlock(SPOT, Blocks.STONE);
+        BlockPos block = helper.absolutePos(SPOT);
+        int none = PingActionPayload.NO_ENTITY;
+        helper.assertTrue(Pings.ping(a, blockPing(helper, SPOT.above())) == null, "air");
+        helper.assertTrue(Pings.ping(a, new PingActionPayload(none, block, block.getCenter().add(5, 0, 0))) == null, "a point off the block");
+        helper.assertTrue(Pings.ping(a, new PingActionPayload(none, block, new Vec3(Double.NaN, 0, 0))) == null, "not a number");
+        helper.assertTrue(Pings.ping(a, blockPing(helper, SPOT.east(400))) == null, "too far");
+        helper.assertTrue(Pings.ping(a, entityPing(a.getId())) == null, "themself");
+        helper.assertTrue(Pings.ping(a, entityPing(Integer.MAX_VALUE)) == null, "no such entity");
+        helper.assertTrue(Pings.ping(a, blockPing(helper, SPOT)) != null, "refused pings don't use up the wait");
+        disband(a, b);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void pingsNameMobsAndItems(GameTestHelper helper) {
+        ServerPlayer a = player(helper);
+        ServerPlayer b = player(helper);
+        ServerPlayer c = player(helper);
+        party(a, b, c);
+        for (ServerPlayer p : new ServerPlayer[] {a, b, c}) {
+            place(helper, p, new Vec3(1.5, 1, 1.5));
+        }
+        var zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, SPOT);
+        var pig = helper.spawnWithNoFreeWill(EntityType.PIG, SPOT);
+        var item = helper.spawnItem(Items.DIAMOND, 2.5f, 1, 2.5f);
+        item.getItem().setCount(3);
+        PingPayload danger = Pings.ping(a, entityPing(zombie.getId()));
+        helper.assertTrue(danger.hostile(), "zombies are hostile");
+        helper.assertValueEqual(danger.entity(), zombie.getId(), "follows the zombie");
+        helper.assertFalse(Pings.ping(b, entityPing(pig.getId())).hostile(), "pigs aren't");
+        PingPayload loot = Pings.ping(c, entityPing(item.getId()));
+        helper.assertTrue(loot.label().getContents() instanceof TranslatableContents text
+                && text.getKey().equals("bobquest.ping.items") && text.getArgs()[1].equals(3), "says how many items");
+        disband(a, b, c);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void pingsReachPartyMembersNearby(GameTestHelper helper) {
+        ServerPlayer a = player(helper);
+        ServerPlayer near = player(helper);
+        ServerPlayer far = player(helper);
+        ServerPlayer stranger = player(helper);
+        party(a, near, far);
+        place(helper, a, new Vec3(1.5, 1, 1.5));
+        place(helper, near, new Vec3(1.5, 1, 101.5));
+        place(helper, far, new Vec3(1.5, 1, 301.5));
+        place(helper, stranger, new Vec3(1.5, 1, 1.5));
+        var to = Pings.receivers(a);
+        helper.assertTrue(to.contains(a) && to.contains(near), "the player and a member 100 blocks away");
+        helper.assertValueEqual(to.size(), 2, "not a member 300 blocks away or a stranger");
+        disband(a, near, far);
+        helper.succeed();
+    }
+
+    private static PingActionPayload blockPing(GameTestHelper helper, BlockPos relative) {
+        BlockPos pos = helper.absolutePos(relative);
+        return new PingActionPayload(PingActionPayload.NO_ENTITY, pos, pos.getCenter());
+    }
+
+    private static PingActionPayload entityPing(int id) {
+        return new PingActionPayload(id, BlockPos.ZERO, Vec3.ZERO);
     }
 
     // ---- Shared kill XP ----

@@ -81,6 +81,12 @@ public final class PartyNameplates {
             return;
         }
         Vec3 pos = player.getPosition(partialTick).add(tag).add(0, HEIGHT, 0).subtract(event.getCamera().getPosition());
+        // A nickname keeps its own gold; the role color only fills in where the name has none.
+        drawText(player.getDisplayName(), -minecraft.font.lineHeight, color, facingCamera(event, pos), buffers);
+    }
+
+    /** A pose for text at a point relative to the camera, facing it, that stays readable far away. */
+    static PoseStack facingCamera(RenderLevelStageEvent event, Vec3 pos) {
         float scale = SCALE * (float) Math.max(1, pos.length() / FULL_SIZE_DISTANCE);
 
         PoseStack pose = new PoseStack();
@@ -88,18 +94,20 @@ public final class PartyNameplates {
         pose.translate(pos.x, pos.y, pos.z);
         pose.mulPose(event.getCamera().rotation());
         pose.scale(scale, -scale, scale);
+        return pose;
+    }
 
-        // A nickname keeps its own gold; the role color only fills in where the name has none.
-        Component name = player.getDisplayName();
+    /** One centered line of text on a dark background, through walls. */
+    static void drawText(Component text, float y, int color, PoseStack pose, MultiBufferSource.BufferSource buffers) {
+        Minecraft minecraft = Minecraft.getInstance();
         Font font = minecraft.font;
-        float x = -font.width(name) / 2F;
-        float y = -font.lineHeight;
+        float x = -font.width(text) / 2F;
         int background = (int) (minecraft.options.getBackgroundOpacity(0.25F) * 255) << 24;
         // The background covers its own text, so the readable text goes on top in a second pass. Each pass
         // is sent off by itself, because see-through text is sorted by distance within a batch.
-        font.drawInBatch(name, x, y, FAINT, false, pose.last().pose(), buffers, Font.DisplayMode.SEE_THROUGH, background, LightTexture.FULL_BRIGHT);
+        font.drawInBatch(text, x, y, FAINT, false, pose.last().pose(), buffers, Font.DisplayMode.SEE_THROUGH, background, LightTexture.FULL_BRIGHT);
         buffers.endBatch();
-        font.drawInBatch(name, x, y, color, false, pose.last().pose(), buffers, Font.DisplayMode.SEE_THROUGH, 0, LightTexture.FULL_BRIGHT);
+        font.drawInBatch(text, x, y, color, false, pose.last().pose(), buffers, Font.DisplayMode.SEE_THROUGH, 0, LightTexture.FULL_BRIGHT);
         buffers.endBatch();
     }
 }

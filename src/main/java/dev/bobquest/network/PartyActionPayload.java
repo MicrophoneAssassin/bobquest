@@ -50,7 +50,7 @@ public record PartyActionPayload(Action action, UUID target, int role) implement
         return TYPE;
     }
 
-    /** Registers the party payloads. */
+    /** Registers the party payloads, pings included. */
     public static void register(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("1");
         registrar.playToServer(TYPE, STREAM_CODEC, PartyActionPayload::handle);
@@ -58,6 +58,8 @@ public record PartyActionPayload(Action action, UUID target, int role) implement
                 (state, context) -> PartyStatePayload.latest = state);
         registrar.playToClient(PartyPositionsPayload.TYPE, PartyPositionsPayload.STREAM_CODEC,
                 (positions, context) -> PartyPositionsPayload.latest = positions);
+        registrar.playToServer(PingActionPayload.TYPE, PingActionPayload.STREAM_CODEC, PingActionPayload::handle);
+        registrar.playToClient(PingPayload.TYPE, PingPayload.STREAM_CODEC, (ping, context) -> ping.show());
     }
 
     private static void handle(PartyActionPayload payload, IPayloadContext context) {

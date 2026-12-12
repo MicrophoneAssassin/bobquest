@@ -14,7 +14,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 
-/** The keys that open the skills screen (K), the party screen (O) and the journal (J); all can be changed in Controls. */
+/** The keys that open the skills screen (K), the party screen (O) and the journal (J), and the one that pings (Z); all can be changed in Controls. */
 public final class SkillKeys {
     public static final KeyMapping OPEN_SKILLS = new KeyMapping("key.bobquest.skills", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.bobquest");
@@ -23,6 +23,8 @@ public final class SkillKeys {
     // J is also JourneyMap's map key by default; JourneyMapDefaults moves that one to M.
     public static final KeyMapping OPEN_JOURNAL = new KeyMapping("key.bobquest.journal", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, "key.categories.bobquest");
+    public static final KeyMapping PING = new KeyMapping("key.bobquest.ping", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, "key.categories.bobquest");
 
     private SkillKeys() {
     }
@@ -34,6 +36,7 @@ public final class SkillKeys {
             event.register(OPEN_SKILLS);
             event.register(OPEN_PARTY);
             event.register(OPEN_JOURNAL);
+            event.register(PING);
         }
     }
 
@@ -52,6 +55,7 @@ public final class SkillKeys {
                     minecraft.setScreen(new PartyScreen(false));
                 }
             }
+            ping(minecraft);
             promptForRole(minecraft);
             while (OPEN_JOURNAL.consumeClick()) {
                 if (minecraft.screen == null && minecraft.player != null) {
@@ -60,6 +64,20 @@ public final class SkillKeys {
                             new dev.bobquest.network.JournalActionPayload(dev.bobquest.network.JournalActionPayload.Action.OPEN, ""));
                 }
             }
+        }
+
+        private static boolean pingHeld;
+
+        /** Pings once per press: holding a key down also counts as clicks. */
+        private static void ping(Minecraft minecraft) {
+            boolean clicked = false;
+            while (PING.consumeClick()) {
+                clicked = true;
+            }
+            if (clicked && !pingHeld && minecraft.screen == null && minecraft.player != null) {
+                PingMarkers.pingTarget();
+            }
+            pingHeld = PING.isDown();
         }
 
         /** Whether this session has already asked for a role, so closing the prompt is respected until the next login. */
@@ -75,11 +93,12 @@ public final class SkillKeys {
             }
         }
 
-        /** Forget the last server's party, charter and nicknames when leaving it. */
+        /** Forget the last server's party, pings, charter and nicknames when leaving it. */
         @SubscribeEvent
         static void onLoggingOut(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
             dev.bobquest.network.PartyStatePayload.latest = dev.bobquest.network.PartyStatePayload.EMPTY;
             dev.bobquest.network.PartyPositionsPayload.latest = dev.bobquest.network.PartyPositionsPayload.EMPTY;
+            dev.bobquest.network.PingPayload.SHOWN.clear();
             askedForRole = false;
             dev.bobquest.network.CharterStatePayload.latest = null;
             dev.bobquest.network.JournalStatePayload.latest = dev.bobquest.network.JournalStatePayload.EMPTY;

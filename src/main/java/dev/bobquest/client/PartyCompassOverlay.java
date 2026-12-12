@@ -34,6 +34,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
  * member's head where they are, framed in their role's color. Members outside the strip wait at the
  * end you should turn towards, and members well above or below you get an arrow over or under their
  * head. The name and distance of the member you face is written below it.
+ * Pings ({@link PingMarkers}) are small diamonds on the strip.
  * Only shown while another member is online; boss bars move down to make room.
  */
 public final class PartyCompassOverlay {
@@ -133,6 +134,12 @@ public final class PartyCompassOverlay {
             draw(graphics, marker, x(center, width, Mth.clamp(marker.turn(), -HALF_ARC, HALF_ARC)));
         }
 
+        for (PingMarkers.Spot ping : PingMarkers.spots(partialTick)) {
+            Vec3 way = ping.pos().subtract(here);
+            float turn = PartyCompass.turn(yaw, PartyCompass.bearing(way.x, way.z));
+            drawPing(graphics, x(center, width, Mth.clamp(turn, -HALF_ARC, HALF_ARC)), ping.color());
+        }
+
         Marker facing = markers.isEmpty() ? null : markers.get(markers.size() - 1);
         if (facing != null && Math.abs(facing.turn()) <= NAME_ARC) {
             Component text = Component.translatable("bobquest.compass.member", facing.member().name(), Math.round(facing.distance()));
@@ -159,6 +166,18 @@ public final class PartyCompassOverlay {
         }
         if (Math.abs(marker.up()) > LEVEL_DIFFERENCE) {
             drawLevelArrow(graphics, x, marker.up() > 0, color);
+        }
+    }
+
+    /** A diamond with a dark edge in the middle of the strip. */
+    private static void drawPing(GuiGraphics graphics, int x, int color) {
+        int middle = TOP + HEIGHT / 2;
+        for (int row = -4; row <= 4; row++) {
+            int half = 4 - Math.abs(row);
+            graphics.fill(x - half, middle + row, x + half + 1, middle + row + 1, 0xFF000000);
+            if (half > 0) {
+                graphics.fill(x - half + 1, middle + row, x + half, middle + row + 1, color);
+            }
         }
     }
 
