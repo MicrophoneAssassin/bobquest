@@ -37,6 +37,9 @@ public class JournalScreen extends Screen {
     }
 
     private static final int ROW = 16;
+    /** Room kept above the panel for the title and tabs, and below it for the scroll line. */
+    private static final int HEADER = 42;
+    private static final int FOOTER = 15;
     private static final int DIM_TEXT = 0xFF707070;
     /** The tab last looked at, kept between openings. */
     private static Tab lastTab = Tab.PLACES;
@@ -101,9 +104,9 @@ public class JournalScreen extends Screen {
         texts.clear();
         renameBox = null;
         panelWidth = Math.min(width - 20, 340);
-        panelHeight = Math.min(height - 50, 230);
+        panelHeight = Math.min(height - HEADER - FOOTER, 230);
         left = (width - panelWidth) / 2;
-        top = (height - panelHeight) / 2 + 10;
+        top = Math.max(HEADER, (height - panelHeight) / 2 + 10);
 
         Tab[] tabs = Tab.values();
         int tabWidth = (panelWidth - 4 * (tabs.length - 1)) / tabs.length;

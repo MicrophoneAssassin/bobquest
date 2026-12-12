@@ -124,8 +124,9 @@ public class CharterScreen extends Screen {
                     .build());
             y += 28;
         }
-        texts.add(new Text(left, y, Component.translatable("bobquest.screen.charter.protection"), SkillsScreen.GRAY));
-        bottom = y + 10;
+        bottom = y;
+        // Goes under both columns, at their full width.
+        List<FormattedCharSequence> protection = font.split(Component.translatable("bobquest.screen.charter.protection"), total);
 
         // ---- Right: chest, travel, name, nicknames ----
         y = top;
@@ -199,10 +200,13 @@ public class CharterScreen extends Screen {
             y = wrapped(right, y + 2, Component.translatable(state.manage() ? "bobquest.screen.charter.no_nicknames_founder"
                     : "bobquest.screen.charter.no_nicknames", state.founder()), 0xFF707070);
         }
+        // As many nicknames as fit above the protection note, with a line for "and more".
+        int room = height - 10 - protection.size() * 10 - 17 - y;
+        int most = Math.clamp(room / 16, 1, 5);
         int shown = 0;
         for (CharterStatePayload.Nick nick : state.nicknames()) {
-            if (shown++ >= 5) {
-                texts.add(new Text(right, y + 3, Component.translatable("bobquest.screen.party.more", state.nicknames().size() - 5), 0xFF707070));
+            if (shown++ >= most) {
+                texts.add(new Text(right, y + 3, Component.translatable("bobquest.screen.party.more", state.nicknames().size() - most), 0xFF707070));
                 y += 13;
                 break;
             }
@@ -217,7 +221,11 @@ public class CharterScreen extends Screen {
             }
             y += 16;
         }
-        bottom = Math.max(bottom, y);
+        bottom = Math.max(bottom, y) + 4;
+        for (FormattedCharSequence line : protection) {
+            texts.add(new Text(left, bottom, line, SkillsScreen.GRAY));
+            bottom += 10;
+        }
     }
 
     private int wrapped(int x, int y, Component text, int color) {
