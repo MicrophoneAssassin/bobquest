@@ -98,7 +98,7 @@ When a party member gets a kill bonus, party members within 32 blocks get half o
 
 Party members' names show in their role's color (white without a role), through walls, while they sneak and from as far away as the server sends players to you. Distant names stay readable. F1 hides them along with the rest of the HUD.
 
-While another member is online, a **party compass** shows at the top of the screen: each member's head, framed in their role's color, sits in the direction they are, at any distance. Members to your sides or behind you wait at the end you should turn towards. Face someone to see their name, how far away they are, and an arrow if they're well above or below you. Members in another dimension are named with the dimension they're in. Boss bars move down to make room. To hide the compass, turn off Party Compass in the mod's client settings.
+While another member is online, a **party compass** shows at the top of the screen: each member's head, framed in their role's color, sits in the direction they are, at any distance. Members to your sides or behind you wait at the end you should turn towards. An arrow over or under a head means that member is well above or below you. Face someone to see their name and how far away they are. Members in another dimension are named with the dimension they're in. Boss bars move down to make room. To hide the compass, turn off Party Compass in the mod's client settings.
 
 ## Shrines
 

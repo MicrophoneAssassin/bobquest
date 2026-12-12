@@ -32,12 +32,14 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 /**
  * The party compass: a strip at the top of the screen with the four directions and each party
  * member's head where they are, framed in their role's color. Members outside the strip wait at the
- * end you should turn towards. The name and distance of the member you face is written below it.
+ * end you should turn towards, and members well above or below you get an arrow over or under their
+ * head. The name and distance of the member you face is written below it.
  * Only shown while another member is online; boss bars move down to make room.
  */
 public final class PartyCompassOverlay {
-    private static final int TOP = 3;
-    private static final int HEIGHT = 12;
+    /** Leaves room above the strip for the up arrows. */
+    private static final int TOP = 4;
+    private static final int HEIGHT = 10;
     private static final int MAX_WIDTH = 200;
     /** Degrees from the middle of the strip to either end. */
     private static final float HALF_ARC = 90;
@@ -46,6 +48,8 @@ public final class PartyCompassOverlay {
     /** Members this many blocks higher or lower get an up or down arrow. */
     private static final int LEVEL_DIFFERENCE = 8;
     private static final int HEAD = 8;
+    /** Rows in an up or down arrow. */
+    private static final int ARROW = 3;
     /** How far boss bars move down: the strip and the line of text below it. */
     private static final int BOSS_BAR_SHIFT = TOP + HEIGHT + 10;
     private static final int NO_ROLE = 0xFFFFFFFF;
@@ -117,9 +121,9 @@ public final class PartyCompassOverlay {
             int x = x(center, width, turn);
             if (i % 2 == 0) {
                 Component letter = Component.translatable("bobquest.compass." + DIRECTIONS[i / 2]);
-                graphics.drawString(font, letter, x - font.width(letter) / 2, TOP + 2, 0xFFC0C0C0);
+                graphics.drawString(font, letter, x - font.width(letter) / 2, TOP + 1, 0xFFC0C0C0);
             } else {
-                graphics.fill(x, TOP + 4, x + 1, TOP + HEIGHT - 4, 0xFF808080);
+                graphics.fill(x, TOP + 3, x + 1, TOP + HEIGHT - 3, 0xFF808080);
             }
         }
 
@@ -131,13 +135,12 @@ public final class PartyCompassOverlay {
 
         Marker facing = markers.isEmpty() ? null : markers.get(markers.size() - 1);
         if (facing != null && Math.abs(facing.turn()) <= NAME_ARC) {
-            String arrow = facing.up() > LEVEL_DIFFERENCE ? " ▲" : facing.up() < -LEVEL_DIFFERENCE ? " ▼" : "";
-            Component text = Component.translatable("bobquest.compass.member", facing.member().name(), Math.round(facing.distance())).append(arrow);
-            graphics.drawCenteredString(font, text, center, TOP + HEIGHT + 3, color(facing.member()));
+            Component text = Component.translatable("bobquest.compass.member", facing.member().name(), Math.round(facing.distance()));
+            graphics.drawCenteredString(font, text, center, TOP + HEIGHT + ARROW + 1, color(facing.member()));
         } else if (!elsewhere.isEmpty()) {
             // Several members in other dimensions take turns.
             Component text = elsewhere.get((int) (me.level().getGameTime() / 60 % elsewhere.size()));
-            graphics.drawCenteredString(font, text, center, TOP + HEIGHT + 3, SkillsScreen.GRAY);
+            graphics.drawCenteredString(font, text, center, TOP + HEIGHT + ARROW + 1, SkillsScreen.GRAY);
         }
     }
 
@@ -152,7 +155,22 @@ public final class PartyCompassOverlay {
         }
         if (Math.abs(marker.turn()) > HALF_ARC) {
             boolean right = marker.turn() > 0;
-            graphics.drawString(Minecraft.getInstance().font, right ? "▶" : "◀", right ? left + HEAD + 3 : left - 9, TOP + 2, color);
+            graphics.drawString(Minecraft.getInstance().font, right ? "▶" : "◀", right ? left + HEAD + 3 : left - 9, TOP + 1, color);
+        }
+        if (Math.abs(marker.up()) > LEVEL_DIFFERENCE) {
+            drawLevelArrow(graphics, x, marker.up() > 0, color);
+        }
+    }
+
+    /** A small triangle touching the strip above or below a head, with a dark edge to show up against the sky. */
+    private static void drawLevelArrow(GuiGraphics graphics, int x, boolean up, int color) {
+        // Row 0 is the dark tip, and each row after it is a pixel wider on both sides.
+        for (int row = 0; row <= ARROW; row++) {
+            int y = up ? TOP - 1 - ARROW + row : TOP + HEIGHT + ARROW - row;
+            graphics.fill(x - row - 1, y, x + row + 1, y + 1, 0xFF000000);
+            if (row > 0) {
+                graphics.fill(x - row, y, x + row, y + 1, color);
+            }
         }
     }
 
