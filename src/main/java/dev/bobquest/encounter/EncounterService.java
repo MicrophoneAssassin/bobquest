@@ -11,6 +11,7 @@ import java.util.UUID;
 import dev.bobquest.Bobquest;
 import dev.bobquest.discovery.Place;
 import dev.bobquest.economy.Coins;
+import dev.bobquest.gear.UniqueDrops;
 import dev.bobquest.encounter.EncounterData.Site;
 import dev.bobquest.encounter.EncounterData.Status;
 import dev.bobquest.encounter.SpotFinder.Spot;
@@ -434,7 +435,9 @@ public final class EncounterService {
                     .withParameter(LootContextParams.THIS_ENTITY, player)
                     .withLuck(player.getLuck())
                     .create(LootContextParamSets.CHEST);
-            level.getServer().reloadableRegistries().getLootTable(encounter.lootAt(Coins.distanceFactor(level, site.stash)))
+            double distance = Coins.distanceFactor(level, site.stash);
+            UniqueDrops.roll(share, player, encounter.uniques(), encounter.lootStep(distance), level.getRandom());
+            level.getServer().reloadableRegistries().getLootTable(encounter.lootAt(distance))
                     .fill(share, params, level.getRandom().nextLong());
         }
         return share;

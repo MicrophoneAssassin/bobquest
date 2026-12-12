@@ -21,6 +21,7 @@ import dev.bobquest.Bobquest;
 import dev.bobquest.economy.Coins;
 import dev.bobquest.gear.FoundGear;
 import dev.bobquest.gear.GearBonus;
+import dev.bobquest.gear.Unique;
 import dev.bobquest.perk.Perk;
 import dev.bobquest.perk.Perks;
 import dev.bobquest.perk.SmithingPerks;
@@ -50,6 +51,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * /bobquest perk grant <player> <perk|all>    unlock perks for free, ignoring level and order
  * /bobquest kit <kit> [players]               hand out a kit: adventurer or crafter (the tavern chests), or iron; @a for everyone
  * /bobquest bonus <bonus>                     make the plain gear in your hand Superior, with that bonus
+ * /bobquest unique <unique|all> [players]     hand out a unique item, without counting it as found
  * /bobquest coins <player> <amount>           give coins, worth that many copper
  * /bobquest bless <blessing> [player]         give a shrine blessing, replacing the current one
  * /bobquest spawnshrines                      build the three starter tavern shrines (for worlds made before them)
@@ -64,6 +66,8 @@ public final class TestingCommand {
 
     private static final DynamicCommandExceptionType UNKNOWN_BLESSING = new DynamicCommandExceptionType(
             id -> Component.translatable("bobquest.command.unknown_blessing", id));
+    private static final DynamicCommandExceptionType UNKNOWN_UNIQUE = new DynamicCommandExceptionType(
+            id -> Component.translatable("bobquest.command.unknown_unique", id));
     private static final SimpleCommandExceptionType NO_BONUS = new SimpleCommandExceptionType(
             Component.translatable("bobquest.command.no_bonus"));
     private static final SimpleCommandExceptionType NO_TAVERN = new SimpleCommandExceptionType(
@@ -106,6 +110,14 @@ public final class TestingCommand {
                                 .suggests((ctx, b) -> SharedSuggestionProvider.suggest(GearBonus.fitting(
                                         ctx.getSource().getPlayerOrException().getMainHandItem()).stream().map(GearBonus::id), b))
                                 .executes(TestingCommand::bonus)))
+                .then(Commands.literal("unique")
+                        .requires(src -> src.hasPermission(2))
+                        .then(Commands.argument("unique", StringArgumentType.word())
+                                .suggests((ctx, b) -> SharedSuggestionProvider.suggest(java.util.stream.Stream.concat(
+                                        java.util.stream.Stream.of("all"), java.util.Arrays.stream(Unique.values()).map(Unique::id)), b))
+                                .executes(ctx -> unique(ctx, List.of(ctx.getSource().getPlayerOrException())))
+                                .then(Commands.argument("players", EntityArgument.players())
+                                        .executes(ctx -> unique(ctx, EntityArgument.getPlayers(ctx, "players"))))))
                 .then(Commands.literal("coins")
                         .requires(src -> src.hasPermission(2))
                         .then(Commands.argument("player", EntityArgument.player())
@@ -222,12 +234,26 @@ public final class TestingCommand {
     private static int bonus(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ItemStack held = ctx.getSource().getPlayerOrException().getMainHandItem();
         GearBonus bonus = GearBonus.byId(StringArgumentType.getString(ctx, "bonus"));
-        if (bonus == null || !bonus.fits(held) || SmithingPerks.qualityOf(held) != null) {
+        if (bonus == null || !FoundGear.isGear(held) || !bonus.fits(held) || SmithingPerks.qualityOf(held) != null) {
             throw NO_BONUS.create();
         }
         FoundGear.makeSuperior(held, bonus);
         ctx.getSource().sendSuccess(() -> Component.translatable("bobquest.command.bonus", held.getDisplayName(), bonus.title()), true);
         return 1;
+    }
+
+    private static int unique(CommandContext<CommandSourceStack> ctx, Collection<ServerPlayer> players) throws CommandSyntaxException {
+        String id = StringArgumentType.getString(ctx, "unique");
+        Unique one = Unique.byId(id);
+        if (one == null && !id.equals("all")) {
+            throw UNKNOWN_UNIQUE.create(id);
+        }
+        List<Unique> uniques = one == null ? List.of(Unique.values()) : List.of(one);
+        for (ServerPlayer player : players) {
+            uniques.forEach(unique -> player.getInventory().placeItemBackInInventory(new ItemStack(unique.item())));
+        }
+        ctx.getSource().sendSuccess(() -> Component.translatable("bobquest.command.unique", uniques.size(), players.size()), true);
+        return players.size();
     }
 
     private static int spawnShrines(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {

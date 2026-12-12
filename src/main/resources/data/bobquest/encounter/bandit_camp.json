@@ -39,5 +39,9 @@
     "bobquest:chests/stash_near",
     "bobquest:chests/stash_mid",
     "bobquest:chests/stash_far"
+  ],
+  "uniques": [
+    "quiet_word",
+    "upheaval"
   ]
 }

@@ -6,6 +6,7 @@ import java.util.Map;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import dev.bobquest.gear.Unique;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -21,9 +22,10 @@ import net.minecraft.world.level.storage.loot.LootTable;
  * Who guards a kind of structure and what they guard, from {@code data/<namespace>/encounter/<name>.json}.
  * Structures are plain ids, so one from a mod that isn't installed simply never comes up.
  * {@code loot} lists loot tables from near to far: the second is used 1x the distance step out, and so on.
+ * {@code uniques} are the ones most likely to be found here.
  */
 public record Encounter(List<ResourceLocation> structures, List<Fighter> guards, int minGuards, int maxGuards,
-        Fighter leader, List<String> leaderNames, List<ResourceKey<LootTable>> loot) {
+        Fighter leader, List<String> leaderNames, List<ResourceKey<LootTable>> loot, List<Unique> uniques) {
 
     /** One kind of enemy. {@code health} multiplies its normal health; {@code weight} only matters among guards. */
     public record Fighter(EntityType<?> type, int weight, double health, Map<EquipmentSlot, Item> equipment) {
@@ -43,7 +45,8 @@ public record Encounter(List<ResourceLocation> structures, List<Fighter> guards,
             Codec.intRange(0, 32).fieldOf("max_guards").forGetter(Encounter::maxGuards),
             Fighter.CODEC.fieldOf("leader").forGetter(Encounter::leader),
             Codec.STRING.listOf(1, 64).fieldOf("leader_names").forGetter(Encounter::leaderNames),
-            ResourceKey.codec(Registries.LOOT_TABLE).listOf(1, 16).fieldOf("loot").forGetter(Encounter::loot)
+            ResourceKey.codec(Registries.LOOT_TABLE).listOf(1, 16).fieldOf("loot").forGetter(Encounter::loot),
+            Unique.CODEC.listOf().optionalFieldOf("uniques", List.of()).forGetter(Encounter::uniques)
     ).apply(instance, Encounter::new));
 
     /** How many guards stand at a place this far out (see {@code Coins.distanceFactor}): one more per distance step. */
@@ -63,6 +66,11 @@ public record Encounter(List<ResourceLocation> structures, List<Fighter> guards,
     }
 
     public ResourceKey<LootTable> lootAt(double distanceFactor) {
-        return loot.get(Math.clamp((int) (distanceFactor - 1), 0, loot.size() - 1));
+        return loot.get(lootStep(distanceFactor));
+    }
+
+    /** Which loot table is used this far out, 0 being the nearest. */
+    public int lootStep(double distanceFactor) {
+        return Math.clamp((int) (distanceFactor - 1), 0, loot.size() - 1);
     }
 }

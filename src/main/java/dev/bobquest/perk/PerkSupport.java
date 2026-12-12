@@ -10,6 +10,7 @@ import dev.bobquest.registry.ModDataMaps;
 import dev.bobquest.skill.Skill;
 import dev.bobquest.skill.SkillXp;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.ResourceLocation;
@@ -131,6 +132,24 @@ public final class PerkSupport {
     public static Skill skillOf(BlockState state) {
         SkillXp xp = state.getBlockHolder().getData(ModDataMaps.BLOCK_XP);
         return xp == null ? null : xp.skill();
+    }
+
+    /** The eight blocks around one, in the flat 3x3 square that faces the way the player looks. */
+    public static List<BlockPos> squareAround(ServerPlayer player, BlockPos origin) {
+        Direction.Axis axis = Direction.orderedByNearest(player)[0].getAxis();
+        List<BlockPos> square = new ArrayList<>();
+        for (int a = -1; a <= 1; a++) {
+            for (int b = -1; b <= 1; b++) {
+                if (a != 0 || b != 0) {
+                    square.add(switch (axis) {
+                        case X -> origin.offset(0, a, b);
+                        case Y -> origin.offset(a, 0, b);
+                        case Z -> origin.offset(a, b, 0);
+                    });
+                }
+            }
+        }
+        return square;
     }
 
     // ---- Attribute bonuses that last while a condition holds ----

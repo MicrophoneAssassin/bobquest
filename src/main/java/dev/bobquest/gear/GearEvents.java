@@ -44,13 +44,17 @@ public final class GearEvents {
         }
     }
 
-    /** The bonus of the weapon a player hit with: the held one, or the bow an arrow came from. */
     private static GearBonus weaponBonus(DamageSource source, LivingEntity target) {
+        ItemStack weapon = weapon(source, target);
+        return weapon == null ? null : FoundGear.bonusOf(weapon);
+    }
+
+    /** The weapon a player hit someone else with: the held one, or the bow an arrow came from. Null if it was no player. */
+    static ItemStack weapon(DamageSource source, LivingEntity target) {
         if (!(source.getEntity() instanceof ServerPlayer player) || player == target || source.is(DamageTypes.THORNS)) {
             return null;
         }
-        ItemStack weapon = source.getWeaponItem();
-        return weapon == null ? null : FoundGear.bonusOf(weapon);
+        return source.getWeaponItem();
     }
 
     /**

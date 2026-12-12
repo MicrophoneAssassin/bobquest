@@ -1,5 +1,8 @@
 package dev.bobquest.registry;
 
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
 import java.util.function.Supplier;
 
 import dev.bobquest.Bobquest;
@@ -7,6 +10,7 @@ import dev.bobquest.alchemy.AlchemyData;
 import dev.bobquest.cooking.CookingData;
 import dev.bobquest.discovery.DiscoveryData;
 import dev.bobquest.economy.ExchangeData;
+import dev.bobquest.gear.Unique;
 import dev.bobquest.skill.PlacedBlocks;
 import dev.bobquest.skill.SkillData;
 import net.neoforged.bus.api.IEventBus;
@@ -59,6 +63,14 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<DiscoveryData>> DISCOVERY = ATTACHMENTS.register("discovery",
             () -> AttachmentType.builder(DiscoveryData::new)
                     .serialize(DiscoveryData.CODEC)
+                    .copyOnDeath()
+                    .build());
+
+    /** Uniques a player has found in stashes, so that they find the others first. Kept on death. */
+    public static final Supplier<AttachmentType<Set<Unique>>> UNIQUES = ATTACHMENTS.register("uniques",
+            () -> AttachmentType.<Set<Unique>>builder(() -> EnumSet.noneOf(Unique.class))
+                    .serialize(Unique.CODEC.listOf().xmap(
+                            list -> list.isEmpty() ? EnumSet.noneOf(Unique.class) : EnumSet.copyOf(list), List::copyOf))
                     .copyOnDeath()
                     .build());
 

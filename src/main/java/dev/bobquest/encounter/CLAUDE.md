@@ -10,7 +10,7 @@ Guarded places: guards, a named leader and a sealed stash put into a structure, 
 
 ## JSON
 
-`structures` (ids), `guards` (list of `type`, optional `weight`, `health` multiplier, `equipment` by slot), `min_guards`, `max_guards`, `leader` (same shape as a guard), `leader_names` (one picked), `loot` (loot tables from near to far, one per distance step). Keep loot tables under `chests/` so they get coins. Helmets given here are unbreakable and never drop: they stop the undead burning by day.
+`structures` (ids), `guards` (list of `type`, optional `weight`, `health` multiplier, `equipment` by slot), `min_guards`, `max_guards`, `leader` (same shape as a guard), `leader_names` (one picked), `loot` (loot tables from near to far, one per distance step), `uniques` (optional, the unique items likeliest here; see `gear/CLAUDE.md`). Keep loot tables under `chests/` so they get coins. Helmets given here are unbreakable and never drop: they stop the undead burning by day.
 
 ## Numbers
 

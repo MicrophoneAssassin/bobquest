@@ -9,6 +9,7 @@ Minecraft 1.21.1, NeoForge 21.1.268 (ModDevGradle), Java 21. Mod id `bobquest`, 
 .\gradlew.bat runGameTestServer    # all GameTests; look for "All N required tests passed"
 .\gradlew.bat build                # jar in build/libs
 python tools/perks.py              # regenerate PerkList.java, perk lang entries and docs/PERKS.md
+python tools/uniques.py            # redraw the unique items' textures and models
 python tools/structures.py         # regenerate worldgen JSON, place names and docs/STRUCTURES.md
 ```
 
@@ -29,7 +30,7 @@ Folders are under `src/main/java/dev/bobquest/`, apart from `tools/`. Folders wi
 - `town/`: claimed towns that belong to everyone: charter, levels, border, protection, upkeep. Details in `town/CLAUDE.md`.
 - `castle/`: the one restorable castle (overworld only): its design in code, wings, goals, protection, vault, master anvil and steward's table. Details in `castle/CLAUDE.md`.
 - `encounter/`: guarded places, also in other mods' structures: guards, a named leader, a per-player stash. Details in `encounter/CLAUDE.md`.
-- `gear/`: found gear (qualities and one bonus on gear in chests and stashes), later uniques and artifacts. Details in `gear/CLAUDE.md`.
+- `gear/`: found gear (qualities and one bonus on gear in chests and stashes) and unique items, later artifacts. Details in `gear/CLAUDE.md`.
 - `dungeon/`: the trip back to the entrance of YUNG's big dungeons: each player's way in, main chests, `/bobquest leave`. Details in `dungeon/CLAUDE.md`.
 - `economy/`: coins (`Coin`, worth 1/9/81 copper; `Coins` counts, pays with change and hands out), chest coins (`CoinLootModifier`; `isChest` says which loot tables count, YUNG's and Structory's included), mob coins (`CoinDrops`), and the coin exchange block with its per-player daily emerald cap (`ModAttachments.EXCHANGE`). Tunable numbers are in `Config`. `SneakUse` lets sneaking players use the exchange and the master anvil with an item in hand, which vanilla skips.
 - `structure/`: structure processors used by generated structures: `BiomePaletteProcessor` (word swaps per biome, via `BlockSwaps`), `WeatheringProcessor` (random aging per piece) and `ChestLootProcessor` (fills empty chests). Registered in `registry/ModProcessors`. `StarterTavern` builds `starter_tavern.nbt` at spawn in new worlds (once, flagged in saved data) and moves first-time players and bedless respawns to its `spawn` data marker.

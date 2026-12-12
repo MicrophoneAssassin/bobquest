@@ -10,7 +10,6 @@ import dev.bobquest.skill.Skill;
 import dev.bobquest.skill.SkillEvents;
 import dev.bobquest.skill.SkillService;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -146,25 +145,13 @@ public final class MiningPerks {
      * that are no harder than the one broken, so a dig through stone won't take obsidian with it.
      */
     static List<BlockPos> findWideDig(ServerPlayer player, ServerLevel level, BlockPos origin, BlockState state) {
-        Direction facing = Direction.orderedByNearest(player)[0];
-        Direction.Axis axis = facing.getAxis();
         float hardness = state.getDestroySpeed(level, origin);
         List<BlockPos> found = new ArrayList<>();
-        for (int a = -1; a <= 1; a++) {
-            for (int b = -1; b <= 1; b++) {
-                if (a == 0 && b == 0) {
-                    continue;
-                }
-                BlockPos p = switch (axis) {
-                    case X -> origin.offset(0, a, b);
-                    case Y -> origin.offset(a, 0, b);
-                    case Z -> origin.offset(a, b, 0);
-                };
-                BlockState other = level.getBlockState(p);
-                if (isMiningBlock(other) && !isOre(other) && !SkillEvents.isPlaced(level, p)
-                        && other.getDestroySpeed(level, p) <= hardness && player.hasCorrectToolForDrops(other)) {
-                    found.add(p);
-                }
+        for (BlockPos p : PerkSupport.squareAround(player, origin)) {
+            BlockState other = level.getBlockState(p);
+            if (isMiningBlock(other) && !isOre(other) && !SkillEvents.isPlaced(level, p)
+                    && other.getDestroySpeed(level, p) <= hardness && player.hasCorrectToolForDrops(other)) {
+                found.add(p);
             }
         }
         return found;

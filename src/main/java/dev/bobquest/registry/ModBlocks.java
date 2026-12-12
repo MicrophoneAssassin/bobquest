@@ -10,6 +10,7 @@ import dev.bobquest.cooking.CookingPotBlock;
 import dev.bobquest.cooking.CookingPotBlockEntity;
 import dev.bobquest.economy.Coin;
 import dev.bobquest.economy.ExchangeBlock;
+import dev.bobquest.gear.Unique;
 import dev.bobquest.town.CharterBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.food.FoodProperties;
@@ -128,6 +129,12 @@ public final class ModBlocks {
         }
     }
 
+    static {
+        for (Unique unique : Unique.values()) {
+            unique.bind(ITEMS.register(unique.id(), unique::create));
+        }
+    }
+
     /** Pot meals, by id. Their buffs are in data/bobquest/data_maps/item/meal_buff.json. */
     public static final Map<String, DeferredItem<Item>> MEALS = new LinkedHashMap<>();
 
@@ -158,6 +165,12 @@ public final class ModBlocks {
         } else if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             for (Coin coin : Coin.values()) {
                 event.accept(coin.item(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            }
+        } else if (event.getTabKey() == CreativeModeTabs.COMBAT || event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+            for (Unique unique : Unique.values()) {
+                if (unique.isTool() == (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES)) {
+                    event.accept(unique.item(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+                }
             }
         } else if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
             MEALS.values().forEach(meal -> event.accept(meal, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS));

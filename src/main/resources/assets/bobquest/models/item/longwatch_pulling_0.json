@@ -1,0 +1,6 @@
+{
+  "parent": "bobquest:item/longwatch",
+  "textures": {
+    "layer0": "bobquest:item/longwatch_pulling_0"
+  }
+}

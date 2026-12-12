@@ -40,5 +40,9 @@
     "bobquest:chests/stash_near",
     "bobquest:chests/stash_mid",
     "bobquest:chests/stash_far"
+  ],
+  "uniques": [
+    "vesper",
+    "sextons_spade"
   ]
 }

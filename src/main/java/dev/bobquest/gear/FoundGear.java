@@ -26,10 +26,10 @@ public final class FoundGear {
     private FoundGear() {
     }
 
-    /** Weapons, armor, shields and digging tools. Shears, rods and the like stay plain. */
+    /** Weapons, armor, shields and digging tools. Shears, rods and the like stay plain, and so do uniques. */
     public static boolean isGear(ItemStack stack) {
-        return SmithingPerks.isArmor(stack) || SmithingPerks.isWeapon(stack) || GearBonus.isRanged(stack)
-                || GearBonus.isTool(stack) || stack.getItem() instanceof ShieldItem;
+        return Unique.of(stack) == null && (SmithingPerks.isArmor(stack) || SmithingPerks.isWeapon(stack)
+                || GearBonus.isRanged(stack) || GearBonus.isTool(stack) || stack.getItem() instanceof ShieldItem);
     }
 
     /** Rolls a find's quality. Leaves anything that isn't gear, or already has a quality, alone. */

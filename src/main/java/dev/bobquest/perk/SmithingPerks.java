@@ -5,6 +5,7 @@ import java.util.List;
 
 import dev.bobquest.Bobquest;
 import dev.bobquest.castle.CastlePerks;
+import dev.bobquest.gear.Unique;
 import dev.bobquest.skill.SkillService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -131,7 +132,8 @@ public final class SmithingPerks {
 
     /** Called after a player crafts gear: finds the new item at the end of the tick and improves it. */
     public static void onCrafted(ServerPlayer player, ItemStack crafted) {
-        if (crafted.isEmpty() || !isGear(crafted)) {
+        // A unique only comes out of a grid when two are combined to repair them; that is no smith's work.
+        if (crafted.isEmpty() || !isGear(crafted) || Unique.of(crafted) != null) {
             return;
         }
         ItemStack template = crafted.copy();
