@@ -22,8 +22,6 @@ Versions for other Minecraft releases won't work, so use the links below: they g
 | [Structory 1.3.14](https://modrinth.com/mod/structory/version/MXU49bpN) | `Structory_1.21.x_v1.3.14.jar` | Ruins, graveyards and camps |
 | [Structory: Towers 1.0.15](https://modrinth.com/mod/structory-towers/version/lefqbuOP) | `Structory_Towers_1.21.x_v1.0.15.jar` | Towers |
 
-Bobquest 0.0.9 runs alongside these, but its extras for them (discovery, coins in their chests, guarded places and the trip out of a dungeon) come in the next release.
-
 **Optional: maps**
 
 | Download | File | Adds |
