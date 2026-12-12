@@ -77,7 +77,7 @@ public class DiscoveryTests {
      * generation does (without placing blocks), stands the player in its first piece, runs the check,
      * and then puts the chunk's structure records back.
      */
-    private static void inStructure(GameTestHelper helper, ServerPlayer player, ResourceKey<Structure> key, Runnable check) {
+    static void inStructure(GameTestHelper helper, ServerPlayer player, ResourceKey<Structure> key, Runnable check) {
         ServerLevel level = helper.getLevel();
         Structure structure = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getOrThrow(key);
         ChunkGenerator generator = level.getChunkSource().getGenerator();

@@ -1,10 +1,13 @@
 package dev.bobquest.test;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import dev.bobquest.Bobquest;
 import dev.bobquest.gear.FoundGear;
 import dev.bobquest.gear.GearBonus;
+import dev.bobquest.gear.PlaceLoot;
 import dev.bobquest.perk.PerkList;
 import dev.bobquest.perk.SmithingPerks;
 import dev.bobquest.perk.SmithingPerks.Quality;
@@ -19,6 +22,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -30,6 +34,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
+import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -61,6 +67,56 @@ public class GearTests {
     public static void kitsStayPlain(GameTestHelper helper) {
         int[] found = countQualities(helper, "kits/iron", Vec3.atCenterOf(helper.getLevel().getSharedSpawnPos()));
         helper.assertValueEqual(found[Quality.FINE.ordinal()] + found[Quality.SUPERIOR.ordinal()], 0, "qualities in a kit");
+        helper.succeed();
+    }
+
+    /** The hamlet's own loot is plain food and tools, so enchanted things can only come from the place. */
+    @GameTest(template = "empty")
+    public static void dungeonChestsHoldExtraLoot(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        DiscoveryTests.inStructure(helper, player, BuiltinStructures.DESERT_PYRAMID, () ->
+                helper.assertTrue(countEnchanted(helper, player.position()) > 0, "a dungeon's chests hold extra loot"));
+        DiscoveryTests.inStructure(helper, player, BuiltinStructures.SWAMP_HUT, () ->
+                helper.assertValueEqual(countEnchanted(helper, player.position()), 0, "extra loot in a place of no kind"));
+        helper.assertValueEqual(countEnchanted(helper, player.position()), 0, "extra loot outside any place");
+        helper.succeed();
+    }
+
+    private static int countEnchanted(GameTestHelper helper, Vec3 where) {
+        ServerLevel level = helper.getLevel();
+        LootTable loot = level.getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Bobquest.id("chests/hamlet")));
+        LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, where).create(LootContextParamSets.CHEST);
+        int count = 0;
+        for (int i = 0; i < 300; i++) {
+            count += (int) loot.getRandomItems(params).stream().filter(s -> s.isEnchanted() || s.is(Items.ENCHANTED_BOOK)).count();
+        }
+        return count;
+    }
+
+    @GameTest(template = "empty")
+    public static void placeLootGetsBetterFurtherOut(GameTestHelper helper) {
+        List<ResourceKey<LootTable>> tables = List.of("near", "mid", "far").stream()
+                .map(t -> ResourceKey.create(Registries.LOOT_TABLE, Bobquest.id("chests/place_" + t))).toList();
+        PlaceLoot places = new PlaceLoot(TagKey.create(Registries.STRUCTURE, Bobquest.id("dungeons")), 1, tables);
+        helper.assertValueEqual(places.tableAt(1.0), tables.get(0), "table at spawn");
+        helper.assertValueEqual(places.tableAt(1.99), tables.get(0), "table short of the first step");
+        helper.assertValueEqual(places.tableAt(2.0), tables.get(1), "table one step out");
+        helper.assertValueEqual(places.tableAt(4.0), tables.get(2), "table past the last step");
+
+        ServerPlayer player = player(helper);
+        DiscoveryTests.inStructure(helper, player, BuiltinStructures.DESERT_PYRAMID, () -> {
+            LootParams params = new LootParams.Builder(helper.getLevel())
+                    .withParameter(LootContextParams.ORIGIN, player.position()).create(LootContextParamSets.CHEST);
+            LootContext context = new LootContext.Builder(params).create(Optional.empty());
+            for (int step = 0; step < tables.size(); step++) {
+                List<ItemStack> found = new ArrayList<>();
+                for (int i = 0; i < 200; i++) {
+                    places.roll(context, player.blockPosition(), step + 1.0, found);
+                }
+                helper.assertValueEqual(found.size(), 200, "finds in 200 chests at step " + step);
+                helper.assertValueEqual(found.stream().anyMatch(s -> s.is(Items.DIAMOND_SWORD)), step == 2, "diamond swords at step " + step);
+            }
+        });
         helper.succeed();
     }
 

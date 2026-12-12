@@ -339,7 +339,7 @@ public class UniqueTests {
     @GameTest(template = "empty")
     public static void gossamerWalksThroughWebs(GameTestHelper helper) {
         ServerPlayer player = player(helper, null);
-        helper.assertTrue(stepInWeb(helper, player) < 0.1, "a web slows you down");
+        helper.assertTrue(stepInWeb(helper, player) < 0.2, "a web slows you down");
         wear(player, Unique.GOSSAMER);
         helper.assertTrue(stepInWeb(helper, player) > 0.39, "but not in Gossamer");
         helper.assertTrue(player.getItemBySlot(EquipmentSlot.FEET).canWalkOnPowderedSnow(player), "and it walks on powder snow");

@@ -3,5 +3,10 @@
   "conditions": [],
   "fine_chance": 0.25,
   "superior_chance": 0.08,
-  "stash_factor": 2.0
+  "stash_factor": 2.0,
+  "places": [
+    {"structures": "#bobquest:dungeons", "chance": 0.25, "loot": ["bobquest:chests/place_near", "bobquest:chests/place_mid", "bobquest:chests/place_far"]},
+    {"structures": "#bobquest:towers", "chance": 0.15, "loot": ["bobquest:chests/place_near", "bobquest:chests/place_mid", "bobquest:chests/place_far"]},
+    {"structures": "#bobquest:ocean_structures", "chance": 0.15, "loot": ["bobquest:chests/place_near", "bobquest:chests/place_mid", "bobquest:chests/place_far"]}
+  ]
 }
