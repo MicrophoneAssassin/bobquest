@@ -94,6 +94,8 @@ Each player picks the role they want to play in their party, and anyone can pick
 
 When a party member gets a kill bonus, party members within 32 blocks get half of it, in the skill of the weapon they're holding (Blades, Axes or Archery), or Defense if they hold none. The Feast perk shares meal buffs with party members.
 
+Party members' names show in their role's color (white without a role), through walls, while they sneak and from as far away as the server sends players to you. Distant names stay readable. F1 hides them along with the rest of the HUD.
+
 ## Shrines
 
 Right-click a shrine's altar to take its blessing. You carry one blessing at a time: praying at another shrine replaces it. Once the [castle's](#the-castle) Chapel is restored everyone can carry two, and a third replaces the older. It lasts until you die (milk and totems don't remove it) and shows as a status effect.

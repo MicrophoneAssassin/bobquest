@@ -105,7 +105,17 @@ public record PartyStatePayload(List<Member> members, PartyRole role, List<Invit
     }
 
     public boolean isMember(UUID player) {
-        return members.stream().anyMatch(m -> m.id().equals(player));
+        return member(player) != null;
+    }
+
+    /** This player's entry in the party, or null if they aren't in it. */
+    public Member member(UUID player) {
+        for (Member m : members) {
+            if (m.id().equals(player)) {
+                return m;
+            }
+        }
+        return null;
     }
 
     @Override
