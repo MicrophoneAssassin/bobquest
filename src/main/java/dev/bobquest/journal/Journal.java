@@ -12,7 +12,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The journal (I): discovered places, towns and travel points. The server sends each player their
+ * The journal (J): discovered places, towns and travel points. The server sends each player their
  * journal on login and whenever it changes, so map mods on the client can show it; opening the
  * journal at a travel point lets them travel. Once a second each player learns any travel point
  * they stand by and their held maps get markers.

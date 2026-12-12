@@ -14,15 +14,15 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 
-/** The keys that open the skills screen (K), the party screen (O) and the journal (I); all can be changed in Controls. */
+/** The keys that open the skills screen (K), the party screen (O) and the journal (J); all can be changed in Controls. */
 public final class SkillKeys {
     public static final KeyMapping OPEN_SKILLS = new KeyMapping("key.bobquest.skills", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.bobquest");
     public static final KeyMapping OPEN_PARTY = new KeyMapping("key.bobquest.party", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, "key.categories.bobquest");
-    // Not J: that is JourneyMap's. The name was "key.bobquest.journal" while it was J; a new name means saved J bindings are dropped.
-    public static final KeyMapping OPEN_JOURNAL = new KeyMapping("key.bobquest.open_journal", KeyConflictContext.IN_GAME,
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_I, "key.categories.bobquest");
+    // J is also JourneyMap's map key by default; JourneyMapDefaults moves that one to M.
+    public static final KeyMapping OPEN_JOURNAL = new KeyMapping("key.bobquest.journal", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_J, "key.categories.bobquest");
 
     private SkillKeys() {
     }

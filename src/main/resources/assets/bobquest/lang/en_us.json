@@ -558,7 +558,7 @@
   "bobquest.command.town_level": "%s is now level %s",
   "bobquest.command.no_towns": "No towns have been claimed yet.",
   "bobquest.command.town_line": "  level %s, founded by %s, at %s %s %s (%s)",
-  "key.bobquest.open_journal": "Journal",
+  "key.bobquest.journal": "Journal",
   "block.bobquest.waystone": "Waystone",
   "bobquest.waystone.default_name": "Waystone",
   "bobquest.waystone.tavern": "Starter Tavern",
