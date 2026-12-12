@@ -1,8 +1,8 @@
 # Installing Bobquest
 
-Bobquest needs **Minecraft Java Edition 1.21.1** and **NeoForge 21.1.268 or newer** (a 21.1 version). Versions after 0.1.0, test builds included, also need five magic mods: Iron's Spells 'n Spellbooks and the four small mods it uses. Everything else on this page is optional.
+Bobquest needs **Minecraft Java Edition 1.21.1** and **NeoForge 21.1.268 or newer** (a 21.1 version). Version 0.1.1 and later also need five magic mods: Iron's Spells 'n Spellbooks and the four small mods it uses. Everything else on this page is optional.
 
-Release 0.1.0 itself doesn't need the magic mods. Already have it? Go to [Updating from 0.1.0](#updating-from-010).
+Version 0.1.0 doesn't need the magic mods. Already have it? Go to [Updating from 0.1.0](#updating-from-010).
 
 ## Downloads
 
@@ -69,7 +69,7 @@ Everyone on a server needs the same versions of Bobquest and the magic mods as t
 5. Put the Bobquest jar, the five magic mods and any other mods you picked in `mods`. Don't unzip them.
 6. Open the launcher, pick the **NeoForge** profile next to the Play button and press Play.
 
-To check that it worked, join a world and press **K**: the skills screen should open. After 0.1.0 you should also have a staff, and a spellbook you're already wearing.
+To check that it worked, join a world and press **K**: the skills screen should open. From 0.1.1 on you should also have a staff, and a spellbook you're already wearing.
 
 ### Keys
 
@@ -78,9 +78,9 @@ To check that it worked, join a world and press **K**: the skills screen should 
 | K | Skills and perks |
 | O | Party |
 | J | Journal and fast travel |
-| Z | Ping what you're looking at (after 0.1.0) |
-| R (hold) | Pick a spell (after 0.1.0) |
-| V | Cast the picked spell (after 0.1.0) |
+| Z | Ping what you're looking at (0.1.1 and later) |
+| R (hold) | Pick a spell (0.1.1 and later) |
+| V | Cast the picked spell (0.1.1 and later) |
 | M | Map, with JourneyMap |
 
 All of them can be changed under Options > Controls > Key Binds.
@@ -106,11 +106,9 @@ On a Mac the folder is `~/Library/Application Support/minecraft`, and on Linux i
 2. Delete the old Bobquest jar from `mods` and put the new one in. Two versions at once will stop the game from starting.
 3. Do the same on the server and for every player.
 
-Test builds can have the same file name as the last release, so make sure everyone has the same file, not just the same name.
-
 ### Updating from 0.1.0
 
-Everything after 0.1.0 needs the five magic mods from the **Needed** table. Put them in `mods` along with the new Bobquest jar, on the server and for every player. Without them the game stops at startup and says which mod is missing.
+Version 0.1.1 and later need the five magic mods from the **Needed** table. Put them in `mods` along with the new Bobquest jar, on the server and for every player. Without them the game stops at startup and says which mod is missing.
 
 Your world, skills and towns carry over, and everyone gets a starting staff and spellbook the next time they log in. Once you've played a world with the new version, go back to 0.1.0 only with your backup.
 

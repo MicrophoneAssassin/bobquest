@@ -1,6 +1,6 @@
 # Testing checklist
 
-For the build after 0.1.0 (the jar is still named `bobquest-0.1.0.jar`). Nothing here has been seen in-game yet unless it says so. The automated tests cover the rules; what's needed from you is how things look and feel.
+For version 0.1.1 (`bobquest-0.1.1.jar`). Nothing here has been seen in-game yet unless it says so. The automated tests cover the rules; what's needed from you is how things look and feel.
 
 When something is off, note what you did, what happened and what you expected. A screenshot helps with anything about looks. If the game crashes, keep the newest file in `.minecraft/crash-reports`.
 
