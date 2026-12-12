@@ -11,6 +11,7 @@ For each structure in STRUCTURES it writes the worldgen files Minecraft needs:
 and also:
   data/bobquest/tags/worldgen/structure/generated_places.json  (part of bobquest:discoverable)
   data/bobquest/tags/worldgen/structure/other_mod_places.json  (also part of it, all optional)
+  data/bobquest/tags/worldgen/structure/<kind>.json      (dungeons, taverns, towers and so on, see KINDS)
   assets/bobquest/lang/en_us.json                        (place names, merged in)
   docs/STRUCTURES.md                                     (how to build, and the list)
 
@@ -78,7 +79,7 @@ PALETTES = [
 # wild=False: no structure set, so it never generates in new chunks. The structure stays registered, so
 # worlds that already have copies still load, and /place structure still works.
 STRUCTURES = [
-    dict(name="ruined_watchtower", title="Ruined Watchtower", wild=False,
+    dict(name="ruined_watchtower", kind="towers", title="Ruined Watchtower", wild=False,
          buildings=[("watchtower", 1)], weathering=(0.55, 0.95), max_slope=4,
          biomes="#minecraft:is_overworld", spacing=24, separation=8, terrain="beard_thin",
          palette=True, loot="bobquest:chests/ruins", exclusion=("minecraft:villages", 4), discoverable=True),
@@ -101,7 +102,7 @@ STRUCTURES = [
                  "minecraft:desert"],
          spacing=34, separation=12, terrain="beard_thin",
          palette=True, loot="bobquest:chests/bandit_camp", exclusion=("minecraft:villages", 8), discoverable=True),
-    dict(name="hamlet", title="Abandoned Hamlet",
+    dict(name="hamlet", kind="settlements", title="Abandoned Hamlet",
          town=True, weathering=(0.1, 0.5), max_slope=3, min_buildings=4,
          biomes=["#minecraft:has_structure/village_plains", "#minecraft:has_structure/village_savanna",
                  "#minecraft:has_structure/village_snowy", "#minecraft:has_structure/village_taiga",
@@ -157,58 +158,264 @@ GENERATED = [
                "only appear in camps from world generation, not in ones built with the command."),
 ]
 
-# Places from other mods that count as discoveries when that mod is installed, and their names. Each goes in
-# the tag as an optional entry, so nothing happens without the mod. Ids checked 2026-12-11 against
-# YUNG's Better Dungeons 5.1.4, Structory 1.3.14 and Structory: Towers 1.0.15 (their 1.21.1 releases).
+# What kind of place a structure is. Each kind is a structure tag, bobquest:<kind>, for features that treat
+# kinds differently; a structure has one kind or none. Vanilla's are here, ours have a "kind" in STRUCTURES.
+KINDS = {
+    "dungeons": ["stronghold", "mansion", "jungle_pyramid", "desert_pyramid", "ancient_city", "trial_chambers",
+                 "fortress", "bastion_remnant", "end_city"],
+    "taverns": [],
+    "towers": ["pillager_outpost"],
+    "settlements": ["village_plains", "village_desert", "village_savanna", "village_snowy", "village_taiga"],
+    "ocean_structures": ["monument", "ocean_ruin_cold", "ocean_ruin_warm", "shipwreck", "shipwreck_beached"],
+}
+
+# Places from other mods that count as discoveries when that mod is installed, and their names, by kind (None for
+# places without one). Each goes in the tags as an optional entry, so nothing happens without the mod, and a wrong
+# id fails silently: check ids against the mod's files. Checked 2026-12-11 against YUNG's Better Dungeons 5.1.4,
+# Structory 1.3.14 and Structory: Towers 1.0.15, and 2026-12-12 against Dungeons and Taverns 4.4.4 (the jar) and
+# Towns and Towers 1.13.11 (its source). Left out of Dungeons and Taverns: wells, deepslate_camp and
+# underground_house, too small or common for a title card. Towns and Towers' "exclusives" need biome mods.
 OTHER_MODS = {
     "YUNG's Better Dungeons": {
-        "betterdungeons:small_dungeon": "Small Dungeon",
-        "betterdungeons:spider_dungeon": "Spider Cave",
-        "betterdungeons:skeleton_dungeon": "Catacombs",
-        "betterdungeons:zombie_dungeon": "Zombie Dungeon",
-        "betterdungeons:small_nether_dungeon": "Small Nether Dungeon",
+        "dungeons": {
+            "betterdungeons:small_dungeon": "Small Dungeon",
+            "betterdungeons:spider_dungeon": "Spider Cave",
+            "betterdungeons:skeleton_dungeon": "Catacombs",
+            "betterdungeons:zombie_dungeon": "Zombie Dungeon",
+            "betterdungeons:small_nether_dungeon": "Small Nether Dungeon",
+        },
     },
     "Structory": {
-        "structory:abandoned_camp": "Abandoned Camp",
-        "structory:abandoned_chapel": "Abandoned Chapel",
-        "structory:boat": "Moored Boat",
-        "structory:dense_forest_ruin": "Forest Ruin",
-        "structory:firetower": "Firetower",
-        "structory:graveyard": "Old Graveyard",
-        "structory:jungle_ruin": "Jungle Ruin",
-        "structory:northern_ruin": "Northern Ruin",
-        "structory:old_manor": "Old Manor",
-        "structory:outcast_villager_desert": "Desert Outcasts",
-        "structory:outcast_villager_grassy": "Outcast Settlement",
-        "structory:ruin_grassy": "Overgrown Ruin",
-        "structory:swamp_ruin": "Swamp Ruin",
-        "structory:taiga_ruin_surface": "Taiga Ruin",
-        "structory:taiga_ruin_underground": "Buried Taiga Ruin",
+        "dungeons": {
+            "structory:graveyard": "Old Graveyard",
+        },
+        "towers": {
+            "structory:firetower": "Firetower",
+        },
+        None: {
+            "structory:abandoned_camp": "Abandoned Camp",
+            "structory:abandoned_chapel": "Abandoned Chapel",
+            "structory:boat": "Moored Boat",
+            "structory:dense_forest_ruin": "Forest Ruin",
+            "structory:jungle_ruin": "Jungle Ruin",
+            "structory:northern_ruin": "Northern Ruin",
+            "structory:old_manor": "Old Manor",
+            "structory:outcast_villager_desert": "Desert Outcasts",
+            "structory:outcast_villager_grassy": "Outcast Settlement",
+            "structory:ruin_grassy": "Overgrown Ruin",
+            "structory:swamp_ruin": "Swamp Ruin",
+            "structory:taiga_ruin_surface": "Taiga Ruin",
+            "structory:taiga_ruin_underground": "Buried Taiga Ruin",
+        },
     },
     "Structory: Towers": {
-        "structory_towers:ancient_temple": "Ancient Temple",
-        "structory_towers:engineer_tower": "Engineer's Tower",
-        "structory_towers:farmer_outpost": "Farmer's Outpost",
-        "structory_towers:foraging_outpost": "Forager's Outpost",
-        "structory_towers:great_toadstool": "Great Toadstool",
-        "structory_towers:lighthouse": "Lighthouse",
-        "structory_towers:mirage_outpost": "Mirage Outpost",
-        "structory_towers:nomad_outpost": "Nomad Outpost",
-        "structory_towers:ocean_pillar": "Ocean Pillar",
-        "structory_towers:overgrown_mangrove": "Overgrown Mangrove",
-        "structory_towers:pillager_lookout": "Pillager Lookout",
-        "structory_towers:quarter_outpost": "Quarter Outpost",
-        "structory_towers:sacred_relic_temple": "Sacred Relic Temple",
-        "structory_towers:small_firetower": "Small Firetower",
-        "structory_towers:taiga_outpost": "Taiga Outpost",
-        "structory_towers:warped_greatsword": "Warped Greatsword",
-        "structory_towers:wizard_tower": "Wizard's Tower",
-        "structory_towers:nether/fortress_tower": "Fortress Tower",
-        "structory_towers:nether/strange_outpost": "Strange Outpost",
-        "structory_towers:nether/warped_outpost": "Warped Outpost",
-        "structory_towers:end/end_tower": "End Tower",
+        "towers": {
+            "structory_towers:engineer_tower": "Engineer's Tower",
+            "structory_towers:farmer_outpost": "Farmer's Outpost",
+            "structory_towers:foraging_outpost": "Forager's Outpost",
+            "structory_towers:lighthouse": "Lighthouse",
+            "structory_towers:mirage_outpost": "Mirage Outpost",
+            "structory_towers:nomad_outpost": "Nomad Outpost",
+            "structory_towers:pillager_lookout": "Pillager Lookout",
+            "structory_towers:quarter_outpost": "Quarter Outpost",
+            "structory_towers:small_firetower": "Small Firetower",
+            "structory_towers:taiga_outpost": "Taiga Outpost",
+            "structory_towers:wizard_tower": "Wizard's Tower",
+            "structory_towers:nether/fortress_tower": "Fortress Tower",
+            "structory_towers:nether/strange_outpost": "Strange Outpost",
+            "structory_towers:nether/warped_outpost": "Warped Outpost",
+            "structory_towers:end/end_tower": "End Tower",
+        },
+        "ocean_structures": {
+            "structory_towers:ocean_pillar": "Ocean Pillar",
+        },
+        None: {
+            "structory_towers:ancient_temple": "Ancient Temple",
+            "structory_towers:great_toadstool": "Great Toadstool",
+            "structory_towers:overgrown_mangrove": "Overgrown Mangrove",
+            "structory_towers:sacred_relic_temple": "Sacred Relic Temple",
+            "structory_towers:warped_greatsword": "Warped Greatsword",
+        },
+    },
+    "Dungeons and Taverns": {
+        "dungeons": {
+            "nova_structures:badlands_miner_outpost": "Badlands Mining Outpost",
+            "nova_structures:bunker": "Bunker",
+            "nova_structures:creeping_crypt": "Creeping Crypt",
+            "nova_structures:undead_crypt": "Undead Crypt",
+            "nova_structures:desert_ruins": "Desert Ruins",
+            "nova_structures:jungle_ruins": "Jungle Ruins",
+            "nova_structures:illager_hideout": "Illager Hideout",
+            "nova_structures:illager_manor": "Illager Manor",
+            "nova_structures:lone_citadel": "Lone Citadel",
+            "nova_structures:stray_fort": "Stray Fort",
+            "nova_structures:toxic_lair": "Toxic Lair",
+            "nova_structures:witch_villa": "Witch Villa",
+            "nova_structures:end_castle": "End Castle",
+            "nova_structures:nether_keep": "Nether Keep",
+            "nova_structures:nether_port": "Nether Port",
+            "nova_structures:piglin_donjon": "Piglin Donjon",
+            "nova_structures:piglin_outstation": "Piglin Outstation",
+            "nova_structures:hamlet": "Piglin Hamlet",
+            "nova_structures:shrine_tower": "Shrine Tower",
+            "nova_structures:shrine_combat_tier_1": "Combat Shrine",
+            "nova_structures:shrine_combat_tier_2": "Combat Shrine",
+            "nova_structures:shrine_combat_tier_3": "Combat Shrine",
+            "nova_structures:shrine_combat_tier_4": "Combat Shrine",
+            "nova_structures:shrine_combat_tier_5": "Combat Shrine",
+        },
+        "taverns": {
+            "nova_structures:tavern_acacia": "Acacia Tavern",
+            "nova_structures:tavern_birch": "Birch Tavern",
+            "nova_structures:tavern_cherry": "Cherry Tavern",
+            "nova_structures:tavern_dark_oak": "Dark Oak Tavern",
+            "nova_structures:tavern_desert": "Desert Tavern",
+            "nova_structures:tavern_jungle": "Jungle Tavern",
+            "nova_structures:tavern_mangrove": "Mangrove Tavern",
+            "nova_structures:tavern_oak": "Oak Tavern",
+            "nova_structures:tavern_snowy": "Snowy Tavern",
+            "nova_structures:tavern_spruce": "Spruce Tavern",
+            "nova_structures:tavern_swamp": "Swamp Tavern",
+        },
+        "towers": {
+            "nova_structures:firewatch_tower_birch": "Birch Firewatch Tower",
+            "nova_structures:firewatch_tower_cherry": "Cherry Firewatch Tower",
+            "nova_structures:firewatch_tower_dark_oak": "Dark Oak Firewatch Tower",
+            "nova_structures:firewatch_tower_forest": "Forest Firewatch Tower",
+            "nova_structures:firewatch_tower_jungle": "Jungle Firewatch Tower",
+            "nova_structures:firewatch_tower_mangrove": "Mangrove Firewatch Tower",
+            "nova_structures:firewatch_tower_savanna": "Savanna Firewatch Tower",
+            "nova_structures:firewatch_tower_swamp": "Swamp Firewatch Tower",
+            "nova_structures:firewatch_tower_taiga": "Taiga Firewatch Tower",
+            "nova_structures:nether_skeleton_tower_crimson": "Crimson Skeleton Tower",
+            "nova_structures:nether_skeleton_tower_soul": "Soul Sand Skeleton Tower",
+            "nova_structures:nether_skeleton_tower_warped": "Warped Skeleton Tower",
+            "nova_structures:nether_skeleton_tower_waste": "Nether Skeleton Tower",
+            "nova_structures:end_lighthouse": "End Lighthouse",
+        },
+        "settlements": {
+            "nova_structures:village_birch": "Birch Village",
+            "nova_structures:village_jungle": "Jungle Village",
+            "nova_structures:village_swamp": "Swamp Village",
+        },
+        "ocean_structures": {
+            "nova_structures:conduit_ruin": "Conduit Ruin",
+            "nova_structures:trident_trial_monument": "Trident Trial Monument",
+        },
+        None: {
+            "nova_structures:illager_camp": "Illager Camp",
+            "nova_structures:piglin_camp": "Piglin Camp",
+            "nova_structures:ruin_town": "Ruined Town",
+            "nova_structures:wild_ruin": "Wild Ruin",
+            "nova_structures:mangrove_witch_hut": "Mangrove Witch Hut",
+            "nova_structures:end_ship": "End Ship",
+            "nova_structures:skeleton_camp_crimson": "Crimson Skeleton Camp",
+            "nova_structures:skeleton_camp_soul": "Soul Sand Skeleton Camp",
+            "nova_structures:skeleton_camp_warped": "Warped Skeleton Camp",
+            "nova_structures:skeleton_camp_waste": "Nether Skeleton Camp",
+            "nova_structures:remnant_bee_keeper": "Beekeeper's Remnant",
+            "nova_structures:remnant_big_remnant": "Large Remnant",
+            "nova_structures:remnant_big_remnant_2": "Large Remnant",
+            "nova_structures:remnant_big_remnant_3": "Large Remnant",
+            "nova_structures:remnant_birch_graveyard": "Birch Graveyard",
+            "nova_structures:remnant_bridge_remnant": "Bridge Remnant",
+            "nova_structures:remnant_bunny_base": "Rabbit Burrow",
+            "nova_structures:remnant_classic_village": "Forgotten Village",
+            "nova_structures:remnant_desert_remnant": "Desert Remnant",
+            "nova_structures:remnant_forest_smith": "Forest Smithy",
+            "nova_structures:remnant_frog_ranch": "Frog Ranch",
+            "nova_structures:remnant_graveyard": "Forgotten Graveyard",
+            "nova_structures:remnant_medium_remnant": "Old Remnant",
+            "nova_structures:remnant_medium_remnant_2": "Old Remnant",
+            "nova_structures:remnant_miner_hut": "Miner's Hut",
+            "nova_structures:remnant_mud_brick_constructor": "Mud Brick Works",
+            "nova_structures:remnant_ominous_shop": "Ominous Shop",
+            "nova_structures:remnant_ruin_farmer": "Ruined Farm",
+            "nova_structures:remnant_ruin_smith": "Ruined Smithy",
+            "nova_structures:remnant_sawmill": "Old Sawmill",
+            "nova_structures:remnant_school_remnant": "Old Schoolhouse",
+            "nova_structures:remnant_taiga_castle": "Taiga Castle",
+            "nova_structures:remnant_woodland_hud": "Woodland Hut",
+            "nova_structures:remnant_zombie_horse_ranch": "Zombie Horse Ranch",
+        },
+    },
+    "Towns and Towers": {
+        "dungeons": {
+            "towns_and_towers:mimic_desert": "Strange Desert Temple",
+        },
+        "towers": {
+            "towns_and_towers:pillager_outpost_badlands": "Badlands Outpost",
+            "towns_and_towers:pillager_outpost_beach": "Beach Outpost",
+            "towns_and_towers:pillager_outpost_birch_forest": "Birch Forest Outpost",
+            "towns_and_towers:pillager_outpost_desert": "Desert Outpost",
+            "towns_and_towers:pillager_outpost_flower_forest": "Flower Forest Outpost",
+            "towns_and_towers:pillager_outpost_forest": "Forest Outpost",
+            "towns_and_towers:pillager_outpost_grove": "Grove Outpost",
+            "towns_and_towers:pillager_outpost_jungle": "Jungle Outpost",
+            "towns_and_towers:pillager_outpost_meadow": "Meadow Outpost",
+            "towns_and_towers:pillager_outpost_mushroom_fields": "Mushroom Fields Outpost",
+            "towns_and_towers:pillager_outpost_old_growth_taiga": "Old Growth Taiga Outpost",
+            "towns_and_towers:pillager_outpost_savanna": "Savanna Outpost",
+            "towns_and_towers:pillager_outpost_savanna_plateau": "Savanna Plateau Outpost",
+            "towns_and_towers:pillager_outpost_snowy_beach": "Snowy Beach Outpost",
+            "towns_and_towers:pillager_outpost_snowy_plains": "Snowy Plains Outpost",
+            "towns_and_towers:pillager_outpost_snowy_slopes": "Snowy Slopes Outpost",
+            "towns_and_towers:pillager_outpost_snowy_taiga": "Snowy Taiga Outpost",
+            "towns_and_towers:pillager_outpost_sparse_jungle": "Sparse Jungle Outpost",
+            "towns_and_towers:pillager_outpost_sunflower_plains": "Sunflower Plains Outpost",
+            "towns_and_towers:pillager_outpost_swamp": "Swamp Outpost",
+            "towns_and_towers:pillager_outpost_taiga": "Taiga Outpost",
+            "towns_and_towers:pillager_outpost_wooded_badlands": "Wooded Badlands Outpost",
+            "towns_and_towers:exclusives/pillager_outpost_classic": "Classic Outpost",
+            "towns_and_towers:exclusives/pillager_outpost_iberian": "Iberian Outpost",
+            "towns_and_towers:exclusives/pillager_outpost_mediterranean": "Mediterranean Outpost",
+            "towns_and_towers:exclusives/pillager_outpost_nilotic": "Nilotic Outpost",
+            "towns_and_towers:exclusives/pillager_outpost_oriental": "Oriental Outpost",
+            "towns_and_towers:exclusives/pillager_outpost_rustic": "Rustic Outpost",
+            "towns_and_towers:exclusives/pillager_outpost_swedish": "Swedish Outpost",
+            "towns_and_towers:exclusives/pillager_outpost_tudor": "Tudor Outpost",
+        },
+        "settlements": {
+            "towns_and_towers:village_badlands": "Badlands Village",
+            "towns_and_towers:village_beach": "Beach Village",
+            "towns_and_towers:village_birch_forest": "Birch Forest Village",
+            "towns_and_towers:village_flower_forest": "Flower Forest Village",
+            "towns_and_towers:village_forest": "Forest Village",
+            "towns_and_towers:village_grove": "Grove Village",
+            "towns_and_towers:village_jungle": "Jungle Village",
+            "towns_and_towers:village_meadow": "Meadow Village",
+            "towns_and_towers:village_mushroom_fields": "Mushroom Fields Village",
+            "towns_and_towers:village_old_growth_taiga": "Old Growth Taiga Village",
+            "towns_and_towers:village_savanna_plateau": "Savanna Plateau Village",
+            "towns_and_towers:village_snowy_slopes": "Snowy Slopes Village",
+            "towns_and_towers:village_snowy_taiga": "Snowy Taiga Village",
+            "towns_and_towers:village_sparse_jungle": "Sparse Jungle Village",
+            "towns_and_towers:village_sunflower_plains": "Sunflower Plains Village",
+            "towns_and_towers:village_swamp": "Swamp Village",
+            "towns_and_towers:village_wooded_badlands": "Wooded Badlands Village",
+            "towns_and_towers:exclusives/village_classic": "Classic Village",
+            "towns_and_towers:exclusives/village_iberian": "Iberian Village",
+            "towns_and_towers:exclusives/village_mediterranean": "Mediterranean Village",
+            "towns_and_towers:exclusives/village_nilotic": "Nilotic Village",
+            "towns_and_towers:exclusives/village_piglin": "Piglin Village",
+            "towns_and_towers:exclusives/village_rustic": "Rustic Village",
+            "towns_and_towers:exclusives/village_swedish": "Swedish Village",
+            "towns_and_towers:exclusives/village_tudor": "Tudor Village",
+            "towns_and_towers:exclusives/village_wandering_trader_camp": "Wandering Trader's Camp",
+        },
+        "ocean_structures": {
+            "towns_and_towers:village_ocean": "Villager Ship",
+            "towns_and_towers:pillager_outpost_ocean": "Pillager Ship",
+            "towns_and_towers:wreckage_ocean": "Ship Wreckage",
+        },
     },
 }
+
+
+def other_places():
+    """Every place from another mod: id to name."""
+    return {i: title for kinds in OTHER_MODS.values() for places in kinds.values() for i, title in places.items()}
+
 
 TERRAIN = {"beard_thin", "beard_box", "bury", "encapsulate", "none"}
 
@@ -231,6 +438,10 @@ def templates(s):
 
 
 def check():
+    kinds = [kind for mod in OTHER_MODS.values() for kind in mod] + [s.get("kind") for s in STRUCTURES]
+    assert set(kinds) <= {None, *KINDS}, f"unknown kinds: {set(kinds) - {None, *KINDS}}"
+    ids = [i for mod in OTHER_MODS.values() for places in mod.values() for i in places]
+    assert len(ids) == len(set(ids)), f"listed twice: {sorted({i for i in ids if ids.count(i) > 1})}"
     names = set()
     for s in STRUCTURES:
         n = s["name"]
@@ -389,13 +600,18 @@ def write_worldgen():
     write_json(DATA / "tags/worldgen/structure/generated_places.json",
                {"values": [f"bobquest:{s['name']}" for s in STRUCTURES if s["discoverable"]]})
     write_json(DATA / "tags/worldgen/structure/other_mod_places.json",
-               {"values": [{"id": i, "required": False} for places in OTHER_MODS.values() for i in places]})
+               {"values": [{"id": i, "required": False} for i in other_places()]})
+    for kind, vanilla in KINDS.items():
+        write_json(DATA / f"tags/worldgen/structure/{kind}.json",
+                   {"values": [f"minecraft:{i}" for i in vanilla]
+                    + [f"bobquest:{s['name']}" for s in STRUCTURES if s.get("kind") == kind]
+                    + [{"id": i, "required": False} for kinds in OTHER_MODS.values() for i in kinds.get(kind, {})]})
 
 
 def write_lang():
     path = ROOT / "src/main/resources/assets/bobquest/lang/en_us.json"
     lang = json.loads(path.read_text(encoding="utf-8"))
-    others = {"place." + i.replace(":", "."): title for places in OTHER_MODS.values() for i, title in places.items()}
+    others = {"place." + i.replace(":", "."): title for i, title in other_places().items()}
     ours = ("place.bobquest.", *{k.rsplit(".", 1)[0] + "." for k in others})
     lang = {k: v for k, v in lang.items() if not k.startswith(ours)}
     for s in STRUCTURES:
@@ -527,9 +743,12 @@ def write_doc():
         status = "placeholder build" if s["placeholder"] else "built by the group"
         lines.append(f"| {s['title']} | {pieces} | {s['where']} | `{s['loot']}` | {status} |\n")
     lines.append("\n## Places from other mods\n\nThese mods are optional and installed separately. With one installed, its places count as "
-                 "discoveries under these names, and its chests get coins.\n\n| Mod | Places |\n|---|---|\n")
-    for mod, places in OTHER_MODS.items():
-        lines.append(f"| {mod} | " + ", ".join(f"{title} (`{i}`)" for i, title in places.items()) + " |\n")
+                 "discoveries under these names, and its chests get coins.\n\nThe kinds are structure tags (`#bobquest:dungeons` and so on), which also hold vanilla's and our own "
+                 "places of that kind.\n\n| Mod | Kind | Places |\n|---|---|---|\n")
+    for mod, kinds in OTHER_MODS.items():
+        for kind, places in kinds.items():
+            lines.append(f"| {mod} | {f'`{kind}`' if kind else 'none'} | "
+                         + ", ".join(f"{title} (`{i}`)" for i, title in places.items()) + " |\n")
     lines.append("\nSome of them, and any structure listed in a `data/<namespace>/encounter/` file, are also guarded: "
                  "see `src/main/java/dev/bobquest/encounter/CLAUDE.md` for the file format.\n")
     (ROOT / "docs/STRUCTURES.md").write_text("".join(lines), encoding="utf-8")

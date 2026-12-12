@@ -2,7 +2,7 @@
 
 Gear found in generated chests and stashes, and the unique items in stashes and big dungeons. Phase 6: artifacts come next.
 
-- `GearLootModifier`: global loot modifier over every table `CoinLootModifier.isChest` counts. Chances are in `data/bobquest/loot_modifiers/found_gear.json`: `superior_chance` times `Coins.distanceFactor`, times `stash_factor` for `chests/stash_*`; `fine_chance` is flat. Kits (`kits/`) stay plain.
+- `GearLootModifier`: global loot modifier over everything `CoinLootModifier.fillsChest` counts. NeoForge doesn't keep the order of loot modifiers, so loot that should get a quality has to be added in this one. Chances are in `data/bobquest/loot_modifiers/found_gear.json`: `superior_chance` times `Coins.distanceFactor`, times `stash_factor` for `chests/stash_*`; `fine_chance` is flat. Kits (`kits/`) stay plain.
 - `FoundGear`: `roll` picks plain, Fine or Superior; `makeSuperior` also writes the bonus (attribute modifier, lore line, custom data `bobquest_bonus`). Every Superior find has exactly one bonus, Fine has none, and Legendary is never found: the user's choice, so that smiths keep their own edge.
 - `GearBonus`: the bonuses and what they fit. Attribute ones need no code; the others (`EMBERS`, `FROST`, `LEECHING`) are in `GearEvents`, which reads the weapon from `DamageSource.getWeaponItem` (the bow, for arrows). Every kind of gear needs at least one bonus that fits; `GearTests` checks.
 - Qualities themselves are `perk/SmithingPerks.Quality`; `applyQuality` gives one without a smith's perks.

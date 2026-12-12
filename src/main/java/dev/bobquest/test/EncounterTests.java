@@ -28,6 +28,7 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -36,6 +37,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.LivingEntity;
@@ -238,9 +240,32 @@ public class EncounterTests {
         helper.assertTrue(CoinLootModifier.isChest(ResourceLocation.parse("betterdungeons:zombie_dungeon/chests/special")), "YUNG's chests get coins");
         helper.assertTrue(CoinLootModifier.isChest(ResourceLocation.parse("structory:harvest/graveyard2")), "Structory's chests get coins");
         helper.assertTrue(CoinLootModifier.isChest(ResourceLocation.parse("minecraft:chests/simple_dungeon")), "vanilla chests still do");
+        helper.assertTrue(CoinLootModifier.isChest(ResourceLocation.parse("nova_structures:chests/stray_fort_tresure")), "Dungeons and Taverns' do");
+        helper.assertTrue(CoinLootModifier.isChest(ResourceLocation.parse("kaisyn:outpost/common/armory")), "Towns and Towers' outposts do");
+        helper.assertTrue(CoinLootModifier.isChest(ResourceLocation.parse("kaisyn:village/village_swamp_house")), "and its villages");
+        helper.assertFalse(CoinLootModifier.isChest(ResourceLocation.parse("kaisyn:archeology/forest_ruins_rare")), "but not its digging");
         helper.assertFalse(CoinLootModifier.isChest(ResourceLocation.parse("minecraft:entities/zombie")), "mobs don't");
         var structures = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
         helper.assertTrue(structures.getTag(Discovery.DISCOVERABLE).orElseThrow().size() > 20, "the tag loads with the mods missing");
+        helper.succeed();
+    }
+
+    /** The kinds in tools/structures.py: each tag loads without the optional mods, and nothing has two kinds. */
+    @GameTest(template = "empty")
+    public static void placesHaveOneKind(GameTestHelper helper) {
+        var structures = helper.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
+        Map<Holder<Structure>, String> kinds = new HashMap<>();
+        for (String kind : List.of("dungeons", "taverns", "towers", "settlements", "ocean_structures")) {
+            var tag = structures.getTag(TagKey.create(Registries.STRUCTURE, Bobquest.id(kind)));
+            helper.assertTrue(tag.isPresent(), kind + " loads");
+            // Only Dungeons and Taverns has taverns.
+            helper.assertTrue(kind.equals("taverns") || tag.get().size() > 0, kind + " has vanilla places");
+            for (Holder<Structure> structure : tag.get()) {
+                String other = kinds.put(structure, kind);
+                helper.assertTrue(other == null, structure + " is in both " + other + " and " + kind);
+                helper.assertTrue(structure.is(Discovery.DISCOVERABLE), structure + " can be discovered");
+            }
+        }
         helper.succeed();
     }
 

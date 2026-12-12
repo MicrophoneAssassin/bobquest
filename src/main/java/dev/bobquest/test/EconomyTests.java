@@ -20,6 +20,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -92,6 +94,23 @@ public class EconomyTests {
                 .create(LootContextParamSets.CHEST);
         int value = table.getRandomItems(params).stream().mapToInt(Coins::value).sum();
         helper.assertTrue(value >= 4 && value <= 16, "4 to 16 copper at spawn, got " + value);
+        helper.succeed();
+    }
+
+    /** Some mods (and the jungle temple) give pots and dispensers a chest's loot table. */
+    @GameTest(template = "empty")
+    public static void potsAndDispensersHoldNoCoins(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        LootTable table = level.getServer().reloadableRegistries().getLootTable(BuiltInLootTables.SIMPLE_DUNGEON);
+        LootParams params = new LootParams.Builder(level)
+                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(helper.absolutePos(SPOT)))
+                .create(LootContextParamSets.CHEST);
+        for (Block block : List.of(Blocks.CHEST, Blocks.BARREL, Blocks.DECORATED_POT, Blocks.DISPENSER, Blocks.DROPPER)) {
+            helper.setBlock(SPOT, block);
+            int value = table.getRandomItems(params).stream().mapToInt(Coins::value).sum();
+            boolean chest = block == Blocks.CHEST || block == Blocks.BARREL;
+            helper.assertTrue(chest == value > 0, block + " got " + value + " copper");
+        }
         helper.succeed();
     }
 

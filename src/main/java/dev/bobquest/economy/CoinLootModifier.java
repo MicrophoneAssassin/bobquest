@@ -11,6 +11,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DecoratedPotBlock;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
@@ -19,7 +22,7 @@ import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.common.loot.LootModifier;
 
 /**
- * Adds coins to every generated chest (see {@link #isChest}): between
+ * Adds coins to every generated chest (see {@link #fillsChest}): between
  * {@code min_copper} and {@code max_copper}, times the distance factor where the chest stands.
  * A player with the Fortune blessing who opens it gets more coins, and stackable items may come doubled.
  */
@@ -40,9 +43,7 @@ public class CoinLootModifier extends LootModifier {
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context) {
-        Vec3 origin = context.getParamOrNull(LootContextParams.ORIGIN);
-        if (origin == null || !isChest(context.getQueriedLootTableId())
-                || context.hasParam(LootContextParams.DAMAGE_SOURCE) || context.hasParam(LootContextParams.BLOCK_STATE)) {
+        if (!fillsChest(context)) {
             return loot;
         }
         boolean fortune = context.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof Player player
@@ -55,19 +56,35 @@ public class CoinLootModifier extends LootModifier {
             }
         }
         int base = minCopper + context.getRandom().nextInt(maxCopper - minCopper + 1);
-        double factor = Coins.distanceFactor(context.getLevel(), BlockPos.containing(origin)) * (fortune ? Blessings.FORTUNE_COINS : 1.0);
+        double factor = Coins.distanceFactor(context.getLevel(), BlockPos.containing(context.getParam(LootContextParams.ORIGIN))) * (fortune ? Blessings.FORTUNE_COINS : 1.0);
         int amount = (int) Math.round(base * factor);
         loot.addAll(Coins.stacksFor(amount));
         return loot;
     }
 
     /**
+     * Whether this loot is for a generated chest. Pots and dispensers can use a chest's loot table too, but a coin
+     * could push out the one item a pot holds, and a dispenser would shoot it.
+     */
+    public static boolean fillsChest(LootContext context) {
+        Vec3 origin = context.getParamOrNull(LootContextParams.ORIGIN);
+        if (origin == null || !isChest(context.getQueriedLootTableId())
+                || context.hasParam(LootContextParams.DAMAGE_SOURCE) || context.hasParam(LootContextParams.BLOCK_STATE)) {
+            return false;
+        }
+        Block block = context.getLevel().getBlockState(BlockPos.containing(origin)).getBlock();
+        return !(block instanceof DecoratedPotBlock || block instanceof DispenserBlock);
+    }
+
+    /**
      * Whether a loot table is a generated chest's: any table with a {@code chests} folder (vanilla and most
-     * mods have it first, YUNG's has {@code <dungeon>/chests/}), and all of Structory's, which has no such folder.
+     * mods have it first, YUNG's has {@code <dungeon>/chests/}), all of Structory's, which has no such folder,
+     * and Towns and Towers' own, which are {@code kaisyn:village/} and {@code kaisyn:outpost/}.
      */
     public static boolean isChest(ResourceLocation table) {
         return table.getPath().startsWith("chests/") || table.getPath().contains("/chests/")
-                || table.getNamespace().equals("structory") || table.getNamespace().equals("structory_towers");
+                || table.getNamespace().equals("structory") || table.getNamespace().equals("structory_towers")
+                || table.getNamespace().equals("kaisyn") && (table.getPath().startsWith("village/") || table.getPath().startsWith("outpost/"));
     }
 
     @Override

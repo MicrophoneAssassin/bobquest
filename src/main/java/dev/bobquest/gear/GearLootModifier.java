@@ -14,7 +14,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.common.loot.LootModifier;
 
@@ -42,14 +41,12 @@ public class GearLootModifier extends LootModifier {
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context) {
-        Vec3 origin = context.getParamOrNull(LootContextParams.ORIGIN);
-        ResourceLocation table = context.getQueriedLootTableId();
-        if (origin == null || !CoinLootModifier.isChest(table)
-                || context.hasParam(LootContextParams.DAMAGE_SOURCE) || context.hasParam(LootContextParams.BLOCK_STATE)) {
+        if (!CoinLootModifier.fillsChest(context)) {
             return loot;
         }
-        double superior = superiorChance * Coins.distanceFactor(context.getLevel(), BlockPos.containing(origin))
-                * (isStash(table) ? stashFactor : 1.0);
+        BlockPos chest = BlockPos.containing(context.getParam(LootContextParams.ORIGIN));
+        double superior = superiorChance * Coins.distanceFactor(context.getLevel(), chest)
+                * (isStash(context.getQueriedLootTableId()) ? stashFactor : 1.0);
         for (ItemStack stack : loot) {
             FoundGear.roll(stack, fineChance, superior, context.getRandom());
         }
