@@ -7,6 +7,7 @@ import dev.bobquest.structure.StarterTavern;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 
+import java.util.Collection;
 import java.util.List;
 
 import com.mojang.brigadier.CommandDispatcher;
@@ -30,6 +31,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -43,14 +45,14 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * Shortcuts for testing, all for operators:
  * /bobquest perk points <player> <amount>     give (or take, if negative) perk points
  * /bobquest perk grant <player> <perk|all>    unlock perks for free, ignoring level and order
- * /bobquest kit <adventurer|crafter> [player] hand out a starter kit (the same as the tavern chests)
+ * /bobquest kit <kit> [players]               hand out a kit: adventurer or crafter (the tavern chests), or iron; @a for everyone
  * /bobquest coins <player> <amount>           give coins, worth that many copper
  * /bobquest bless <blessing> [player]         give a shrine blessing, replacing the current one
  * /bobquest spawnshrines                      build the three starter tavern shrines (for worlds made before them)
  */
 @EventBusSubscriber(modid = Bobquest.MODID)
 public final class TestingCommand {
-    public static final List<String> KITS = List.of("adventurer", "crafter");
+    public static final List<String> KITS = List.of("adventurer", "crafter", "iron");
     private static final DynamicCommandExceptionType UNKNOWN_PERK = new DynamicCommandExceptionType(
             id -> Component.translatable("bobquest.command.unknown_perk", id));
     private static final DynamicCommandExceptionType UNKNOWN_KIT = new DynamicCommandExceptionType(
@@ -89,9 +91,9 @@ public final class TestingCommand {
                         .requires(src -> src.hasPermission(2))
                         .then(Commands.argument("kit", StringArgumentType.word())
                                 .suggests((ctx, b) -> SharedSuggestionProvider.suggest(KITS, b))
-                                .executes(ctx -> kit(ctx, ctx.getSource().getPlayerOrException()))
-                                .then(Commands.argument("player", EntityArgument.player())
-                                        .executes(ctx -> kit(ctx, EntityArgument.getPlayer(ctx, "player"))))))
+                                .executes(ctx -> kit(ctx, List.of(ctx.getSource().getPlayerOrException())))
+                                .then(Commands.argument("players", EntityArgument.players())
+                                        .executes(ctx -> kit(ctx, EntityArgument.getPlayers(ctx, "players"))))))
                 .then(Commands.literal("coins")
                         .requires(src -> src.hasPermission(2))
                         .then(Commands.argument("player", EntityArgument.player())
@@ -155,18 +157,27 @@ public final class TestingCommand {
         return true;
     }
 
-    private static int kit(CommandContext<CommandSourceStack> ctx, ServerPlayer player) throws CommandSyntaxException {
+    private static int kit(CommandContext<CommandSourceStack> ctx, Collection<ServerPlayer> players) throws CommandSyntaxException {
         String kit = StringArgumentType.getString(ctx, "kit");
         if (!KITS.contains(kit)) {
             throw UNKNOWN_KIT.create(kit);
         }
-        int items = giveKit(player, kit);
-        ctx.getSource().sendSuccess(() -> Component.translatable("bobquest.command.kit",
-                Component.translatable("bobquest.kit." + kit), player.getDisplayName(), items), true);
-        return items;
+        int items = 0;
+        for (ServerPlayer player : players) {
+            items = giveKit(player, kit);
+        }
+        Component name = Component.translatable("bobquest.kit." + kit);
+        Component message = players.size() == 1
+                ? Component.translatable("bobquest.command.kit", name, players.iterator().next().getDisplayName(), items)
+                : Component.translatable("bobquest.command.kit.many", name, players.size());
+        ctx.getSource().sendSuccess(() -> message, true);
+        return players.size();
     }
 
-    /** Rolls the kit's loot table into the player's inventory, dropping what doesn't fit. Returns stacks given. */
+    /**
+     * Rolls the kit's loot table for the player and returns the stacks given. Armor and shields go on if that slot
+     * is free; everything else goes in the inventory, and what doesn't fit is dropped.
+     */
     public static int giveKit(ServerPlayer player, String kit) {
         ResourceKey<LootTable> key = ResourceKey.create(Registries.LOOT_TABLE, Bobquest.id("kits/" + kit));
         LootTable table = player.server.reloadableRegistries().getLootTable(key);
@@ -176,7 +187,12 @@ public final class TestingCommand {
                 .create(LootContextParamSets.CHEST);
         List<ItemStack> stacks = table.getRandomItems(params);
         for (ItemStack stack : stacks) {
-            player.getInventory().placeItemBackInInventory(stack);
+            EquipmentSlot slot = player.getEquipmentSlotForItem(stack);
+            if (slot != EquipmentSlot.MAINHAND && player.getItemBySlot(slot).isEmpty()) {
+                player.setItemSlot(slot, stack);
+            } else {
+                player.getInventory().placeItemBackInInventory(stack);
+            }
         }
         return stacks.size();
     }

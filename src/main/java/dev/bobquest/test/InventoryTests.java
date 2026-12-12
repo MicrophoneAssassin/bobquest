@@ -10,6 +10,7 @@ import dev.bobquest.skill.SkillService;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
@@ -79,6 +80,39 @@ public class InventoryTests {
         helper.assertTrue(TestingCommand.giveKit(player, "crafter") == 27, "crafter fills a chest exactly");
         helper.assertTrue(player.getInventory().countItem(Items.BREWING_STAND) == 1, "brewing stand");
         player.getInventory().clearContent();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void ironKitCommandEquipsEveryone(GameTestHelper helper) {
+        ServerPlayer bare = helper.makeMockServerPlayerInLevel();
+        ServerPlayer armored = helper.makeMockServerPlayerInLevel();
+        bare.getInventory().clearContent();
+        armored.getInventory().clearContent();
+        armored.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
+
+        // A tag, so players in other tests running at the same time get nothing
+        bare.addTag("iron_kit_test");
+        armored.addTag("iron_kit_test");
+        var server = helper.getLevel().getServer();
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "bobquest kit iron @a[tag=iron_kit_test]");
+
+        for (ServerPlayer player : new ServerPlayer[]{bare, armored}) {
+            helper.assertTrue(player.getItemBySlot(EquipmentSlot.CHEST).is(Items.IRON_CHESTPLATE), "chestplate worn");
+            helper.assertTrue(player.getItemBySlot(EquipmentSlot.LEGS).is(Items.IRON_LEGGINGS), "leggings worn");
+            helper.assertTrue(player.getItemBySlot(EquipmentSlot.FEET).is(Items.IRON_BOOTS), "boots worn");
+            helper.assertTrue(player.getOffhandItem().is(Items.SHIELD), "shield in the off hand");
+            helper.assertValueEqual(player.getInventory().countItem(Items.IRON_SWORD), 1, "iron swords");
+            helper.assertValueEqual(player.getInventory().countItem(Items.IRON_PICKAXE), 1, "iron pickaxes");
+            helper.assertValueEqual(player.getInventory().countItem(Items.BOW), 1, "bows");
+            helper.assertValueEqual(player.getInventory().countItem(Items.ARROW), 128, "arrows");
+            helper.assertValueEqual(player.getInventory().countItem(Items.COOKED_BEEF), 32, "steak");
+        }
+        helper.assertTrue(bare.getItemBySlot(EquipmentSlot.HEAD).is(Items.IRON_HELMET), "helmet worn");
+        helper.assertTrue(armored.getItemBySlot(EquipmentSlot.HEAD).is(Items.DIAMOND_HELMET), "own helmet stays on");
+        helper.assertValueEqual(armored.getInventory().countItem(Items.IRON_HELMET), 1, "spare helmet in the inventory");
+        bare.getInventory().clearContent();
+        armored.getInventory().clearContent();
         helper.succeed();
     }
 }

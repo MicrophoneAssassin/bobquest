@@ -260,7 +260,7 @@ New worlds start with a **starter tavern** at spawn: the ground is levelled, the
 | `/bobquest perk reset [player]` | Operators | Refund all of a player's perk points |
 | `/bobquest perk points <player> <amount>` | Operators | Give perk points on top of those from levels (negative takes them back) |
 | `/bobquest perk grant <player> <perk\|all>` | Operators | Unlock a perk, or every perk, for free, ignoring level and order |
-| `/bobquest kit <adventurer\|crafter> [player]` | Operators | Hand out a starter pack, the same as the tavern chests |
+| `/bobquest kit <adventurer\|crafter\|iron> [players]` | Operators | Hand out a kit: a starter pack, the same as the tavern chests, or `iron` (iron armor, weapons and tools, shield, bow, 128 arrows, food). Armor goes on if the slot is free. `/bobquest kit iron @a` equips everyone online |
 | `/bobquest coins <player> <amount>` | Operators | Give coins worth that many copper |
 | `/bobquest bless <blessing> [player]` | Operators | Give a shrine blessing, replacing the current one |
 | `/bobquest spawnshrines` | Operators | Build the three starter tavern shrines in a world made before them |
