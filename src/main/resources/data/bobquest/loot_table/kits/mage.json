@@ -1,0 +1,52 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "irons_spellbooks:copper_spell_book",
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "irons_spellbooks:spell_container": {
+                  "maxSpells": 5,
+                  "spellWheel": true,
+                  "mustEquip": true,
+                  "data": [
+                    {
+                      "id": "irons_spellbooks:firebolt",
+                      "index": 0,
+                      "level": 1
+                    },
+                    {
+                      "id": "irons_spellbooks:icicle",
+                      "index": 1,
+                      "level": 1
+                    },
+                    {
+                      "id": "irons_spellbooks:heal",
+                      "index": 2,
+                      "level": 1
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "irons_spellbooks:graybeard_staff"
+        }
+      ]
+    }
+  ]
+}

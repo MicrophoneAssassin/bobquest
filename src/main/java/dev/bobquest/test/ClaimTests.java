@@ -187,6 +187,29 @@ public class ClaimTests {
         done(helper);
     }
 
+    @GameTest(template = "empty", batch = "town_commands")
+    public static void commandsRaiseTowns(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        BlockPos c = helper.absolutePos(SPOT);
+        Town town = found(helper, player, c);
+        player.moveTo(c.getX() + 0.5, c.getY(), c.getZ() + 0.5);
+        var server = helper.getLevel().getServer();
+        var operator = player.createCommandSourceStack().withPermission(2);
+        server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(0), "bobquest townupgrade");
+        helper.assertValueEqual(town.level(), 1, "level after a player without permission tries");
+        server.getCommands().performPrefixedCommand(operator, "bobquest townupgrade");
+        helper.assertValueEqual(town.level(), 2, "level after upgrading the town stood in");
+        var console = server.createCommandSourceStack();
+        server.getCommands().performPrefixedCommand(console, "bobquest townupgrade testville");
+        helper.assertValueEqual(town.level(), 3, "level after upgrading by name");
+        server.getCommands().performPrefixedCommand(console, "bobquest townupgrade all");
+        helper.assertValueEqual(town.level(), 4, "level after upgrading every town");
+        server.getCommands().performPrefixedCommand(console, "bobquest townlevel 5 Testville");
+        server.getCommands().performPrefixedCommand(console, "bobquest townupgrade all");
+        helper.assertValueEqual(town.level(), 5, "level stays at the top");
+        done(helper);
+    }
+
     // ---- Helpers ----
 
     static ServerPlayer player(GameTestHelper helper) {

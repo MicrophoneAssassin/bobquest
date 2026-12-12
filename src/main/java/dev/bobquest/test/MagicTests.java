@@ -3,10 +3,12 @@ package dev.bobquest.test;
 import java.util.List;
 
 import dev.bobquest.Bobquest;
+import dev.bobquest.command.TestingCommand;
 import dev.bobquest.discovery.Discovery;
 import dev.bobquest.discovery.Place;
 import dev.bobquest.economy.Coins;
 import dev.bobquest.magic.Spells;
+import dev.bobquest.magic.StarterMagic;
 import dev.bobquest.perk.SmithingPerks;
 import dev.bobquest.skill.Skill;
 import dev.bobquest.skill.SkillService;
@@ -15,6 +17,8 @@ import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
+import io.redspace.ironsspellbooks.api.spells.ISpellContainer;
+import io.redspace.ironsspellbooks.api.util.Utils;
 import io.redspace.ironsspellbooks.damage.DamageSources;
 import io.redspace.ironsspellbooks.entity.spells.acid_orb.AcidOrb;
 import io.redspace.ironsspellbooks.entity.spells.poison_cloud.PoisonCloud;
@@ -55,6 +59,25 @@ public class MagicTests {
     private static final BlockPos SPOT = new BlockPos(2, 1, 2);
     /** New players can't be hurt for 60 ticks. */
     private static final int VULNERABLE = 61;
+
+    // ---- The starter pack ----
+
+    @GameTest(template = "empty")
+    public static void everyoneStartsWithAMagesPackOnce(GameTestHelper helper) {
+        ServerPlayer player = MockPlayers.join(helper);
+        player.getInventory().clearContent();
+        helper.assertTrue(StarterMagic.welcome(player), "handed over the first time");
+        ItemStack book = Utils.getPlayerSpellbookStack(player);
+        helper.assertTrue(book != null && book.is(ItemRegistry.COPPER_SPELL_BOOK.get()), "the spellbook is worn");
+        List<String> spells = ISpellContainer.get(book).getActiveSpells().stream()
+                .map(slot -> slot.getSpell().getSpellResource().getPath() + " " + slot.getLevel()).toList();
+        helper.assertValueEqual(spells, List.of("firebolt 1", "icicle 1", "heal 1"), "spells in the book");
+        helper.assertValueEqual(player.getInventory().countItem(ItemRegistry.GRAYBEARD_STAFF.get()), 1, "staffs");
+        helper.assertFalse(StarterMagic.welcome(player), "only once");
+        TestingCommand.giveKit(player, StarterMagic.KIT);
+        helper.assertValueEqual(player.getInventory().countItem(ItemRegistry.COPPER_SPELL_BOOK.get()), 1, "a second book goes in the inventory");
+        helper.succeed();
+    }
 
     // ---- Party members ----
 

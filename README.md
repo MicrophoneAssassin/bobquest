@@ -82,6 +82,8 @@ Some vanilla foods give smaller buffs too: mushroom stew, beetroot soup, rabbit 
 
 Spells come from [Iron's Spells 'n Spellbooks](https://modrinth.com/mod/irons-spells-n-spellbooks), which Bobquest needs (see the [install guide](docs/INSTALL.md)). Find scrolls, put them in a spellbook at an inscription table, pick a spell with the wheel (**R**) and cast it with **V** or by right-clicking with a staff. Spells use mana, which comes back by itself.
 
+Everyone starts with a **Mage's Pack**: a staff, and a spellbook (already worn) with Firebolt, Icicle and Heal in it and room for two more spells. Each player gets one the first time they log in, also in worlds from before this; the `starterMagic` config option turns it off.
+
 What Bobquest changes:
 
 - Party members' harmful spells don't hurt, push or curse each other. Healing circles work on everyone.
@@ -319,12 +321,13 @@ New worlds start with a **starter tavern** at spawn: the ground is levelled, the
 | `/bobquest perk reset [player]` | Operators | Refund all of a player's perk points |
 | `/bobquest perk points <player> <amount>` | Operators | Give perk points on top of those from levels (negative takes them back) |
 | `/bobquest perk grant <player> <perk\|all>` | Operators | Unlock a perk, or every perk, for free, ignoring level and order |
-| `/bobquest kit <adventurer\|crafter\|iron> [players]` | Operators | Hand out a kit: a starter pack, the same as the tavern chests, or `iron` (iron armor, weapons and tools, shield, bow, 128 arrows, food). Armor goes on if the slot is free. `/bobquest kit iron @a` equips everyone online |
+| `/bobquest kit <adventurer\|crafter\|iron\|mage> [players]` | Operators | Hand out a kit: a starter pack, the same as the tavern chests, or `iron` (iron armor, weapons and tools, shield, bow, 128 arrows, food), or `mage` (the starting staff and spellbook). Armor goes on if the slot is free. `/bobquest kit iron @a` equips everyone online |
 | `/bobquest coins <player> <amount>` | Operators | Give coins worth that many copper |
 | `/bobquest bless <blessing> [player]` | Operators | Give a shrine blessing, replacing the current one |
 | `/bobquest spawnshrines` | Operators | Build the three starter tavern shrines in a world made before them |
 | `/bobquest towns` | Anyone | List every claimed town |
-| `/bobquest townlevel <level>` | Operators | Set the level of the town you stand in |
+| `/bobquest townupgrade [town\|all]` | Operators | Raise the town you stand in, a town by name, or every town one level, for free. Anything already delivered towards that level is used up |
+| `/bobquest townlevel <level> [town]` | Operators | Set the level of the town you stand in, or of a town by name |
 | `/bobquest castle` | Operators | Show where the castle is and how far each wing has come |
 | `/bobquest castle place [here]` | Operators | Build the castle near spawn, or with its gate in front of you |
 | `/bobquest castle advance [wing]` | Operators | Finish a wing's current stage (by default the first wing that isn't restored) |

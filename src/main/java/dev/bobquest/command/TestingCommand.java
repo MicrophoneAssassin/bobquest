@@ -4,6 +4,8 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import dev.bobquest.blessing.Blessing;
 import dev.bobquest.blessing.Blessings;
 import dev.bobquest.structure.StarterTavern;
+import io.redspace.ironsspellbooks.api.util.Utils;
+import io.redspace.ironsspellbooks.item.SpellBook;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 
@@ -58,7 +60,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  */
 @EventBusSubscriber(modid = Bobquest.MODID)
 public final class TestingCommand {
-    public static final List<String> KITS = List.of("adventurer", "crafter", "iron");
+    public static final List<String> KITS = List.of("adventurer", "crafter", "iron", "mage");
     private static final DynamicCommandExceptionType UNKNOWN_PERK = new DynamicCommandExceptionType(
             id -> Component.translatable("bobquest.command.unknown_perk", id));
     private static final DynamicCommandExceptionType UNKNOWN_KIT = new DynamicCommandExceptionType(
@@ -199,8 +201,8 @@ public final class TestingCommand {
     }
 
     /**
-     * Rolls the kit's loot table for the player and returns the stacks given. Armor and shields go on if that slot
-     * is free; everything else goes in the inventory, and what doesn't fit is dropped.
+     * Rolls the kit's loot table for the player and returns the stacks given. Armor, shields and spellbooks go on if
+     * that slot is free; everything else goes in the inventory, and what doesn't fit is dropped.
      */
     public static int giveKit(ServerPlayer player, String kit) {
         ResourceKey<LootTable> key = ResourceKey.create(Registries.LOOT_TABLE, Bobquest.id("kits/" + kit));
@@ -211,6 +213,10 @@ public final class TestingCommand {
                 .create(LootContextParamSets.CHEST);
         List<ItemStack> stacks = table.getRandomItems(params);
         for (ItemStack stack : stacks) {
+            if (stack.getItem() instanceof SpellBook && Utils.getPlayerSpellbookStack(player) == null) {
+                Utils.setPlayerSpellbookStack(player, stack);
+                continue;
+            }
             EquipmentSlot slot = player.getEquipmentSlotForItem(stack);
             if (slot != EquipmentSlot.MAINHAND && player.getItemBySlot(slot).isEmpty()) {
                 player.setItemSlot(slot, stack);

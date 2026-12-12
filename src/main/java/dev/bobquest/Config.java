@@ -46,5 +46,9 @@ public class Config {
             .comment("Put players in the server's shared party when they log in, unless they're in a party or have left one.")
             .define("autoJoinParty", true);
 
+    public static final ModConfigSpec.BooleanValue STARTER_MAGIC = BUILDER
+            .comment("Give every player a Mage's Pack (a staff and a spellbook with three spells) once, the first time they log in.")
+            .define("starterMagic", true);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 }
