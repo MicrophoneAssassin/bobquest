@@ -27,7 +27,8 @@ public enum BuildingType implements StringRepresentable {
     ALCHEMIST(Houses::alchemist, true),
     SHRINE(Shrines::wild, false),
     WELL(Yards::well, false),
-    FIELD(Yards::field, false);
+    FIELD(Yards::field, false),
+    BANDIT_CAMP(Camps::bandit, false);
 
     public static final Codec<BuildingType> CODEC = StringRepresentable.fromEnum(BuildingType::values);
 
@@ -39,7 +40,7 @@ public enum BuildingType implements StringRepresentable {
         this.walkIn = walkIn;
     }
 
-    /** A building with a front door and rooms, as opposed to a shrine, a well or a field. */
+    /** A building with a front door and rooms, as opposed to a shrine, a well, a field or a camp. */
     public boolean walkIn() {
         return walkIn;
     }

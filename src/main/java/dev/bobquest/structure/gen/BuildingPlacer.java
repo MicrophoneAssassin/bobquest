@@ -10,8 +10,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -97,11 +100,30 @@ public final class BuildingPlacer {
         }
         clear(level, layout.clearedBox(), layout.floorY(), limit);
         layout.template().placeInWorld(level, layout.origin(), layout.origin(), settings, RandomSource.create(seed), Block.UPDATE_CLIENTS);
+        if (limit != null) {
+            restoreAttached(level, layout, limit);
+        }
         for (Map.Entry<BlockPos, BlockState> e : layout.blueprint().blocks().entrySet()) {
             if (e.getKey().getY() == 0 && e.getValue().isSolid()) {
                 BlockPos top = layout.world(e.getKey());
                 if (limit == null || limit.isInside(top)) {
                     footing(level, top);
+                }
+            }
+        }
+    }
+
+    /**
+     * Puts back beds, ladders and wall banners that fell off because what they hang on, or their other
+     * half, is across the border in a chunk that isn't built yet.
+     */
+    private static void restoreAttached(ServerLevelAccessor level, Layout layout, BoundingBox limit) {
+        for (Map.Entry<BlockPos, BlockState> e : layout.blueprint().blocks().entrySet()) {
+            Block block = e.getValue().getBlock();
+            if (block instanceof BedBlock || block instanceof LadderBlock || block instanceof WallBannerBlock) {
+                BlockPos pos = layout.world(e.getKey());
+                if (limit.isInside(pos) && level.getBlockState(pos).isAir()) {
+                    level.setBlock(pos, e.getValue().rotate(layout.rotation()), Block.UPDATE_CLIENTS);
                 }
             }
         }

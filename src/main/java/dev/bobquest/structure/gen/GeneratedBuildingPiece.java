@@ -71,6 +71,12 @@ public class GeneratedBuildingPiece extends StructurePiece {
         return layout;
     }
 
+    /** Where this building wants an encounter's stash, or null if it has no such place. */
+    public BlockPos stashSpot() {
+        var spots = layout().blueprint().points(Blueprint.STASH);
+        return spots.isEmpty() ? null : layout().world(spots.getFirst());
+    }
+
     public BuildingType buildingType() {
         return type;
     }

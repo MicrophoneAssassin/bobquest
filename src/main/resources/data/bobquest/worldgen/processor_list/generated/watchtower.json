@@ -20,7 +20,10 @@
           "swaps": {
             "cobblestone": "sandstone",
             "stone_bricks": "cut_sandstone",
-            "stone_brick": "sandstone"
+            "stone_brick": "sandstone",
+            "packed_mud": "sandstone",
+            "dirt_path": "sand",
+            "gravel": "sand"
           }
         },
         {

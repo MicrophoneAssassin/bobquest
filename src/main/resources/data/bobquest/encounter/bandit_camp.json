@@ -1,0 +1,43 @@
+{
+  "structures": [
+    "bobquest:bandit_camp"
+  ],
+  "guards": [
+    {
+      "type": "minecraft:pillager",
+      "weight": 2,
+      "equipment": {
+        "mainhand": "minecraft:crossbow"
+      }
+    },
+    {
+      "type": "minecraft:vindicator",
+      "weight": 1,
+      "equipment": {
+        "mainhand": "minecraft:iron_axe"
+      }
+    }
+  ],
+  "min_guards": 5,
+  "max_guards": 7,
+  "leader": {
+    "type": "minecraft:vindicator",
+    "health": 3.0,
+    "equipment": {
+      "mainhand": "minecraft:iron_axe"
+    }
+  },
+  "leader_names": [
+    "Garrick Thorn",
+    "Mother Sloe",
+    "Red Tamsin",
+    "Boss Hackett",
+    "One-Ear Doyle",
+    "Nan Cutter"
+  ],
+  "loot": [
+    "bobquest:chests/stash_near",
+    "bobquest:chests/stash_mid",
+    "bobquest:chests/stash_far"
+  ]
+}

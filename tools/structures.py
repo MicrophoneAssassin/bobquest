@@ -34,7 +34,8 @@ DATA = ROOT / "src/main/resources/data/bobquest"
 PALETTES = [
     ("#c:is_snowy", {"oak": "spruce"}),
     ("#minecraft:is_taiga", {"oak": "spruce"}),
-    ("#c:is_desert", {"cobblestone": "sandstone", "stone_bricks": "cut_sandstone", "stone_brick": "sandstone"}),
+    ("#c:is_desert", {"cobblestone": "sandstone", "stone_bricks": "cut_sandstone", "stone_brick": "sandstone",
+                     "packed_mud": "sandstone", "dirt_path": "sand", "gravel": "sand"}),
     ("#minecraft:is_badlands", {"oak": "dark_oak", "cobblestone": "red_sandstone", "stone_bricks": "cut_red_sandstone",
                                 "stone_brick": "red_sandstone"}),
     ("#minecraft:is_jungle", {"oak": "jungle", "cobblestone": "mossy_cobblestone", "stone_bricks": "mossy_stone_bricks",
@@ -92,6 +93,14 @@ STRUCTURES = [
          buildings=[("shrine", 1)], weathering=(0.0, 0.4), max_slope=2,
          biomes="#minecraft:is_overworld", spacing=20, separation=6, terrain="beard_thin",
          palette=True, loot=None, exclusion=("minecraft:villages", 3), discoverable=True),
+    # Forests are the lighter kinds only, so the palisade isn't buried in trees. The camp also has an encounter file.
+    dict(name="bandit_camp", title="Bandit Camp",
+         buildings=[("bandit_camp", 1)], weathering=(0.0, 0.15), max_slope=3,
+         biomes=["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:savanna",
+                 "minecraft:forest", "minecraft:birch_forest", "minecraft:taiga", "minecraft:snowy_plains",
+                 "minecraft:desert"],
+         spacing=34, separation=12, terrain="beard_thin",
+         palette=True, loot="bobquest:chests/bandit_camp", exclusion=("minecraft:villages", 8), discoverable=True),
     dict(name="hamlet", title="Abandoned Hamlet",
          town=True, weathering=(0.1, 0.5), max_slope=3, min_buildings=4,
          biomes=["#minecraft:has_structure/village_plains", "#minecraft:has_structure/village_savanna",
@@ -141,6 +150,11 @@ GENERATED = [
          about="A 5 by 5 well for a town square: a stone rim round a water shaft, four posts and a roof."),
     dict(name="field", title="Field", loot=None,
          about="A fenced field of one crop, 7 or 9 wide, watered by a channel, with a gate at the front."),
+    dict(name="bandit_camp", title="Bandit Camp", loot="bobquest:chests/bandit_camp",
+         about="A camp 19 to 25 wide and 20 to 25 deep: a log palisade with a gate, sometimes a gap in one side, "
+               "a smoky campfire with log seats, the leader's striped tent at the back, two to five small tents or "
+               "awnings, a low lookout with a ladder, and barrels, hay and log piles along the palisade. Bandits "
+               "only appear in camps from world generation, not in ones built with the command."),
 ]
 
 # Places from other mods that count as discoveries when that mod is installed, and their names. Each goes in

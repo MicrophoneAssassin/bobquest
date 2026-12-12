@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import dev.bobquest.Bobquest;
@@ -15,6 +16,7 @@ import dev.bobquest.encounter.EncounterData.Status;
 import dev.bobquest.encounter.SpotFinder.Spot;
 import dev.bobquest.journal.Journal;
 import dev.bobquest.registry.ModBlocks;
+import dev.bobquest.structure.gen.GeneratedBuildingPiece;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -143,23 +145,32 @@ public final class EncounterService {
         List<StructureStart> starts = new ArrayList<>();
         level.structureManager().fillStartsForStructure(structure, LongSet.of(place.startChunk()), starts::add);
         if (!starts.isEmpty()) {
-            setUp(level, place, encounter, starts.getFirst().getPieces().stream().map(StructurePiece::getBoundingBox).toList(),
-                    Coins.distanceFactor(level, starts.getFirst().getBoundingBox().getCenter()));
+            List<StructurePiece> pieces = starts.getFirst().getPieces();
+            BlockPos stash = pieces.stream().map(p -> p instanceof GeneratedBuildingPiece building ? building.stashSpot() : null)
+                    .filter(Objects::nonNull).findFirst().orElse(null);
+            setUp(level, place, encounter, pieces.stream().map(StructurePiece::getBoundingBox).toList(),
+                    Coins.distanceFactor(level, starts.getFirst().getBoundingBox().getCenter()), stash);
         }
     }
 
-    /**
-     * Puts an encounter's guards, leader and stash in a structure made of these boxes. Returns null when
-     * it must be tried again later: on peaceful, or while part of the structure isn't loaded.
-     */
     public static Site setUp(ServerLevel level, Place place, ResourceLocation id, Collection<BoundingBox> pieces, double distanceFactor) {
+        return setUp(level, place, id, pieces, distanceFactor, null);
+    }
+
+    /**
+     * Puts an encounter's guards, leader and stash in a structure made of these boxes. The stash goes to
+     * {@code stashSpot} if that isn't null and can be reached. Returns null when it must be tried again
+     * later: on peaceful, or while part of the structure isn't loaded.
+     */
+    public static Site setUp(ServerLevel level, Place place, ResourceLocation id, Collection<BoundingBox> pieces, double distanceFactor,
+            BlockPos stashSpot) {
         Encounter encounter = Encounters.get(id);
         if (encounter == null || pieces.isEmpty() || level.getDifficulty() == Difficulty.PEACEFUL || !loaded(level, pieces)) {
             return null;
         }
         EncounterData data = EncounterData.get(level.getServer());
         RandomSource random = level.getRandom();
-        Placement placement = place(level, new SpotFinder(level, pieces), encounter.leader().type());
+        Placement placement = place(level, new SpotFinder(level, pieces), encounter.leader().type(), stashSpot);
         if (placement == null) {
             Bobquest.LOGGER.info("No room for {} at {}", id, place);
             return data.add(place, id, Status.SKIPPED);
@@ -201,11 +212,14 @@ public final class EncounterService {
     private record Placement(BlockPos stash, BlockPos leader, List<Spot> spots) {
     }
 
-    /** The stash goes deep inside, under a roof and against a wall if possible, where it blocks nobody's way; the leader beside it. */
-    private static Placement place(ServerLevel level, SpotFinder finder, EntityType<?> leader) {
+    /**
+     * The stash goes to the wanted spot, or else deep inside, under a roof and against a wall if possible,
+     * where it blocks nobody's way; the leader beside it.
+     */
+    private static Placement place(ServerLevel level, SpotFinder finder, EntityType<?> leader, BlockPos wanted) {
         List<Spot> all = finder.find(null);
         List<Spot> candidates = all.stream().filter(Spot::inside)
-                .sorted(Comparator.comparingInt((Spot s) -> stashScore(level, s)).reversed()).limit(8).toList();
+                .sorted(Comparator.comparingInt((Spot s) -> s.pos().equals(wanted) ? Integer.MAX_VALUE : stashScore(level, s)).reversed()).limit(8).toList();
         Placement best = null;
         for (Spot stash : candidates) {
             List<Spot> left = finder.find(stash.pos());

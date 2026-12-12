@@ -30,6 +30,7 @@ shared by its seed; the chat message has a clickable command to build it again. 
 | `shrine` | none | A 5 by 5 stone platform with a shrine altar, under a slab roof on four pillars or ringed by three standing stones. Its blessing is Night, Wind or Hunt, or (rarer, 1000+ blocks from the world's centre) Fortune or Learning. Stone, Ward and Hearth shrines stand only at the starter tavern. |
 | `well` | none | A 5 by 5 well for a town square: a stone rim round a water shaft, four posts and a roof. |
 | `field` | none | A fenced field of one crop, 7 or 9 wide, watered by a channel, with a gate at the front. |
+| `bandit_camp` | `bobquest:chests/bandit_camp` | A camp 19 to 25 wide and 20 to 25 deep: a log palisade with a gate, sometimes a gap in one side, a smoky campfire with log seats, the leader's striped tent at the back, two to five small tents or awnings, a low lookout with a ladder, and barrels, hay and log piles along the palisade. Bandits only appear in camps from world generation, not in ones built with the command. |
 
 In world generation, a place made of a generated building (such as the Abandoned Homestead below) picks a building type, seed, facing and weathering for each copy, then checks the
 ground under the footprint: if it rises or falls more than the place's `max_slope`, or any of it is
@@ -104,7 +105,7 @@ this way any more: they are laid out by code, see Towns above.
 |---|---|
 | `#c:is_snowy` | oak → spruce |
 | `#minecraft:is_taiga` | oak → spruce |
-| `#c:is_desert` | cobblestone → sandstone, stone_bricks → cut_sandstone, stone_brick → sandstone |
+| `#c:is_desert` | cobblestone → sandstone, stone_bricks → cut_sandstone, stone_brick → sandstone, packed_mud → sandstone, dirt_path → sand, gravel → sand |
 | `#minecraft:is_badlands` | oak → dark_oak, cobblestone → red_sandstone, stone_bricks → cut_red_sandstone, stone_brick → red_sandstone |
 | `#minecraft:is_jungle` | oak → jungle, cobblestone → mossy_cobblestone, stone_bricks → mossy_stone_bricks, stone_brick → mossy_stone_brick |
 | `#minecraft:is_savanna` | oak → acacia |
@@ -120,6 +121,7 @@ this way any more: they are laid out by code, see Towns above.
 | Ruined Watchtower | generated: `watchtower` | `#minecraft:is_overworld` | no longer generates | 55%–95% | `bobquest:chests/ruins` | `minecraft:villages` by 4 chunks | generated |
 | Abandoned Homestead | generated: `cottage`, `house`, `longhouse` | `minecraft:plains`, `minecraft:sunflower_plains`, `minecraft:meadow`, `minecraft:forest`, `minecraft:flower_forest`, `minecraft:birch_forest`, `minecraft:savanna`, `minecraft:taiga`, `minecraft:snowy_plains`, `minecraft:cherry_grove`, `minecraft:dark_forest` | 28 (min 9) | 20%–75% | `bobquest:chests/hamlet` | `minecraft:villages` by 6 chunks | generated |
 | Wayside Shrine | generated: `shrine` | `#minecraft:is_overworld` | 20 (min 6) | 0%–40% | none | `minecraft:villages` by 3 chunks | generated |
+| Bandit Camp | generated: `bandit_camp` | `minecraft:plains`, `minecraft:sunflower_plains`, `minecraft:meadow`, `minecraft:savanna`, `minecraft:forest`, `minecraft:birch_forest`, `minecraft:taiga`, `minecraft:snowy_plains`, `minecraft:desert` | 34 (min 12) | 0%–15% | `bobquest:chests/bandit_camp` | `minecraft:villages` by 8 chunks | generated |
 | Abandoned Hamlet | town: square, roads, buildings by role | `#minecraft:has_structure/village_plains`, `#minecraft:has_structure/village_savanna`, `#minecraft:has_structure/village_snowy`, `#minecraft:has_structure/village_taiga`, `#minecraft:has_structure/village_desert`, `minecraft:meadow`, `minecraft:forest`, `minecraft:birch_forest`, `minecraft:cherry_grove` | 36 (min 12) | 10%–50% | `bobquest:chests/hamlet` | `minecraft:villages` by 10 chunks | generated town |
 
 ## Special builds

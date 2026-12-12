@@ -192,7 +192,7 @@ public class GeneratedBuildingTests {
         var registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
         ChunkGenerator generator = level.getChunkSource().getGenerator();
         ChunkPos here = new ChunkPos(helper.absolutePos(BlockPos.ZERO));
-        for (String name : List.of("homestead", "ruined_watchtower")) {
+        for (String name : List.of("homestead", "ruined_watchtower", "bandit_camp")) {
             ResourceKey<Structure> key = ResourceKey.create(Registries.STRUCTURE, Bobquest.id(name));
             Structure structure = registry.getOrThrow(key);
             int valid = 0, tried = 60;

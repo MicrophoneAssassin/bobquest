@@ -31,6 +31,8 @@ import java.util.Map;
 public class Blueprint {
     public static final String DOOR = "door";
     public static final String REACH = "reach";
+    /** Where a guarded place wants its stash (see the encounter package), if the generator cares. */
+    public static final String STASH = "stash";
 
     private final Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
     private final Map<String, List<BlockPos>> points = new HashMap<>();

@@ -1,0 +1,17 @@
+{
+  "type": "bobquest:generated",
+  "biomes": "#bobquest:has_structure/bandit_camp",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin",
+  "buildings": [
+    {
+      "type": "bandit_camp",
+      "weight": 1
+    }
+  ],
+  "min_weathering": 0.0,
+  "max_weathering": 0.15,
+  "max_slope": 3,
+  "processors": "bobquest:bandit_camp"
+}
