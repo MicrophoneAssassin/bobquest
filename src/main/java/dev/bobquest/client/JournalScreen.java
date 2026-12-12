@@ -26,7 +26,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The journal (J). Tabs: Places (what you've discovered), Towns (every claimed town), Castle (its wings and goals) and Travel
+ * The journal (I). Tabs: Places (what you've discovered), Towns (every claimed town), Castle (its wings and goals) and Travel
  * (the travel points you know). Each row shows how far away it is and which way. Opened at a
  * waystone or a level 3 charter, the Travel tab has a Go button per point, and the owner of the
  * waystone can rename it. Rebuilds itself whenever the server sends a new journal.

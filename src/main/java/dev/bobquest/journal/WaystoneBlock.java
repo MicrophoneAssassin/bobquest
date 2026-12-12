@@ -58,7 +58,8 @@ public class WaystoneBlock extends Block {
             Component custom = stack.get(DataComponents.CUSTOM_NAME);
             Waystones.Waystone w = Travel.place(player, pos, custom == null ? "" : custom.getString());
             player.displayClientMessage(Component.translatable(custom == null ? "bobquest.waystone.placed_unnamed" : "bobquest.waystone.placed",
-                    Component.literal(w.name()).withStyle(ChatFormatting.AQUA)), false);
+                    Component.literal(w.name()).withStyle(ChatFormatting.AQUA),
+                    Component.keybind("key.bobquest.open_journal").withStyle(ChatFormatting.WHITE)), false);
         }
     }
 
