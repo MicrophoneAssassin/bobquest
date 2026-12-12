@@ -1,11 +1,14 @@
 package dev.bobquest.party;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import net.minecraft.core.HolderLookup;
@@ -17,7 +20,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
 
 /**
- * Every party on the server, the role each player last picked and the last name seen for each
+ * Every party on the server (one of them shared: everyone joins it when they log in), the role each player last picked and the last name seen for each
  * member (so offline members still show by name). Saved with the overworld. Invites are kept in
  * memory only: they expire after a few minutes anyway.
  */
@@ -56,6 +59,10 @@ public final class Parties extends SavedData {
 
     private final List<Party> parties = new ArrayList<>();
     private final Map<UUID, Party> byMember = new HashMap<>();
+    /** The party players join by themselves at login. Null until the first login; the party itself may be gone if everyone left. */
+    private UUID shared;
+    /** Players who left their party or were removed from one: they aren't put in the shared party again until they join one. */
+    private final Set<UUID> staysOut = new HashSet<>();
     private final Map<UUID, PartyRole> roles = new HashMap<>();
     private final Map<UUID, String> names = new HashMap<>();
     /** Invitee to (inviter to the game time the invite expires). */
@@ -98,21 +105,61 @@ public final class Parties extends SavedData {
     void add(Party party, UUID player) {
         party.members.add(player);
         byMember.put(player, party);
+        staysOut.remove(player);
         setDirty();
     }
 
-    /** Takes a player out of their party. A party left with one member is disbanded. Returns who is left. */
+    /**
+     * The shared party, or null if it has nobody in it yet. The first time, a world that already has
+     * parties turns the biggest one into the shared party, so friends who play together stay together.
+     */
+    Party shared() {
+        if (shared == null) {
+            parties.stream().max(Comparator.comparingInt(p -> p.members.size())).ifPresent(p -> {
+                shared = p.id;
+                setDirty();
+            });
+        }
+        for (Party party : parties) {
+            if (party.id.equals(shared)) {
+                return party;
+            }
+        }
+        return null;
+    }
+
+    boolean staysOut(UUID player) {
+        return staysOut.contains(player);
+    }
+
+    /** Puts a player in the shared party, starting it with them as leader if it's empty. */
+    Party joinShared(UUID player) {
+        Party party = shared();
+        if (party == null) {
+            party = create(player);
+            shared = party.id;
+        } else {
+            add(party, player);
+        }
+        return party;
+    }
+
+    /**
+     * Takes a player out of their party. A party left with one member is disbanded, except the shared
+     * one, which waits for others to log in. Returns who is left.
+     */
     List<UUID> remove(UUID player) {
         Party party = byMember.remove(player);
         if (party == null) {
             return List.of();
         }
         party.members.remove(player);
+        staysOut.add(player);
         if (player.equals(party.leader) && !party.members.isEmpty()) {
             party.leader = party.members.get(0);
         }
         List<UUID> left = List.copyOf(party.members);
-        if (party.members.size() <= 1) {
+        if (party.members.size() <= (party.id.equals(shared) ? 0 : 1)) {
             party.members.forEach(byMember::remove);
             party.members.clear();
             parties.remove(party);
@@ -146,8 +193,14 @@ public final class Parties extends SavedData {
         return List.copyOf(mine.keySet());
     }
 
-    static Parties load(CompoundTag tag, HolderLookup.Provider registries) {
+    public static Parties load(CompoundTag tag, HolderLookup.Provider registries) {
         Parties data = new Parties();
+        if (tag.hasUUID("shared")) {
+            data.shared = tag.getUUID("shared");
+        }
+        for (Tag t : tag.getList("stays_out", Tag.TAG_INT_ARRAY)) {
+            data.staysOut.add(NbtUtils.loadUUID(t));
+        }
         for (Tag t : tag.getList("parties", Tag.TAG_COMPOUND)) {
             CompoundTag p = (CompoundTag) t;
             Party party = new Party(p.getUUID("id"), p.getUUID("leader"));
@@ -156,7 +209,7 @@ public final class Parties extends SavedData {
                 party.members.add(member);
                 data.byMember.put(member, party);
             }
-            if (party.members.size() > 1) {
+            if (party.members.size() > (party.id.equals(data.shared) ? 0 : 1)) {
                 data.parties.add(party);
             } else {
                 party.members.forEach(data.byMember::remove);
@@ -189,6 +242,12 @@ public final class Parties extends SavedData {
             list.add(p);
         }
         tag.put("parties", list);
+        if (shared != null) {
+            tag.putUUID("shared", shared);
+        }
+        ListTag out = new ListTag();
+        staysOut.forEach(player -> out.add(NbtUtils.createUUID(player)));
+        tag.put("stays_out", out);
         CompoundTag roleTag = new CompoundTag();
         roles.forEach((player, role) -> roleTag.putString(player.toString(), role.key()));
         tag.put("roles", roleTag);

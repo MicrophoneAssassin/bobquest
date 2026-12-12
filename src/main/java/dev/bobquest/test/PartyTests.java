@@ -2,8 +2,10 @@ package dev.bobquest.test;
 
 import dev.bobquest.Bobquest;
 import dev.bobquest.Config;
+import dev.bobquest.party.Parties;
 import dev.bobquest.party.Parties.Party;
 import dev.bobquest.party.PartyBuffs;
+import dev.bobquest.party.PartyCompass;
 import dev.bobquest.party.PartyRole;
 import dev.bobquest.party.PartyService;
 import dev.bobquest.skill.Skill;
@@ -11,6 +13,7 @@ import dev.bobquest.skill.SkillService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
@@ -87,6 +90,74 @@ public class PartyTests {
         helper.assertFalse(PartyService.sameParty(a, c), "and left a's party");
         helper.assertTrue(PartyService.sameParty(a, b), "a and b stay together");
         disband(a, b, c, d);
+        helper.succeed();
+    }
+
+    // ---- The shared party ----
+
+    @GameTest(template = "empty")
+    public static void loggingInJoinsTheSharedParty(GameTestHelper helper) {
+        ServerPlayer a = player(helper);
+        ServerPlayer b = player(helper);
+        ServerPlayer c = player(helper);
+        helper.assertTrue(PartyService.autoJoin(a), "a joins");
+        helper.assertTrue(PartyService.party(a) != null, "even alone");
+        helper.assertTrue(PartyService.autoJoin(b), "b joins");
+        helper.assertTrue(PartyService.sameParty(a, b), "the same party");
+        helper.assertFalse(PartyService.autoJoin(b), "already in it");
+
+        PartyService.leave(b);
+        helper.assertTrue(PartyService.party(a) != null, "the shared party stays with one member");
+        helper.assertFalse(PartyService.autoJoin(b), "who left stays out");
+        party(a, b);
+        helper.assertTrue(PartyService.sameParty(a, b), "until they accept an invite");
+
+        party(c, b);
+        helper.assertFalse(PartyService.autoJoin(b), "another party is kept");
+        disband(a, b, c);
+        helper.assertTrue(PartyService.party(a) == null, "gone once everyone left");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void sharedPartyOfOneSurvivesARestart(GameTestHelper helper) {
+        ServerPlayer a = player(helper);
+        PartyService.autoJoin(a);
+        var registries = helper.getLevel().registryAccess();
+        Parties saved = PartyService.parties(a.server);
+        Parties loaded = Parties.load(saved.save(new CompoundTag(), registries), registries);
+        helper.assertTrue(loaded.partyOf(a.getUUID()) != null, "still in the party");
+        helper.assertValueEqual(loaded.partyOf(a.getUUID()).id(), PartyService.party(a).id(), "the same one");
+        disband(a);
+        helper.succeed();
+    }
+
+    // ---- The party compass ----
+
+    @GameTest(template = "empty")
+    public static void compassGetsPartyMembersOnly(GameTestHelper helper) {
+        ServerPlayer a = player(helper);
+        ServerPlayer b = player(helper);
+        player(helper);
+        helper.assertTrue(PartyCompass.spots(a).isEmpty(), "nobody without a party");
+        party(a, b);
+        place(helper, b, new Vec3(4.5, 1, 1.5));
+        var spots = PartyCompass.spots(a);
+        helper.assertValueEqual(spots.size(), 1, "the one other member");
+        helper.assertValueEqual(spots.get(0).id(), b.getUUID(), "b");
+        helper.assertValueEqual(spots.get(0).pos().pos(), b.blockPosition(), "where b is");
+        disband(a, b);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void compassAnglesMatchYaw(GameTestHelper helper) {
+        helper.assertValueEqual(PartyCompass.bearing(0, 5) + 0f, 0f, "south");
+        helper.assertValueEqual(PartyCompass.bearing(-5, 0), 90f, "west");
+        helper.assertValueEqual(PartyCompass.bearing(5, 0), -90f, "east");
+        helper.assertValueEqual(PartyCompass.turn(0, 90), 90f, "facing south, west is to the right");
+        helper.assertValueEqual(PartyCompass.turn(170, -170), 20f, "the short way round");
+        helper.assertValueEqual(PartyCompass.turn(720 + 90, 45), -45f, "yaw can be any number of turns");
         helper.succeed();
     }
 

@@ -50,12 +50,14 @@ public record PartyActionPayload(Action action, UUID target, int role) implement
         return TYPE;
     }
 
-    /** Registers both party payloads. */
+    /** Registers the party payloads. */
     public static void register(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("1");
         registrar.playToServer(TYPE, STREAM_CODEC, PartyActionPayload::handle);
         registrar.playToClient(PartyStatePayload.TYPE, PartyStatePayload.STREAM_CODEC,
                 (state, context) -> PartyStatePayload.latest = state);
+        registrar.playToClient(PartyPositionsPayload.TYPE, PartyPositionsPayload.STREAM_CODEC,
+                (positions, context) -> PartyPositionsPayload.latest = positions);
     }
 
     private static void handle(PartyActionPayload payload, IPayloadContext context) {

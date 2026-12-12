@@ -49,9 +49,10 @@ public final class SkillKeys {
             }
             while (OPEN_PARTY.consumeClick()) {
                 if (minecraft.screen == null && minecraft.player != null) {
-                    minecraft.setScreen(new PartyScreen());
+                    minecraft.setScreen(new PartyScreen(false));
                 }
             }
+            promptForRole(minecraft);
             while (OPEN_JOURNAL.consumeClick()) {
                 if (minecraft.screen == null && minecraft.player != null) {
                     // The server answers with the journal, opened at the travel point the player stands by.
@@ -61,10 +62,25 @@ public final class SkillKeys {
             }
         }
 
+        /** Whether this session has already asked for a role, so closing the prompt is respected until the next login. */
+        private static boolean askedForRole;
+
+        /** Opens the party screen for a player who is in a party but has never picked a role, once they're in the world. */
+        private static void promptForRole(Minecraft minecraft) {
+            dev.bobquest.network.PartyStatePayload state = dev.bobquest.network.PartyStatePayload.latest;
+            if (!askedForRole && minecraft.player != null && minecraft.screen == null && minecraft.getOverlay() == null
+                    && state.inParty() && state.role() == null) {
+                askedForRole = true;
+                minecraft.setScreen(new PartyScreen(true));
+            }
+        }
+
         /** Forget the last server's party, charter and nicknames when leaving it. */
         @SubscribeEvent
         static void onLoggingOut(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
             dev.bobquest.network.PartyStatePayload.latest = dev.bobquest.network.PartyStatePayload.EMPTY;
+            dev.bobquest.network.PartyPositionsPayload.latest = dev.bobquest.network.PartyPositionsPayload.EMPTY;
+            askedForRole = false;
             dev.bobquest.network.CharterStatePayload.latest = null;
             dev.bobquest.network.JournalStatePayload.latest = dev.bobquest.network.JournalStatePayload.EMPTY;
             if (net.neoforged.fml.ModList.get().isLoaded("journeymap")) {

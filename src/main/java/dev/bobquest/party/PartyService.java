@@ -81,6 +81,31 @@ public final class PartyService {
 
     // ---- Actions ----
 
+    /**
+     * Puts a player in the shared party at login, unless they're in a party already, or left or were
+     * removed from one since they last joined one. Returns whether they joined.
+     */
+    public static boolean autoJoin(ServerPlayer player) {
+        Parties parties = parties(player.server);
+        remember(player);
+        if (parties.partyOf(player.getUUID()) != null || parties.staysOut(player.getUUID())) {
+            return false;
+        }
+        joined(player, parties.joinShared(player.getUUID()));
+        return true;
+    }
+
+    /** Tells everyone about a new member, and the member to pick a role if they have none. */
+    private static void joined(ServerPlayer player, Party party) {
+        tellParty(player.server, party, Component.translatable("bobquest.party.joined", player.getDisplayName()).withStyle(ChatFormatting.GREEN));
+        if (role(player) == null) {
+            player.sendSystemMessage(Component.translatable("bobquest.party.pick_role",
+                    Component.keybind("key.bobquest.party").withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.YELLOW));
+        }
+        syncAll(player.server, party.members());
+        PartyBuffs.refresh(player.server);
+    }
+
     public static boolean invite(ServerPlayer from, ServerPlayer to) {
         Parties parties = parties(from.server);
         remember(from);
@@ -131,13 +156,7 @@ public final class PartyService {
             leave(player);
         }
         parties.add(party, player.getUUID());
-        tellParty(server, party, Component.translatable("bobquest.party.joined", player.getDisplayName()).withStyle(ChatFormatting.GREEN));
-        if (parties.role(player.getUUID()) == null) {
-            player.sendSystemMessage(Component.translatable("bobquest.party.pick_role",
-                    Component.keybind("key.bobquest.party").withStyle(ChatFormatting.WHITE)).withStyle(ChatFormatting.YELLOW));
-        }
-        syncAll(server, party.members());
-        PartyBuffs.refresh(server);
+        joined(player, party);
         return true;
     }
 
@@ -156,7 +175,7 @@ public final class PartyService {
         }
         List<UUID> left = parties.remove(player.getUUID());
         player.sendSystemMessage(Component.translatable("bobquest.party.you_left").withStyle(ChatFormatting.YELLOW));
-        if (left.size() == 1) {
+        if (left.size() == 1 && parties.partyOf(left.get(0)) == null) {
             tellPlayers(server, left, Component.translatable("bobquest.party.disbanded", player.getDisplayName()).withStyle(ChatFormatting.YELLOW));
         } else {
             tellPlayers(server, left, Component.translatable("bobquest.party.left", player.getDisplayName()).withStyle(ChatFormatting.YELLOW));

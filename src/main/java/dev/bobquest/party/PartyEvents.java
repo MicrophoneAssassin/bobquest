@@ -1,6 +1,8 @@
 package dev.bobquest.party;
 
 import dev.bobquest.Bobquest;
+import dev.bobquest.Config;
+import dev.bobquest.network.PartyStatePayload;
 import dev.bobquest.skill.Skill;
 import dev.bobquest.skill.SkillEvents;
 import dev.bobquest.skill.SkillService;
@@ -13,7 +15,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
-/** Keeps party screens current as players come and go, and shares kill XP. */
+/** Puts players in the shared party at login, keeps party screens current as players come and go, and shares kill XP. */
 @EventBusSubscriber(modid = Bobquest.MODID)
 public final class PartyEvents {
     /** Party members near a kill get this share of the kill bonus. */
@@ -26,6 +28,10 @@ public final class PartyEvents {
     static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             PartyService.remember(player);
+            // Only clients with the mod, which also leaves out the mock players in GameTests.
+            if (Config.AUTO_JOIN_PARTY.get() && player.connection.hasChannel(PartyStatePayload.TYPE)) {
+                PartyService.autoJoin(player);
+            }
             PartyService.sync(player);
             PartyService.syncParty(player);
         }

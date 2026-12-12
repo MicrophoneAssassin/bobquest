@@ -1,6 +1,7 @@
 package dev.bobquest.client;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -21,6 +22,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /**
  * The party screen (O). Left: the five roles; click one to play it. Right: your party's members
  * (the leader can remove them), invites you've had, and the players online you can invite.
+ * Also opens by itself to ask a new party member for their role, and then closes once they pick one.
  * Rebuilds itself whenever the server sends a new party state.
  */
 public class PartyScreen extends BobquestScreen {
@@ -35,6 +37,9 @@ public class PartyScreen extends BobquestScreen {
         }
     }
 
+    /** Whether the screen opened by itself to ask for a role. */
+    private final boolean prompt;
+    private int memberPage;
     private PartyStatePayload state;
     private final List<Text> texts = new ArrayList<>();
     private int roleLeft;
@@ -44,8 +49,9 @@ public class PartyScreen extends BobquestScreen {
     private int listWidth;
     private final SpotButton[] roles = new SpotButton[PartyRole.values().length];
 
-    public PartyScreen() {
+    public PartyScreen(boolean prompt) {
         super(Component.translatable("bobquest.screen.party"));
+        this.prompt = prompt;
     }
 
     @Override
@@ -76,7 +82,12 @@ public class PartyScreen extends BobquestScreen {
             y = wrapped(y + 4, Component.translatable("bobquest.screen.party.alone"), SkillsScreen.GRAY) + 4;
         }
         boolean leader = state.isLeader(me);
-        for (PartyStatePayload.Member m : state.members()) {
+        // Everyone who ever joined stays a member, so who's online comes first and long lists get pages.
+        List<PartyStatePayload.Member> members = new ArrayList<>(state.members());
+        members.sort(Comparator.comparing(m -> !m.online()));
+        int pages = Math.max(1, (members.size() + MAX_ROWS - 1) / MAX_ROWS);
+        memberPage %= pages;
+        for (PartyStatePayload.Member m : members.subList(memberPage * MAX_ROWS, Math.min(members.size(), (memberPage + 1) * MAX_ROWS))) {
             Component name = Component.literal(font.plainSubstrByWidth((m.leader() ? "★ " : "") + m.name(), listWidth / 2 - 4));
             texts.add(new Text(listLeft, y + 4, name, m.online() ? SkillsScreen.WHITE : 0xFF707070));
             Component role = m.role() == null ? Component.translatable("bobquest.role.none") : m.role().displayName();
@@ -92,6 +103,12 @@ public class PartyScreen extends BobquestScreen {
         if (state.inParty()) {
             addRenderableWidget(Button.builder(Component.translatable("bobquest.screen.party.leave"), b -> send(PartyActionPayload.leave()))
                     .bounds(listLeft, y + 2, 80, 16).build());
+            if (pages > 1) {
+                addRenderableWidget(Button.builder(Component.translatable("bobquest.screen.party.page", memberPage + 1, pages), b -> {
+                    memberPage++;
+                    rebuildWidgets();
+                }).bounds(listLeft + listWidth - 60, y + 2, 60, 16).build());
+            }
             y += ROW + 8;
         }
 
@@ -154,6 +171,10 @@ public class PartyScreen extends BobquestScreen {
     @Override
     public void tick() {
         if (PartyStatePayload.latest != state) {
+            if (prompt && PartyStatePayload.latest.role() != null) {
+                onClose();
+                return;
+            }
             rebuildWidgets();
         }
     }
@@ -167,7 +188,7 @@ public class PartyScreen extends BobquestScreen {
         super.render(graphics, mouseX, mouseY, partialTick);
         graphics.drawCenteredString(font, title, width / 2, top - 36, SkillsScreen.WHITE);
         graphics.drawString(font, Component.translatable("bobquest.screen.party.roles"), roleLeft, top - 14, SkillsScreen.GRAY);
-        graphics.drawCenteredString(font, status(), width / 2, top - 24, state.role() != null && buffOn() ? SkillsScreen.GOLD : SkillsScreen.GRAY);
+        graphics.drawCenteredString(font, status(), width / 2, top - 24, state.role() == null || buffOn() ? SkillsScreen.GOLD : SkillsScreen.GRAY);
 
         List<FormattedCharSequence> tooltip = null;
         SpotButton tooltipSpot = null;

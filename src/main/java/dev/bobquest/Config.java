@@ -42,5 +42,9 @@ public class Config {
             .comment("Build the ruined castle 500 to 1000 blocks from spawn when a new world is created. Operators can place one later with /bobquest castle place.")
             .define("castle", true);
 
+    public static final ModConfigSpec.BooleanValue AUTO_JOIN_PARTY = BUILDER
+            .comment("Put players in the server's shared party when they log in, unless they're in a party or have left one.")
+            .define("autoJoinParty", true);
+
     static final ModConfigSpec SPEC = BUILDER.build();
 }
