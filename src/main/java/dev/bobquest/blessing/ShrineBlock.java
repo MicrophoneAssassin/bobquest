@@ -1,8 +1,10 @@
 package dev.bobquest.blessing;
 
 import com.mojang.serialization.MapCodec;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -68,6 +70,7 @@ public class ShrineBlock extends Block {
         boolean granted = Blessings.bless(player, blessing);
         player.displayClientMessage(Blessings.message(blessing, granted), true);
         if (granted) {
+            player.sendSystemMessage(Component.translatable("bobquest.shrine.lasts").withStyle(ChatFormatting.GRAY));
             ServerLevel level = player.serverLevel();
             level.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 0.8f, 1.2f);
             level.sendParticles(ParticleTypes.ENCHANT, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5,

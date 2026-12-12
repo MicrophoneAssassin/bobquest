@@ -44,6 +44,10 @@ public class StewardScreen extends Screen {
     private final List<Text> texts = new ArrayList<>();
     private final List<Icon> icons = new ArrayList<>();
     private int top;
+    private int left;
+    private int panelWidth;
+    /** Where the longer of the two columns ends. */
+    private int bottom;
 
     public StewardScreen() {
         super(Component.translatable("bobquest.screen.steward"));
@@ -72,12 +76,14 @@ public class StewardScreen extends Screen {
         icons.clear();
         int total = Math.min(width - 20, 400);
         int listWidth = 110;
-        int left = (width - total) / 2;
+        left = (width - total) / 2;
+        panelWidth = total;
         int right = left + listWidth + 16;
         int colWidth = total - listWidth - 16;
         top = Math.max(40, height / 2 - 90);
 
         int y = top;
+        int wingEnd = top;
         for (CastleStatePayload.WingEntry entry : state.wings()) {
             Button b = addRenderableWidget(Button.builder(entry.wing().displayName(), x -> {
                         selected = entry.wing();
@@ -88,10 +94,11 @@ public class StewardScreen extends Screen {
                     .build());
             if (entry.wing() == selected) {
                 b.active = false;
-                wing(entry, right, top, colWidth);
+                wingEnd = wing(entry, right, top, colWidth);
             }
             y += 24;
         }
+        bottom = Math.max(y, wingEnd);
     }
 
     /** "Restored", "In ruins" or "Stage 2 of 3". */
@@ -103,12 +110,13 @@ public class StewardScreen extends Screen {
                 : Component.translatable("bobquest.screen.steward.stage", entry.stage() + 1, entry.wing().stages().size());
     }
 
-    private void wing(CastleStatePayload.WingEntry entry, int x, int y, int colWidth) {
+    /** Lays out the picked wing's column; returns where it ends. */
+    private int wing(CastleStatePayload.WingEntry entry, int x, int y, int colWidth) {
         CastleWing wing = entry.wing();
         texts.add(new Text(x, y, Component.empty().append(wing.displayName()).append(": ").append(progress(entry)), SkillsScreen.GOLD));
         y = wrapped(x, y + 13, colWidth, Component.translatable("bobquest.castle.about." + wing.id()), SkillsScreen.GRAY) + 4;
         if (!wing.open()) {
-            return;
+            return y;
         }
         if (entry.restored()) {
             y = wrapped(x, y, colWidth, Component.translatable("bobquest.castle.unlock." + wing.id()), GREEN) + 6;
@@ -117,7 +125,7 @@ public class StewardScreen extends Screen {
                     y = furniture(decor, x, y, colWidth);
                 }
             }
-            return;
+            return y;
         }
         CastleWing.Stage stage = wing.stages().get(entry.stage());
         texts.add(new Text(x, y, Component.translatable("bobquest.castle.stage." + wing.id() + "." + stage.key()), SkillsScreen.WHITE));
@@ -130,15 +138,14 @@ public class StewardScreen extends Screen {
             y += ROW;
         }
         if (locked(state, wing)) {
-            wrapped(x, y + 4, colWidth, Component.translatable("bobquest.screen.steward.locked"), DIM_TEXT);
-            return;
+            return wrapped(x, y + 4, colWidth, Component.translatable("bobquest.screen.steward.locked"), DIM_TEXT);
         }
         addRenderableWidget(Button.builder(Component.translatable("bobquest.screen.charter.deliver"),
                         b -> PacketDistributor.sendToServer(new CastleActionPayload(Action.DELIVER, wing.ordinal(), 0)))
                 .bounds(x, y + 4, colWidth, 20)
                 .tooltip(Tooltip.create(Component.translatable("bobquest.screen.steward.deliver_tip")))
                 .build());
-        wrapped(x, y + 30, colWidth, Component.translatable("bobquest.screen.steward.note"), DIM_TEXT);
+        return wrapped(x, y + 30, colWidth, Component.translatable("bobquest.screen.steward.note"), DIM_TEXT);
     }
 
     /** Whether a wing must wait until the gatehouse's first stage, clearing the grounds, is done. */
@@ -190,6 +197,14 @@ public class StewardScreen extends Screen {
             y += 10;
         }
         return y;
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(graphics, mouseX, mouseY, partialTick);
+        int panelTop = top - 36;
+        graphics.fill(left - 8, panelTop, left + panelWidth + 8, bottom + 6, SkillsScreen.PANEL);
+        graphics.renderOutline(left - 8, panelTop, panelWidth + 16, bottom + 6 - panelTop, SkillsScreen.BORDER);
     }
 
     @Override

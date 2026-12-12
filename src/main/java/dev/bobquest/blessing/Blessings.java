@@ -91,7 +91,7 @@ public final class Blessings {
         return true;
     }
 
-    /** What a shrine says when a player prays at it. */
+    /** What a shrine says above the hotbar when a player prays at it. Keep it short: that line never wraps. */
     public static Component message(Blessing blessing, boolean granted) {
         return granted
                 ? Component.translatable("bobquest.shrine.blessed", blessing.title(), blessing.summary())
