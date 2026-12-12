@@ -50,6 +50,8 @@ public class CharterScreen extends Screen {
     private int right;
     private int colWidth;
     private int top;
+    /** Where the longer of the two columns ends. */
+    private int bottom;
 
     public CharterScreen(boolean naming) {
         super(Component.translatable("bobquest.screen.charter"));
@@ -123,6 +125,7 @@ public class CharterScreen extends Screen {
             y += 28;
         }
         texts.add(new Text(left, y, Component.translatable("bobquest.screen.charter.protection"), SkillsScreen.GRAY));
+        bottom = y + 10;
 
         // ---- Right: chest, travel, name, nicknames ----
         y = top;
@@ -193,13 +196,14 @@ public class CharterScreen extends Screen {
             nickBox = null;
         }
         if (state.nicknames().isEmpty()) {
-            wrapped(right, y + 2, Component.translatable(state.manage() ? "bobquest.screen.charter.no_nicknames_founder"
+            y = wrapped(right, y + 2, Component.translatable(state.manage() ? "bobquest.screen.charter.no_nicknames_founder"
                     : "bobquest.screen.charter.no_nicknames", state.founder()), 0xFF707070);
         }
         int shown = 0;
         for (CharterStatePayload.Nick nick : state.nicknames()) {
             if (shown++ >= 5) {
                 texts.add(new Text(right, y + 3, Component.translatable("bobquest.screen.party.more", state.nicknames().size() - 5), 0xFF707070));
+                y += 13;
                 break;
             }
             texts.add(new Text(right, y + 3, Component.literal(font.plainSubstrByWidth(nick.name(), colWidth / 2 - 4)), SkillsScreen.WHITE));
@@ -213,6 +217,7 @@ public class CharterScreen extends Screen {
             }
             y += 16;
         }
+        bottom = Math.max(bottom, y);
     }
 
     private int wrapped(int x, int y, Component text, int color) {
@@ -229,6 +234,15 @@ public class CharterScreen extends Screen {
 
     private void send(Action action) {
         PacketDistributor.sendToServer(CharterActionPayload.of(state.pos(), action));
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(graphics, mouseX, mouseY, partialTick);
+        int panelTop = top - 44;
+        int panelWidth = right + colWidth - left + 16;
+        graphics.fill(left - 8, panelTop, left - 8 + panelWidth, bottom + 6, SkillsScreen.PANEL);
+        graphics.renderOutline(left - 8, panelTop, panelWidth, bottom + 6 - panelTop, SkillsScreen.BORDER);
     }
 
     @Override
