@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import org.lwjgl.glfw.GLFW;
+
 import dev.bobquest.castle.CastleGoal;
 import dev.bobquest.discovery.Place;
 import dev.bobquest.journal.TravelPoint;
@@ -16,7 +18,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
@@ -31,7 +32,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * waystone or a level 3 charter, the Travel tab has a Go button per point, and the owner of the
  * waystone can rename it. Rebuilds itself whenever the server sends a new journal.
  */
-public class JournalScreen extends Screen {
+public class JournalScreen extends BobquestScreen {
     public enum Tab {
         PLACES, TOWNS, CASTLE, TRAVEL
     }
@@ -62,7 +63,11 @@ public class JournalScreen extends Screen {
     private int panelWidth;
     private int panelHeight;
     private int scroll;
+    /** How far the scroll buttons and Page Up/Down move. */
+    private int page = 1;
     private EditBox renameBox;
+    /** The nearest point that can be travelled to, when standing by one. */
+    private Button firstGo;
     private String keptRename;
 
     public JournalScreen(Tab tab) {
@@ -103,6 +108,7 @@ public class JournalScreen extends Screen {
         lastTab = tab;
         texts.clear();
         renameBox = null;
+        firstGo = null;
         panelWidth = Math.min(width - 20, 340);
         panelHeight = Math.min(height - HEADER - FOOTER, 230);
         left = (width - panelWidth) / 2;
@@ -159,10 +165,15 @@ public class JournalScreen extends Screen {
                         })
                         .bounds(left + panelWidth - 42, y, 36, 14).build());
                 go.active = !here;
+                if (!here && firstGo == null) {
+                    firstGo = go;
+                }
             }
             y += ROW;
         }
         if (rows.size() > visible) {
+            page = visible;
+            scrollButtons(rows.size() - visible);
             Component more = Component.translatable("bobquest.screen.journal.scroll", scroll + 1, Math.min(rows.size(), scroll + visible), rows.size());
             texts.add(new Text(left + panelWidth - 6 - font.width(more), top + panelHeight + 4, more, DIM_TEXT));
         }
@@ -179,6 +190,36 @@ public class JournalScreen extends Screen {
                     .bounds(left + panelWidth - 66, ry, 60, 16)
                     .tooltip(Tooltip.create(Component.translatable("bobquest.screen.journal.rename_tip")))
                     .build());
+        }
+    }
+
+    /** Keys and controllers start on the nearest Go button, which is what the Travel tab is for. */
+    @Override
+    protected void setInitialFocus() {
+        super.setInitialFocus();
+        if (firstGo != null && getFocused() != null) {
+            setInitialFocus(firstGo);
+        }
+    }
+
+    /** Up and down buttons under the panel, for scrolling without a wheel. */
+    private void scrollButtons(int max) {
+        int y = top + panelHeight + 2;
+        addRenderableWidget(Button.builder(Component.literal("▲"), b -> scrollBy(-page))
+                .bounds(left, y, 24, 12)
+                .tooltip(Tooltip.create(Component.translatable("bobquest.screen.journal.up"))).build()).active = scroll > 0;
+        addRenderableWidget(Button.builder(Component.literal("▼"), b -> scrollBy(page))
+                .bounds(left + 28, y, 24, 12)
+                .tooltip(Tooltip.create(Component.translatable("bobquest.screen.journal.down"))).build()).active = scroll < max;
+    }
+
+    private void scrollBy(int rows) {
+        int before = scroll;
+        // The rebuild keeps it from going past the end.
+        scroll = Math.max(0, scroll + rows);
+        if (scroll != before) {
+            keep();
+            rebuildWidgets();
         }
     }
 
@@ -225,6 +266,8 @@ public class JournalScreen extends Screen {
             }
         }
         if (shown - scroll < wings.size()) {
+            page = 1;
+            scrollButtons(last);
             Component more = Component.translatable("bobquest.screen.journal.scroll", scroll + 1, shown, wings.size());
             texts.add(new Text(left + panelWidth - 6 - font.width(more), top + panelHeight + 4, more, DIM_TEXT));
         }
@@ -311,12 +354,7 @@ public class JournalScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        int before = scroll;
-        scroll = Math.max(0, scroll - (int) Math.signum(scrollY));
-        if (scroll != before) {
-            keep();
-            rebuildWidgets();
-        }
+        scrollBy(-(int) Math.signum(scrollY));
         return true;
     }
 
@@ -340,6 +378,10 @@ public class JournalScreen extends Screen {
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (SkillKeys.OPEN_JOURNAL.matches(keyCode, scanCode) && (renameBox == null || !renameBox.isFocused())) {
             onClose();
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_PAGE_UP || keyCode == GLFW.GLFW_KEY_PAGE_DOWN) {
+            scrollBy(keyCode == GLFW.GLFW_KEY_PAGE_UP ? -page : page);
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);

@@ -7,7 +7,6 @@ import dev.bobquest.skill.SkillCurve;
 import dev.bobquest.skill.SkillData;
 import dev.bobquest.skill.SkillService;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -15,7 +14,7 @@ import net.minecraft.network.chat.Component;
  * level and perks taken. Click a skill to open its perk tree. Reads the player's synced skill
  * data every frame, so it stays current while open.
  */
-public class SkillsScreen extends Screen {
+public class SkillsScreen extends BobquestScreen {
     static final int PANEL = 0xC0101010;
     static final int PANEL_HOVER = 0xE0283040;
     static final int BORDER = 0xFF505860;
@@ -32,9 +31,17 @@ public class SkillsScreen extends Screen {
     private int cardWidth;
     private int left;
     private int top;
+    private final SpotButton[] cards = new SpotButton[Skill.values().length];
+    /** The skill to start on when not using a mouse, or null for the first. */
+    private final Skill start;
 
     public SkillsScreen() {
+        this(null);
+    }
+
+    SkillsScreen(Skill start) {
         super(Component.translatable("bobquest.screen.skills"));
+        this.start = start;
     }
 
     @Override
@@ -42,6 +49,19 @@ public class SkillsScreen extends Screen {
         cardWidth = Math.min(130, (width - 40 - 2 * GAP) / 3);
         left = (width - (3 * cardWidth + 2 * GAP)) / 2;
         top = Math.max(44, (height - (4 * (CARD_HEIGHT + GAP) + 50)) / 2 + 40);
+        for (Skill skill : Skill.values()) {
+            int i = skill.ordinal();
+            cards[i] = addRenderableWidget(new SpotButton(cardX(i), cardY(i), cardWidth, CARD_HEIGHT, skill.displayName(),
+                    () -> minecraft.setScreen(new PerkTreeScreen(skill))));
+        }
+    }
+
+    @Override
+    protected void setInitialFocus() {
+        super.setInitialFocus();
+        if (start != null && getFocused() != null) {
+            setInitialFocus(cards[start.ordinal()]);
+        }
     }
 
     @Override
@@ -61,8 +81,7 @@ public class SkillsScreen extends Screen {
         for (int i = 0; i < skills.length; i++) {
             int x = cardX(i);
             int y = cardY(i);
-            boolean hover = mouseX >= x && mouseX < x + cardWidth && mouseY >= y && mouseY < y + CARD_HEIGHT;
-            drawCard(graphics, skills[i], data, x, y, hover);
+            drawCard(graphics, skills[i], data, x, y, lit(cards[i]));
         }
         graphics.drawCenteredString(font, Component.translatable("bobquest.screen.skills_hint"), width / 2,
                 top + 4 * (CARD_HEIGHT + GAP) + 4, GRAY);
@@ -111,22 +130,6 @@ public class SkillsScreen extends Screen {
 
     private int cardY(int index) {
         return top + (index % 4) * (CARD_HEIGHT + GAP);
-    }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0) {
-            Skill[] skills = Skill.values();
-            for (int i = 0; i < skills.length; i++) {
-                int x = cardX(i);
-                int y = cardY(i);
-                if (mouseX >= x && mouseX < x + cardWidth && mouseY >= y && mouseY < y + CARD_HEIGHT) {
-                    minecraft.setScreen(new PerkTreeScreen(skills[i]));
-                    return true;
-                }
-            }
-        }
-        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override

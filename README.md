@@ -26,6 +26,8 @@ Design plan: https://claude.ai/artifact/EJcJthC91JSrahH1BfvGC3
 
 Press **K** (changeable in Controls, under Bobquest) to open the skills screen: every skill with its level, progress and perks. Click a skill to see its perk tree; hover a perk to see what it does and what it needs, and click a perk you can take twice to spend a point. Skills only earn XP in survival.
 
+Every Bobquest screen also works without a mouse: move with the arrow keys and press Enter. That should let controller mods such as [Controlify](https://modrinth.com/mod/controlify) use them too (not tried with a controller yet); give the skills, party and journal keys a button, or put them on the radial menu, in its settings.
+
 Where XP comes from:
 
 | Skill | XP from |

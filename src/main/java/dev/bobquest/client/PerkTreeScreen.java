@@ -1,7 +1,9 @@
 package dev.bobquest.client;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 import dev.bobquest.network.UnlockPerkPayload;
 import dev.bobquest.perk.Perk;
@@ -14,7 +16,8 @@ import dev.bobquest.skill.SkillService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.tooltip.BelowOrAboveWidgetTooltipPositioner;
+import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
@@ -22,10 +25,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * One skill's 9-perk tree, laid out as the simplified web (root at the bottom, capstone at the
- * top). Hover a perk for what it does and what it needs; click a perk you can take, then click
+ * top). Hover a perk (or move to it) for what it does and what it needs; click a perk you can take, then click
  * it again to spend the point.
  */
-public class PerkTreeScreen extends Screen {
+public class PerkTreeScreen extends BobquestScreen {
     private static final int UNLOCKED_FILL = 0xD0204a20;
     private static final int UNLOCKED_BORDER = 0xFF60D060;
     private static final int ARMED_FILL = 0xD0605010;
@@ -40,6 +43,7 @@ public class PerkTreeScreen extends Screen {
     private int columnStep;
     private int treeTop;
     private String armed;
+    private final Map<PerkSlot, SpotButton> nodes = new EnumMap<>(PerkSlot.class);
 
     public PerkTreeScreen(Skill skill) {
         super(skill.displayName());
@@ -51,8 +55,13 @@ public class PerkTreeScreen extends Screen {
         nodeWidth = Math.max(70, Math.min(116, (width - 20) / 3 - 10));
         columnStep = (nodeWidth + 12) / 2;
         treeTop = Math.max(64, (height - (4 * ROW_STEP + NODE_HEIGHT)) / 2 + 20);
+        // Before the Back button, so keys and controllers start at the root.
+        for (PerkSlot slot : PerkSlot.values()) {
+            nodes.put(slot, addRenderableWidget(new SpotButton(nodeX(slot), nodeY(slot), nodeWidth, NODE_HEIGHT,
+                    Perks.get(skill, slot).displayName(), () -> press(slot))));
+        }
         addRenderableWidget(Button.builder(Component.translatable("bobquest.screen.back"),
-                b -> minecraft.setScreen(new SkillsScreen())).bounds(8, 8, 50, 20).build());
+                b -> minecraft.setScreen(new SkillsScreen(skill))).bounds(8, 8, 50, 20).build());
     }
 
     // Where each slot sits: column from -2 (far left) to 2 (far right), row from 0 (bottom) to 4 (top).
@@ -74,15 +83,18 @@ public class PerkTreeScreen extends Screen {
         return treeTop + (4 - slot.row()) * ROW_STEP;
     }
 
-    private PerkSlot slotAt(double mouseX, double mouseY) {
+    /** The perk to explain: the one under the mouse, or else the one keys or a controller are on. */
+    private PerkSlot current() {
+        PerkSlot chosen = null;
         for (PerkSlot slot : PerkSlot.values()) {
-            int x = nodeX(slot);
-            int y = nodeY(slot);
-            if (mouseX >= x && mouseX < x + nodeWidth && mouseY >= y && mouseY < y + NODE_HEIGHT) {
+            if (nodes.get(slot).isHovered()) {
                 return slot;
             }
+            if (chosen(nodes.get(slot))) {
+                chosen = slot;
+            }
         }
-        return null;
+        return chosen;
     }
 
     @Override
@@ -103,12 +115,14 @@ public class PerkTreeScreen extends Screen {
         graphics.drawCenteredString(font, Component.translatable(key + ".a"), width / 2 - 2 * columnStep, sideY, SkillsScreen.GRAY);
         graphics.drawCenteredString(font, Component.translatable(key + ".b"), width / 2 + 2 * columnStep, sideY, SkillsScreen.GRAY);
 
-        PerkSlot hovered = slotAt(mouseX, mouseY);
+        PerkSlot current = current();
         for (PerkSlot slot : PerkSlot.values()) {
-            drawNode(graphics, Perks.get(skill, slot), data, slot == hovered);
+            drawNode(graphics, Perks.get(skill, slot), data, slot == current);
         }
-        if (hovered != null) {
-            graphics.renderTooltip(font, tooltip(Perks.get(skill, hovered), data), mouseX, mouseY);
+        if (current != null) {
+            SpotButton node = nodes.get(current);
+            graphics.renderTooltip(font, tooltip(Perks.get(skill, current), data), node.isHovered()
+                    ? DefaultTooltipPositioner.INSTANCE : new BelowOrAboveWidgetTooltipPositioner(node.getRectangle()), mouseX, mouseY);
         }
     }
 
@@ -137,7 +151,7 @@ public class PerkTreeScreen extends Screen {
         boolean available = !unlocked && data.canUnlock(perk) == SkillData.UnlockResult.OK;
         boolean isArmed = perk.id().equals(armed) && available;
         int fill = unlocked ? UNLOCKED_FILL : isArmed ? ARMED_FILL : hovered ? SkillsScreen.PANEL_HOVER : SkillsScreen.PANEL;
-        int border = unlocked ? UNLOCKED_BORDER : available ? SkillsScreen.GOLD : hovered ? SkillsScreen.WHITE : SkillsScreen.BORDER;
+        int border = hovered ? SkillsScreen.WHITE : unlocked ? UNLOCKED_BORDER : available ? SkillsScreen.GOLD : SkillsScreen.BORDER;
         int text = unlocked || available ? SkillsScreen.WHITE : LOCKED_TEXT;
         graphics.fill(x, y, x + nodeWidth, y + NODE_HEIGHT, fill);
         graphics.renderOutline(x, y, nodeWidth, NODE_HEIGHT, border);
@@ -192,16 +206,17 @@ public class PerkTreeScreen extends Screen {
         if (super.mouseClicked(mouseX, mouseY, button)) {
             return true;
         }
-        PerkSlot slot = button == 0 ? slotAt(mouseX, mouseY) : null;
-        if (slot == null) {
-            armed = null;
-            return false;
-        }
+        armed = null;
+        return false;
+    }
+
+    /** The first press on a perk you can take marks it, the second spends the point. */
+    private void press(PerkSlot slot) {
         Perk perk = Perks.get(skill, slot);
         SkillData data = SkillService.data(minecraft.player);
         if (data.canUnlock(perk) != SkillData.UnlockResult.OK) {
             armed = null;
-            return true;
+            return;
         }
         if (perk.id().equals(armed)) {
             PacketDistributor.sendToServer(new UnlockPerkPayload(perk.id()));
@@ -209,7 +224,6 @@ public class PerkTreeScreen extends Screen {
         } else {
             armed = perk.id();
         }
-        return true;
     }
 
     @Override

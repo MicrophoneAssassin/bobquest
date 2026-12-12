@@ -13,7 +13,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -23,7 +22,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * Deliver button. Right: the town chest, travel (opens the journal), and for the founder the name box and
  * nicknames. Rebuilds itself when the server sends a fresh state, keeping what was typed.
  */
-public class CharterScreen extends Screen {
+public class CharterScreen extends BobquestScreen {
     private static final int ROW = 18;
     private static final int GREEN = 0xFF7FD67F;
 

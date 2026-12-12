@@ -10,7 +10,8 @@ import dev.bobquest.network.PartyStatePayload;
 import dev.bobquest.party.PartyRole;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.tooltip.BelowOrAboveWidgetTooltipPositioner;
+import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -22,7 +23,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * (the leader can remove them), invites you've had, and the players online you can invite.
  * Rebuilds itself whenever the server sends a new party state.
  */
-public class PartyScreen extends Screen {
+public class PartyScreen extends BobquestScreen {
     private static final int ROLE_HEIGHT = 32;
     private static final int ROLE_GAP = 4;
     private static final int ROW = 16;
@@ -41,6 +42,7 @@ public class PartyScreen extends Screen {
     private int top;
     private int listLeft;
     private int listWidth;
+    private final SpotButton[] roles = new SpotButton[PartyRole.values().length];
 
     public PartyScreen() {
         super(Component.translatable("bobquest.screen.party"));
@@ -56,6 +58,15 @@ public class PartyScreen extends Screen {
         roleLeft = (width - total) / 2;
         listLeft = roleLeft + roleWidth + 12;
         top = Math.max(40, (height - (5 * (ROLE_HEIGHT + ROLE_GAP))) / 2 + 10);
+
+        for (PartyRole role : PartyRole.values()) {
+            roles[role.ordinal()] = addRenderableWidget(new SpotButton(roleLeft, roleY(role.ordinal()), roleWidth, ROLE_HEIGHT,
+                    role.displayName(), () -> {
+                        if (role != state.role()) {
+                            send(PartyActionPayload.pick(role));
+                        }
+                    }));
+        }
 
         UUID me = minecraft.player.getUUID();
         int y = top - 14;
@@ -159,15 +170,15 @@ public class PartyScreen extends Screen {
         graphics.drawCenteredString(font, status(), width / 2, top - 24, state.role() != null && buffOn() ? SkillsScreen.GOLD : SkillsScreen.GRAY);
 
         List<FormattedCharSequence> tooltip = null;
-        PartyRole[] roles = PartyRole.values();
-        for (int i = 0; i < roles.length; i++) {
-            PartyRole role = roles[i];
-            int y = roleY(i);
-            boolean hover = mouseX >= roleLeft && mouseX < roleLeft + roleWidth && mouseY >= y && mouseY < y + ROLE_HEIGHT;
+        SpotButton tooltipSpot = null;
+        for (PartyRole role : PartyRole.values()) {
+            SpotButton spot = roles[role.ordinal()];
+            int y = spot.getY();
+            boolean hover = lit(spot);
             boolean picked = role == state.role();
             graphics.fill(roleLeft, y, roleLeft + roleWidth, y + ROLE_HEIGHT, hover ? SkillsScreen.PANEL_HOVER : SkillsScreen.PANEL);
             graphics.fill(roleLeft, y, roleLeft + 3, y + ROLE_HEIGHT, role.color());
-            graphics.renderOutline(roleLeft, y, roleWidth, ROLE_HEIGHT, picked ? role.color() : hover ? SkillsScreen.WHITE : SkillsScreen.BORDER);
+            graphics.renderOutline(roleLeft, y, roleWidth, ROLE_HEIGHT, hover ? SkillsScreen.WHITE : picked ? role.color() : SkillsScreen.BORDER);
             graphics.drawString(font, role.displayName(), roleLeft + 8, y + 4, role.color());
             if (picked) {
                 Component mark = Component.translatable("bobquest.screen.party.playing");
@@ -177,15 +188,17 @@ public class PartyScreen extends Screen {
             for (int l = 0; l < Math.min(2, lines.size()); l++) {
                 graphics.drawString(font, lines.get(l), roleLeft + 8, y + 14 + l * 9, SkillsScreen.GRAY);
             }
-            if (hover && lines.size() > 2) {
+            if (hover && lines.size() > 2 && (tooltip == null || spot.isHovered())) {
                 tooltip = font.split(role.description(), 200);
+                tooltipSpot = spot;
             }
         }
         for (Text text : texts) {
             graphics.drawString(font, text.text(), text.x(), text.y(), text.color());
         }
         if (tooltip != null) {
-            graphics.renderTooltip(font, tooltip, mouseX, mouseY);
+            graphics.renderTooltip(font, tooltip, tooltipSpot.isHovered() ? DefaultTooltipPositioner.INSTANCE
+                    : new BelowOrAboveWidgetTooltipPositioner(tooltipSpot.getRectangle()), mouseX, mouseY);
         }
     }
 
@@ -205,25 +218,6 @@ public class PartyScreen extends Screen {
 
     private int roleY(int index) {
         return top + index * (ROLE_HEIGHT + ROLE_GAP);
-    }
-
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0 && mouseX >= roleLeft && mouseX < roleLeft + roleWidth) {
-            PartyRole[] roles = PartyRole.values();
-            for (int i = 0; i < roles.length; i++) {
-                int y = roleY(i);
-                if (mouseY >= y && mouseY < y + ROLE_HEIGHT) {
-                    if (roles[i] != state.role()) {
-                        send(PartyActionPayload.pick(roles[i]));
-                        minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-                                net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0f));
-                    }
-                    return true;
-                }
-            }
-        }
-        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override

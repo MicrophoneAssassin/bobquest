@@ -13,7 +13,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
@@ -24,7 +23,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * current goals with a Deliver button, or, once it's restored, what it gives and its furniture.
  * Rebuilds itself when the server sends fresh progress.
  */
-public class StewardScreen extends Screen {
+public class StewardScreen extends BobquestScreen {
     private static final int GREEN = 0xFF7FD67F;
     private static final int DIM_TEXT = 0xFF707070;
     private static final int ROW = 18;
