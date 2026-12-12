@@ -6,6 +6,7 @@ import dev.bobquest.alchemy.AlchemyBrewing;
 import dev.bobquest.alchemy.IngredientEffect;
 import dev.bobquest.cooking.CookingPotRecipe;
 import dev.bobquest.cooking.Meals;
+import dev.bobquest.magic.Spells;
 import dev.bobquest.perk.AlchemyPerks;
 import dev.bobquest.perk.FarmingPerks;
 import dev.bobquest.perk.FishingPerks;
@@ -63,6 +64,12 @@ public final class SkillEvents {
     static final double XP_PER_KILL_HEALTH = 2.5;
     /** Defense XP per point of mob damage blocked, absorbed or taken. */
     static final double XP_PER_DEFENDED = 5.0;
+    /** Mending XP per point of health a healing spell gives back to a player. */
+    static final double XP_PER_HEALED = 9.0;
+    /** Mending XP per point of mob damage that a protective spell stops. */
+    static final double XP_PER_SHIELDED = 8.0;
+    /** Summoned creatures earn their summoner this share of the combat XP, as Mending. */
+    static final double SUMMON_FACTOR = 0.5;
     /** Farming XP for harvesting a fully grown crop. Melons and pumpkins are in the block XP data map. */
     static final double CROP_XP = 10.0;
     /** Farming XP for breeding two animals. */
@@ -108,6 +115,11 @@ public final class SkillEvents {
         }
         BlockPos pos = event.getPos();
         BlockState state = event.getState();
+        // A spell did the digging, whatever the caster holds: no XP and no perks.
+        if (Spells.isDigging()) {
+            consumePlaced(level, pos);
+            return;
+        }
         // Crops are planted by players, but growing them is the work, so grown crops always count.
         if (FarmingPerks.isMatureCrop(state)) {
             consumePlaced(level, pos);
@@ -322,7 +334,7 @@ public final class SkillEvents {
         return true;
     }
 
-    // ---- Combat: blades, axes, archery and defense ----
+    // ---- Combat: blades, axes, archery, defense and sorcery, and mending's summons ----
 
     @SubscribeEvent
     static void onSpawn(FinalizeSpawnEvent event) {
@@ -344,7 +356,7 @@ public final class SkillEvents {
         }
         float damage = Math.min(event.getNewDamage(), target.getMaxHealth());
         if (damage > 0) {
-            SkillService.grant(attacker.player(), attacker.skill(), damage * XP_PER_DAMAGE * mobFactor(target));
+            SkillService.grant(attacker.player(), attacker.skill(), damage * XP_PER_DAMAGE * mobFactor(target) * attacker.factor());
         }
     }
 
@@ -354,7 +366,7 @@ public final class SkillEvents {
         Attacker attacker = attacker(event.getSource(), target);
         if (attacker != null) {
             double killXp = target.getMaxHealth() * XP_PER_KILL_HEALTH * mobFactor(target);
-            SkillService.grant(attacker.player(), attacker.skill(), killXp);
+            SkillService.grant(attacker.player(), attacker.skill(), killXp * attacker.factor());
             dev.bobquest.party.PartyEvents.shareKill(attacker.player(), killXp);
         }
     }
@@ -368,26 +380,59 @@ public final class SkillEvents {
 
     /** Defense XP for damage a mob tried to deal, whether armor, a shield or health took it. */
     private static void defend(ServerPlayer defender, DamageSource source, float amount) {
-        if (amount <= 0 || !earnsXp(defender) || !(source.getEntity() instanceof LivingEntity mob)
-                || mob instanceof Player || mob instanceof ArmorStand) {
+        if (amount <= 0 || !earnsXp(defender) || !(source.getEntity() instanceof LivingEntity mob) || !givesCombatXp(mob)) {
             return;
         }
         float counted = Math.min(amount, defender.getMaxHealth());
         SkillService.grant(defender, Skill.DEFENSE, counted * XP_PER_DEFENDED * mobFactor(mob));
     }
 
-    private record Attacker(ServerPlayer player, Skill skill) {
+    // ---- Mending: healing and protective spells ----
+
+    /** A healing spell gave a player this much health back, not counting any past full health. */
+    public static void healed(ServerPlayer healer, float restored) {
+        if (restored > 0 && earnsXp(healer)) {
+            SkillService.grant(healer, Skill.MENDING, restored * XP_PER_HEALED);
+        }
+    }
+
+    /** A protective spell stopped this much damage. Only damage from mobs counts. */
+    public static void shielded(ServerPlayer caster, DamageSource source, float stopped) {
+        if (stopped > 0 && earnsXp(caster) && source.getEntity() instanceof LivingEntity mob && givesCombatXp(mob)) {
+            SkillService.grant(caster, Skill.MENDING, stopped * XP_PER_SHIELDED * mobFactor(mob));
+        }
+    }
+
+    /** {@code factor} is the share of the normal XP they get. */
+    private record Attacker(ServerPlayer player, Skill skill, double factor) {
+        Attacker(ServerPlayer player, Skill skill) {
+            this(player, skill, 1.0);
+        }
+    }
+
+    /** Fighting players, armor stands and creatures that players summoned gives no XP. */
+    public static boolean givesCombatXp(LivingEntity target) {
+        return !(target instanceof Player || target instanceof ArmorStand || Spells.isPlayersSummon(target));
     }
 
     /**
-     * The player and skill credited for hurting {@code target}: a sword or axe in melee, or an
-     * arrow they shot. Players and armor stands give no combat XP, and spells none to these skills, whatever
-     * the caster holds.
+     * The player and skill credited for hurting {@code target}: a sword or axe in melee, an arrow they shot, a
+     * spell (Sorcery, whatever the caster holds) or a creature they summoned (Mending).
      */
     private static Attacker attacker(DamageSource source, LivingEntity target) {
-        if (target instanceof Player || target instanceof ArmorStand || dev.bobquest.magic.Spells.isSpell(source)
-                || !(source.getEntity() instanceof ServerPlayer player) || !earnsXp(player)) {
+        if (!givesCombatXp(target)) {
             return null;
+        }
+        // Summons first: some of them hit with their summoner's spell damage.
+        if (Spells.isFromSummon(source)) {
+            return Spells.summonerBehind(source) instanceof ServerPlayer summoner && earnsXp(summoner)
+                    ? new Attacker(summoner, Skill.MENDING, SUMMON_FACTOR) : null;
+        }
+        if (!(source.getEntity() instanceof ServerPlayer player) || !earnsXp(player)) {
+            return null;
+        }
+        if (Spells.isSpell(source)) {
+            return new Attacker(player, Skill.SORCERY);
         }
         if (source.getDirectEntity() == player) {
             Skill skill = combatSkill(player.getMainHandItem());

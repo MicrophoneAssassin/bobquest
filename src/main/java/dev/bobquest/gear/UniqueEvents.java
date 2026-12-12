@@ -3,6 +3,7 @@ package dev.bobquest.gear;
 import java.util.List;
 
 import dev.bobquest.Bobquest;
+import dev.bobquest.magic.Spells;
 import dev.bobquest.perk.PerkSupport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -147,7 +148,7 @@ public final class UniqueEvents {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     static void onBreak(BlockEvent.BreakEvent event) {
         if (!(event.getPlayer() instanceof ServerPlayer player) || !(event.getLevel() instanceof ServerLevel level)
-                || PerkSupport.isChaining() || player.isShiftKeyDown() || !player.gameMode.isSurvival()) {
+                || Spells.isDigging() || PerkSupport.isChaining() || player.isShiftKeyDown() || !player.gameMode.isSurvival()) {
             return;
         }
         Unique tool = Unique.of(player.getMainHandItem());

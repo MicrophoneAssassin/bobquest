@@ -4,8 +4,10 @@ import dev.bobquest.Bobquest;
 import dev.bobquest.Config;
 import dev.bobquest.network.PartyStatePayload;
 import dev.bobquest.skill.Skill;
+import dev.bobquest.skill.SkillData;
 import dev.bobquest.skill.SkillEvents;
 import dev.bobquest.skill.SkillService;
+import io.redspace.ironsspellbooks.registries.ComponentRegistry;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.BowItem;
@@ -50,18 +52,19 @@ public final class PartyEvents {
 
     /**
      * Called by {@link SkillEvents} after a player earns a kill bonus: party members within
-     * {@link PartyService#NEAR} blocks get half of it, in the skill of the weapon they're holding
-     * (Defense if they hold none).
+     * {@link PartyService#NEAR} blocks get half of it, in the skill of the weapon they're holding:
+     * the higher of Sorcery and Mending for a staff, and Defense if they hold none.
      */
     public static void shareKill(ServerPlayer killer, double killXp) {
         for (ServerPlayer member : PartyService.near(killer, PartyService.NEAR)) {
             if (SkillEvents.earnsXp(member)) {
-                SkillService.grant(member, sharedSkill(member.getMainHandItem()), killXp * KILL_SHARE);
+                SkillService.grant(member, sharedSkill(member), killXp * KILL_SHARE);
             }
         }
     }
 
-    static Skill sharedSkill(ItemStack held) {
+    static Skill sharedSkill(ServerPlayer member) {
+        ItemStack held = member.getMainHandItem();
         if (held.is(ItemTags.SWORDS)) {
             return Skill.BLADES;
         }
@@ -70,6 +73,10 @@ public final class PartyEvents {
         }
         if (held.getItem() instanceof BowItem || held.getItem() instanceof CrossbowItem) {
             return Skill.ARCHERY;
+        }
+        if (held.has(ComponentRegistry.CASTING_IMPLEMENT)) {
+            SkillData data = SkillService.data(member);
+            return data.xp(Skill.MENDING) > data.xp(Skill.SORCERY) ? Skill.MENDING : Skill.SORCERY;
         }
         return Skill.DEFENSE;
     }

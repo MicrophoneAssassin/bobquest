@@ -167,6 +167,28 @@ TREES = {
         ("B3", "trail_rations", "Trail Rations", "You get hungry 15% slower.", True),
         ("CAP", "master_chef", "Master Chef", "+25% Cooking XP, and you can have two meal buffs at once.", True),
     ]),
+    "sorcery": ("Destroyer", "Channeler", [
+        ("ROOT", "kindled", "Kindled", "Spells deal 5% more damage.", True),
+        ("A1", "opening_salvo", "Opening Salvo", "Spells deal 25% more damage to unhurt targets.", True),
+        ("B1", "deep_reserves", "Deep Reserves", "+30 max mana.", True),
+        ("A2", "wild_surge", "Wild Surge", "10% chance for a spell hit to deal 50% more damage.", True),
+        ("MID", "swift_words", "Swift Words", "Cast spells 15% faster.", True),
+        ("B2", "mana_siphon", "Mana Siphon", "Spell kills give back 15 mana.", True),
+        ("A3", "volatile", "Volatile", "Mobs your spells kill burst, dealing 4 damage to enemies within 3 blocks.", True),
+        ("B3", "steady_flow", "Steady Flow", "Spells recover 15% sooner.", True),
+        ("CAP", "grand_sorcerer", "Grand Sorcerer", "+25% Sorcery XP, and your spells are cast one level higher at no extra mana.", True),
+    ]),
+    "mending": ("Healer", "Warden", [
+        ("ROOT", "gentle_hands", "Gentle Hands", "Healing spells heal 10% more.", True),
+        ("A1", "triage", "Triage", "Healing spells heal 30% more on anyone below half health.", True),
+        ("B1", "strong_barriers", "Strong Barriers", "Shield, Fortify and Oakskin work as if two levels higher, for the same mana.", True),
+        ("A2", "lasting_care", "Lasting Care", "Healing spells also give Regeneration for 5 seconds.", True),
+        ("MID", "shared_relief", "Shared Relief", "Healing yourself also heals party members within 8 blocks for half as much.", True),
+        ("B2", "loyal_companions", "Loyal Companions", "Your summoned creatures have 25% more health and deal 25% more damage.", True),
+        ("A3", "overflow", "Overflow", "Healing past full health becomes 2 golden hearts for 30 seconds.", True),
+        ("B3", "life_bond", "Life Bond", "You are healed for 15% of the damage your summoned creatures deal.", True),
+        ("CAP", "lifekeeper", "Lifekeeper", "+25% Mending XP, and once every 5 minutes a party member within 16 blocks who would die is healed to 3 hearts instead.", True),
+    ]),
 }
 
 

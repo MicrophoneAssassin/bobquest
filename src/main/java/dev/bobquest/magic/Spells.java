@@ -7,6 +7,8 @@ import io.redspace.ironsspellbooks.entity.mobs.IMagicSummon;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -37,6 +39,60 @@ public final class Spells {
 
     private static Entity summonerOr(Entity entity) {
         return entity instanceof IMagicSummon summon && summon.getSummoner() != null ? summon.getSummoner() : entity;
+    }
+
+    // ---- Summoned creatures ----
+
+    /** Whether a player summoned this creature. Bosses summon some too. */
+    public static boolean isPlayersSummon(Entity entity) {
+        return entity instanceof IMagicSummon summon && summon.getSummoner() instanceof Player;
+    }
+
+    /**
+     * Whether a summoned creature dealt this damage. Ask before {@link #isSpell}: bears, the undead and flying swords
+     * hit with spell damage in their summoner's name.
+     */
+    public static boolean isFromSummon(DamageSource source) {
+        return source.getDirectEntity() instanceof IMagicSummon || source.getEntity() instanceof IMagicSummon;
+    }
+
+    /** Who summoned the creature that dealt this damage, or null. */
+    public static Entity summonerBehind(DamageSource source) {
+        IMagicSummon summon = source.getDirectEntity() instanceof IMagicSummon direct ? direct
+                : source.getEntity() instanceof IMagicSummon shooter ? shooter : null;
+        return summon == null ? null : summon.getSummoner();
+    }
+
+    /** The player whose own spell dealt this damage, or null. */
+    public static ServerPlayer caster(DamageSource source) {
+        return isSpell(source) && !isFromSummon(source) && source.getEntity() instanceof ServerPlayer player ? player : null;
+    }
+
+    // ---- Digging spells ----
+
+    /** True while a spell is breaking blocks, on the server's thread. */
+    private static boolean digging;
+
+    /**
+     * Whether a spell is breaking blocks right now. They break blocks in the caster's name, which looks just like
+     * digging with the tool in hand.
+     */
+    public static boolean isDigging() {
+        return digging;
+    }
+
+    /** Runs part of a digging spell. Called by the mixins on those spells. */
+    public static void dig(Level level, Runnable work) {
+        if (level.isClientSide()) {
+            work.run();
+            return;
+        }
+        digging = true;
+        try {
+            work.run();
+        } finally {
+            digging = false;
+        }
     }
 
     @SubscribeEvent

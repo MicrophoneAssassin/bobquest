@@ -210,3 +210,35 @@ Side A: **Chef**. Side B: **Provisioner**.
 | A3 | 30 | Signature Dish | Feast or Sous Chef | The buff from your most-cooked meal lasts until you die. | Yes |
 | B3 | 30 | Trail Rations | Sous Chef or Iron Stomach | You get hungry 15% slower. | Yes |
 | Capstone | 50 | Master Chef | Signature Dish or Trail Rations | +25% Cooking XP, and you can have two meal buffs at once. | Yes |
+
+## Sorcery
+
+Side A: **Destroyer**. Side B: **Channeler**.
+
+| Slot | Level | Perk | Unlocked from | Effect | Active |
+| --- | --- | --- | --- | --- | --- |
+| Root | 0 | Kindled | (start) | Spells deal 5% more damage. | Yes |
+| A1 | 10 | Opening Salvo | Kindled | Spells deal 25% more damage to unhurt targets. | Yes |
+| B1 | 10 | Deep Reserves | Kindled | +30 max mana. | Yes |
+| A2 | 20 | Wild Surge | Opening Salvo | 10% chance for a spell hit to deal 50% more damage. | Yes |
+| Middle | 20 | Swift Words | Opening Salvo or Deep Reserves | Cast spells 15% faster. | Yes |
+| B2 | 20 | Mana Siphon | Deep Reserves | Spell kills give back 15 mana. | Yes |
+| A3 | 30 | Volatile | Wild Surge or Swift Words | Mobs your spells kill burst, dealing 4 damage to enemies within 3 blocks. | Yes |
+| B3 | 30 | Steady Flow | Swift Words or Mana Siphon | Spells recover 15% sooner. | Yes |
+| Capstone | 50 | Grand Sorcerer | Volatile or Steady Flow | +25% Sorcery XP, and your spells are cast one level higher at no extra mana. | Yes |
+
+## Mending
+
+Side A: **Healer**. Side B: **Warden**.
+
+| Slot | Level | Perk | Unlocked from | Effect | Active |
+| --- | --- | --- | --- | --- | --- |
+| Root | 0 | Gentle Hands | (start) | Healing spells heal 10% more. | Yes |
+| A1 | 10 | Triage | Gentle Hands | Healing spells heal 30% more on anyone below half health. | Yes |
+| B1 | 10 | Strong Barriers | Gentle Hands | Shield, Fortify and Oakskin work as if two levels higher, for the same mana. | Yes |
+| A2 | 20 | Lasting Care | Triage | Healing spells also give Regeneration for 5 seconds. | Yes |
+| Middle | 20 | Shared Relief | Triage or Strong Barriers | Healing yourself also heals party members within 8 blocks for half as much. | Yes |
+| B2 | 20 | Loyal Companions | Strong Barriers | Your summoned creatures have 25% more health and deal 25% more damage. | Yes |
+| A3 | 30 | Overflow | Lasting Care or Shared Relief | Healing past full health becomes 2 golden hearts for 30 seconds. | Yes |
+| B3 | 30 | Life Bond | Shared Relief or Loyal Companions | You are healed for 15% of the damage your summoned creatures deal. | Yes |
+| Capstone | 50 | Lifekeeper | Overflow or Life Bond | +25% Mending XP, and once every 5 minutes a party member within 16 blocks who would die is healed to 3 hearts instead. | Yes |

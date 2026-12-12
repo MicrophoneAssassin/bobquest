@@ -11,7 +11,11 @@
     "SmithingMenuMixin",
     "magic.AcidOrbMixin",
     "magic.AoeEntityMixin",
-    "magic.DamageSourcesMixin"
+    "magic.DamageSourcesMixin",
+    "magic.ShieldEntityMixin",
+    "magic.ShieldSpellMixin",
+    "magic.SpectralHammerMixin",
+    "magic.TouchDigSpellMixin"
   ],
   "client": [
     "AnvilScreenMixin",

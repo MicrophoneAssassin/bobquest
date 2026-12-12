@@ -114,6 +114,24 @@ public final class PerkList {
     public static final String COOKING_SIGNATURE_DISH = "cooking.signature_dish";
     public static final String COOKING_TRAIL_RATIONS = "cooking.trail_rations";
     public static final String COOKING_MASTER_CHEF = "cooking.master_chef";
+    public static final String SORCERY_KINDLED = "sorcery.kindled";
+    public static final String SORCERY_OPENING_SALVO = "sorcery.opening_salvo";
+    public static final String SORCERY_DEEP_RESERVES = "sorcery.deep_reserves";
+    public static final String SORCERY_WILD_SURGE = "sorcery.wild_surge";
+    public static final String SORCERY_SWIFT_WORDS = "sorcery.swift_words";
+    public static final String SORCERY_MANA_SIPHON = "sorcery.mana_siphon";
+    public static final String SORCERY_VOLATILE = "sorcery.volatile";
+    public static final String SORCERY_STEADY_FLOW = "sorcery.steady_flow";
+    public static final String SORCERY_GRAND_SORCERER = "sorcery.grand_sorcerer";
+    public static final String MENDING_GENTLE_HANDS = "mending.gentle_hands";
+    public static final String MENDING_TRIAGE = "mending.triage";
+    public static final String MENDING_STRONG_BARRIERS = "mending.strong_barriers";
+    public static final String MENDING_LASTING_CARE = "mending.lasting_care";
+    public static final String MENDING_SHARED_RELIEF = "mending.shared_relief";
+    public static final String MENDING_LOYAL_COMPANIONS = "mending.loyal_companions";
+    public static final String MENDING_OVERFLOW = "mending.overflow";
+    public static final String MENDING_LIFE_BOND = "mending.life_bond";
+    public static final String MENDING_LIFEKEEPER = "mending.lifekeeper";
 
     public static final List<Perk> ALL = List.of(
             new Perk(BLADES_KEEN_EDGE, Skill.BLADES, PerkSlot.ROOT, true),
@@ -223,7 +241,25 @@ public final class PerkList {
             new Perk(COOKING_IRON_STOMACH, Skill.COOKING, PerkSlot.B2, true),
             new Perk(COOKING_SIGNATURE_DISH, Skill.COOKING, PerkSlot.A3, true),
             new Perk(COOKING_TRAIL_RATIONS, Skill.COOKING, PerkSlot.B3, true),
-            new Perk(COOKING_MASTER_CHEF, Skill.COOKING, PerkSlot.CAP, true)
+            new Perk(COOKING_MASTER_CHEF, Skill.COOKING, PerkSlot.CAP, true),
+            new Perk(SORCERY_KINDLED, Skill.SORCERY, PerkSlot.ROOT, true),
+            new Perk(SORCERY_OPENING_SALVO, Skill.SORCERY, PerkSlot.A1, true),
+            new Perk(SORCERY_DEEP_RESERVES, Skill.SORCERY, PerkSlot.B1, true),
+            new Perk(SORCERY_WILD_SURGE, Skill.SORCERY, PerkSlot.A2, true),
+            new Perk(SORCERY_SWIFT_WORDS, Skill.SORCERY, PerkSlot.MID, true),
+            new Perk(SORCERY_MANA_SIPHON, Skill.SORCERY, PerkSlot.B2, true),
+            new Perk(SORCERY_VOLATILE, Skill.SORCERY, PerkSlot.A3, true),
+            new Perk(SORCERY_STEADY_FLOW, Skill.SORCERY, PerkSlot.B3, true),
+            new Perk(SORCERY_GRAND_SORCERER, Skill.SORCERY, PerkSlot.CAP, true),
+            new Perk(MENDING_GENTLE_HANDS, Skill.MENDING, PerkSlot.ROOT, true),
+            new Perk(MENDING_TRIAGE, Skill.MENDING, PerkSlot.A1, true),
+            new Perk(MENDING_STRONG_BARRIERS, Skill.MENDING, PerkSlot.B1, true),
+            new Perk(MENDING_LASTING_CARE, Skill.MENDING, PerkSlot.A2, true),
+            new Perk(MENDING_SHARED_RELIEF, Skill.MENDING, PerkSlot.MID, true),
+            new Perk(MENDING_LOYAL_COMPANIONS, Skill.MENDING, PerkSlot.B2, true),
+            new Perk(MENDING_OVERFLOW, Skill.MENDING, PerkSlot.A3, true),
+            new Perk(MENDING_LIFE_BOND, Skill.MENDING, PerkSlot.B3, true),
+            new Perk(MENDING_LIFEKEEPER, Skill.MENDING, PerkSlot.CAP, true)
     );
 
     private PerkList() {

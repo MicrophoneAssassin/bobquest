@@ -20,7 +20,10 @@ public enum Skill implements StringRepresentable {
     SMITHING("smithing"),
     ENCHANTING("enchanting"),
     ALCHEMY("alchemy"),
-    COOKING("cooking");
+    COOKING("cooking"),
+    // Magic
+    SORCERY("sorcery"),
+    MENDING("mending");
 
     public static final Codec<Skill> CODEC = StringRepresentable.fromEnum(Skill::values);
 

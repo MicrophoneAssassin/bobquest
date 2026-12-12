@@ -51,7 +51,6 @@ The original brainstorm list. "Fits with" is an expansion above that could inclu
 | Guilds and factions | Join a guild, rise through ranks, unlock its perks | Medium | Re-questing Bobs |
 | Radiant quests | Generated jobs that send players to structures already in the world | Medium | Re-questing Bobs |
 | Shouts or spells | Cooldown abilities found at hidden shrines | Medium | Might and Magic |
-| Sorcery and Mending | Two new skills with perk trees, for damage spells and for healing, shields and summons; the spells come from the Iron's Spells 'n Spellbooks mod | Medium | Might and Magic |
 | Wands | Each wand casts the one spell stored in it, no spellbook needed; found or crafted, with gear qualities and bonuses. Fire, ice and healing first; needs Iron's Spells | Medium | Might and Magic |
 | Lockpicking and sneaking | Locked chests and a sneak skill that affects mob detection | Medium | |
 | Raids | Large dungeons built for 4 to 8 players, with coordination mechanics | Medium to hard | |
