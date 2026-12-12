@@ -5,7 +5,10 @@ import java.util.Set;
 import dev.bobquest.Bobquest;
 import dev.bobquest.dungeon.DungeonData;
 import dev.bobquest.dungeon.DungeonWarp;
+import dev.bobquest.gear.Unique;
 import dev.bobquest.party.PartyService;
+import dev.bobquest.perk.PerkSupport;
+import dev.bobquest.registry.ModAttachments;
 import dev.bobquest.test.EncounterTests.Tower;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -148,6 +151,45 @@ public class DungeonTests {
             helper.assertTrue(loaded.isChest(chest), "the opened chest");
         });
         helper.succeed();
+    }
+
+    @GameTest(template = "empty_camp", batch = "dungeonUniques")
+    public static void everyPlayerGetsOneRollForAUnique(GameTestHelper helper) {
+        inDungeon(helper, (d, player) -> {
+            ServerPlayer friend = helper.makeMockServerPlayerInLevel();
+            ServerPlayer unlucky = helper.makeMockServerPlayerInLevel();
+            try {
+                d.walkIn(player);
+                PerkSupport.forcedRolls = true;
+                d.open(player, OTHER);
+                helper.assertValueEqual(uniques(player), 0, "uniques from a side chest");
+                BlockPos chest = d.open(player, MAIN);
+                helper.assertValueEqual(uniques(player), 1, "uniques from the main chest");
+                helper.assertValueEqual(player.getData(ModAttachments.UNIQUES.get()).size(), 1, "uniques remembered");
+                d.click(friend, chest);
+                helper.assertValueEqual(uniques(friend), 1, "uniques for a friend who opens the same chest");
+                d.open(player, MAIN);
+                helper.assertValueEqual(uniques(player), 1, "uniques after another main chest");
+                PerkSupport.forcedRolls = false;
+                chest = d.open(unlucky, MAIN);
+                PerkSupport.forcedRolls = true;
+                d.click(unlucky, chest);
+                helper.assertValueEqual(uniques(unlucky), 0, "uniques when the one roll failed");
+                var registries = helper.getLevel().registryAccess();
+                DungeonData.Site loaded = DungeonData.load(DungeonData.get(helper.getLevel().getServer()).save(new CompoundTag(), registries), registries)
+                        .site(d.tower().place());
+                helper.assertFalse(loaded.rollUnique(player.getUUID()), "the roll stays used after a restart");
+            } finally {
+                PerkSupport.forcedRolls = null;
+                friend.discard();
+                unlucky.discard();
+            }
+        });
+        helper.succeed();
+    }
+
+    private static int uniques(ServerPlayer player) {
+        return (int) player.getInventory().items.stream().filter(stack -> Unique.of(stack) != null).count();
     }
 
     /** Without YUNG's installed, and in structures that aren't dungeons, nothing happens. */

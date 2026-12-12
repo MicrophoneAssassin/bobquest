@@ -1,6 +1,6 @@
 # Notes for `gear/`
 
-Gear found in generated chests and stashes, and the unique items in stashes. Phase 6: armor uniques and YUNG's main chests, then artifacts, come next.
+Gear found in generated chests and stashes, and the unique items in stashes and big dungeons. Phase 6: artifacts come next.
 
 - `GearLootModifier`: global loot modifier over every table `CoinLootModifier.isChest` counts. Chances are in `data/bobquest/loot_modifiers/found_gear.json`: `superior_chance` times `Coins.distanceFactor`, times `stash_factor` for `chests/stash_*`; `fine_chance` is flat. Kits (`kits/`) stay plain.
 - `FoundGear`: `roll` picks plain, Fine or Superior; `makeSuperior` also writes the bonus (attribute modifier, lore line, custom data `bobquest_bonus`). Every Superior find has exactly one bonus, Fine has none, and Legendary is never found: the user's choice, so that smiths keep their own edge.
@@ -9,11 +9,13 @@ Gear found in generated chests and stashes, and the unique items in stashes. Pha
 
 ## Uniques
 
-- `Unique`: the six items (an enum; `create` makes the item, `ModBlocks` registers it). Plain vanilla item classes with diamond stats and a lore line; told apart by item, not by custom data. They have no quality or bonus: `FoundGear.isGear` is false for them and `SmithingPerks.onCrafted` skips them. No netherite upgrade.
-- `UniqueEvents`: what each one does, with its numbers.
-- `UniqueDrops`: called by `EncounterService.openShare` when a share is first rolled, not by the loot tables, since it has to know the player and the place. It goes in before the loot, which can fill every slot. The chance is 15% per distance step; `uniques` in an encounter's JSON are three times as likely. `ModAttachments.UNIQUES` remembers finds, so new ones come first (the user's choice).
-- `tools/uniques.py` draws the textures from letter grids and writes the models. Never edit those by hand. `python tools/uniques.py out.png` also writes an enlarged picture to show the user.
-- A new unique needs: the enum value, its effect, a grid in `tools/uniques.py`, name and `.desc` in the language file, item tags (`data/minecraft/tags/item/`, `data/c/tags/item/tools/`), a place in an encounter, and the README table.
+- `Unique`: the twelve items, six of them armor (an enum; `create` makes the item, `ModBlocks` registers it). Plain vanilla item classes with diamond stats and a lore line; told apart by item, not by custom data. They have no quality or bonus: `FoundGear.isGear` is false for them and `SmithingPerks.onCrafted` skips them. No netherite upgrade.
+- `UniqueEvents`: what the weapons and tools do, with their numbers; `UniqueArmorEvents` does the same for armor. Gossamer is in `mixin/PlayerMixin` (both sides, players move themselves).
+- `UniqueArmorItem`: worn uniques. Their materials (`registry/ModArmorMaterials`) have diamond's stats and a vanilla armor texture marked as tinted; `client/ClientUniques` gives each item's fixed color. The trim is put on by `inventoryTick`, since trims come from data packs and don't exist when the item is made.
+- `UniqueDrops.roll`: called by `EncounterService.openShare` when a share is first rolled, not by the loot tables, since it has to know the player and the place. It goes in before the loot, which can fill every slot. The chance is 15% per distance step; `uniques` in an encounter's JSON are three times as likely. `ModAttachments.UNIQUES` remembers finds, so new ones come first (the user's choice).
+- `UniqueDrops.rollInDungeon`: called by `DungeonWarp` on the first main chest a player opens in a dungeon, with the same chances (both the user's choice, 2026-12-12). The chest is shared, so the item goes to the player's inventory. Each dungeon's favored uniques are in `DungeonWarp.DUNGEONS`.
+- `tools/uniques.py` draws the textures from letter grids and writes the models. Never edit those by hand. `python tools/uniques.py out.png` also writes an enlarged picture to show the user; names after it pick which. Armor only has an inventory icon there.
+- A new unique needs: the enum value, its effect, a grid in `tools/uniques.py`, name and `.desc` in the language file, item tags (`data/minecraft/tags/item/`, `data/c/tags/item/`), a place in an encounter or a dungeon, and the README table. Armor goes in the `enchantable/` tags and `c:armors`, not in `head_armor` and the like, which would let players change its trim.
 
 ## Quirks
 
@@ -23,4 +25,5 @@ Gear found in generated chests and stashes, and the unique items in stashes. Pha
 - The game only animates and zooms its own bow; `client/ClientUniques` does it for Longwatch.
 - Knockback is applied after the damage events, and would undo Upheaval's throw; hence `PerkSupport.later`.
 - Breaking a block and stepping into it in the same tick finds it dark: light updates a tick later. Only tests can be that fast.
+- `LivingIncomingDamageEvent` comes before the shield and before the half second in which a hurt player can't be hurt again; Near Miss checks both, or it would be wasted.
 - Lore is written as translatable text, so clients need the mod's language file.

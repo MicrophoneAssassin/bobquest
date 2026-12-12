@@ -66,7 +66,7 @@ public final class ModAttachments {
                     .copyOnDeath()
                     .build());
 
-    /** Uniques a player has found in stashes, so that they find the others first. Kept on death. */
+    /** Uniques a player has found in stashes and dungeons, so that they find the others first. Kept on death. */
     public static final Supplier<AttachmentType<Set<Unique>>> UNIQUES = ATTACHMENTS.register("uniques",
             () -> AttachmentType.<Set<Unique>>builder(() -> EnumSet.noneOf(Unique.class))
                     .serialize(Unique.CODEC.listOf().xmap(

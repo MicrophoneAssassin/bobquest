@@ -17,15 +17,21 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.animal.PolarBear;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -70,7 +76,7 @@ public class UniqueTests {
     @GameTest(template = "empty")
     public static void placesFavorTheirOwnUniques(GameTestHelper helper) {
         List<Unique> home = Encounters.get(Bobquest.id("graveyard")).uniques();
-        helper.assertValueEqual(home, List.of(Unique.VESPER, Unique.SEXTONS_SPADE), "the graveyard's uniques");
+        helper.assertValueEqual(home, List.of(Unique.VESPER, Unique.SEXTONS_SPADE, Unique.LYCHGATE), "the graveyard's uniques");
         Map<Unique, Integer> counts = new EnumMap<>(Unique.class);
         for (int i = 0; i < 3000; i++) {
             counts.merge(UniqueDrops.pick(Set.of(), home, helper.getLevel().getRandom()), 1, Integer::sum);
@@ -232,7 +238,146 @@ public class UniqueTests {
         });
     }
 
+    // ---- Armor ----
+
+    @GameTest(template = "empty")
+    public static void wornUniquesAreDiamondArmorWithAFixedLook(GameTestHelper helper) {
+        ServerPlayer player = player(helper, null);
+        Map<ArmorItem.Type, Item> diamond = Map.of(ArmorItem.Type.HELMET, Items.DIAMOND_HELMET, ArmorItem.Type.CHESTPLATE, Items.DIAMOND_CHESTPLATE,
+                ArmorItem.Type.LEGGINGS, Items.DIAMOND_LEGGINGS, ArmorItem.Type.BOOTS, Items.DIAMOND_BOOTS);
+        int worn = 0;
+        for (Unique unique : Unique.values()) {
+            if (!(unique.item() instanceof ArmorItem armor)) {
+                continue;
+            }
+            worn++;
+            ItemStack stack = new ItemStack(armor);
+            ItemStack like = new ItemStack(diamond.get(armor.getType()));
+            helper.assertValueEqual(armor.getDefense(), ((ArmorItem) like.getItem()).getDefense(), unique + " armor");
+            helper.assertValueEqual(armor.getToughness(), ((ArmorItem) like.getItem()).getToughness(), unique + " toughness");
+            helper.assertValueEqual(stack.getMaxDamage(), like.getMaxDamage(), unique + " durability");
+            helper.assertTrue(stack.is(ItemTags.ARMOR_ENCHANTABLE) && stack.is(ItemTags.DURABILITY_ENCHANTABLE), unique + " takes armor enchantments");
+            helper.assertFalse(stack.is(ItemTags.TRIMMABLE_ARMOR) || stack.is(ItemTags.DYEABLE), unique + " keeps its look");
+            stack.inventoryTick(helper.getLevel(), player, 0, false);
+            helper.assertTrue(stack.has(DataComponents.TRIM), unique + " has its trim");
+        }
+        helper.assertValueEqual(worn, 6, "armor uniques");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void lychgateHidesFromUndead(GameTestHelper helper) {
+        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, SPOT);
+        LivingEntity spider = helper.spawnWithNoFreeWill(EntityType.SPIDER, SPOT);
+        ServerPlayer player = player(helper, null);
+        helper.assertValueEqual(player.getVisibilityPercent(zombie), 1.0, "seen by a zombie without it");
+        wear(player, Unique.LYCHGATE);
+        helper.assertValueEqual(player.getVisibilityPercent(zombie), 0.25, "seen by a zombie");
+        helper.assertValueEqual(player.getVisibilityPercent(spider), 1.0, "seen by a spider");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty_large")
+    public static void magpiePullsItemsIn(GameTestHelper helper) {
+        ServerPlayer player = player(helper, null);
+        wear(player, Unique.MAGPIE);
+        Vec3 stand = helper.absoluteVec(new Vec3(1.5, 2.0, 1.5));
+        player.moveTo(stand.x, stand.y, stand.z);
+        ItemEntity item = helper.spawnItem(Items.EMERALD, 5.5f, 2.0f, 1.5f);
+        item.setDeltaMovement(Vec3.ZERO);
+        player.setShiftKeyDown(true);
+        player.doTick();
+        helper.assertValueEqual(item.getDeltaMovement(), Vec3.ZERO, "the item's motion while sneaking");
+        player.setShiftKeyDown(false);
+        item.setPickUpDelay(20);
+        player.doTick();
+        helper.assertValueEqual(item.getDeltaMovement(), Vec3.ZERO, "the motion of an item just thrown");
+        item.setNoPickUpDelay();
+        helper.onEachTick(player::doTick);
+        helper.succeedWhen(() -> helper.assertTrue(player.getInventory().countItem(Items.EMERALD) == 1, "the emerald comes to the player"));
+    }
+
+    @GameTest(template = "empty")
+    public static void ossuaryGivesHeartsForKills(GameTestHelper helper) {
+        ServerPlayer player = player(helper, null);
+        wear(player, Unique.OSSUARY);
+        player.doTick(); // the armor starts to count
+        kill(helper, player, EntityType.COW);
+        helper.assertValueEqual(player.getAbsorptionAmount(), 0.0f, "hearts for a cow");
+        for (float hearts : new float[] {2, 4, 6, 8, 8}) {
+            kill(helper, player, EntityType.ZOMBIE);
+            helper.assertValueEqual(player.getAbsorptionAmount(), hearts, "extra health after another zombie");
+        }
+        player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+        player.doTick();
+        player.doTick();
+        helper.assertValueEqual(player.getAbsorptionAmount(), 0.0f, "extra health without the armor");
+        helper.succeed();
+    }
+
+    private static void kill(GameTestHelper helper, ServerPlayer player, EntityType<? extends Mob> type) {
+        helper.spawnWithNoFreeWill(type, SPOT).hurt(player.damageSources().playerAttack(player), 1000.0f);
+    }
+
+    @GameTest(template = "empty")
+    public static void nearMissDodgesOneHit(GameTestHelper helper) {
+        ServerPlayer player = player(helper, null);
+        wear(player, Unique.NEAR_MISS);
+        Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, SPOT);
+        helper.runAfterDelay(61, () -> { // new players can't be hurt at first
+            helper.assertTrue(lostTo(player, () -> player.hurt(player.damageSources().magic(), 2.0f)) > 0, "magic doesn't miss");
+            helper.assertValueEqual(lostTo(player, () -> player.hurt(player.damageSources().mobAttack(zombie), 6.0f)), 0.0f, "health lost to the first hit");
+            helper.assertTrue(lostTo(player, () -> player.hurt(player.damageSources().mobAttack(zombie), 6.0f)) > 0, "the next one hits");
+            player.setHealth(player.getMaxHealth());
+            player.getPersistentData().remove("bobquest:near_miss_ready");
+            Arrow arrow = new Arrow(helper.getLevel(), zombie, new ItemStack(Items.ARROW), null);
+            helper.assertValueEqual(lostTo(player, () -> player.hurt(player.damageSources().arrow(arrow, zombie), 6.0f)), 0.0f, "health lost to an arrow");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void gossamerWalksThroughWebs(GameTestHelper helper) {
+        ServerPlayer player = player(helper, null);
+        helper.assertTrue(stepInWeb(helper, player) < 0.1, "a web slows you down");
+        wear(player, Unique.GOSSAMER);
+        helper.assertTrue(stepInWeb(helper, player) > 0.39, "but not in Gossamer");
+        helper.assertTrue(player.getItemBySlot(EquipmentSlot.FEET).canWalkOnPowderedSnow(player), "and it walks on powder snow");
+        helper.succeed();
+    }
+
+    /** How far a step of 0.4 blocks gets the player in a cobweb. */
+    private static double stepInWeb(GameTestHelper helper, ServerPlayer player) {
+        Vec3 stand = helper.absoluteVec(new Vec3(1.3, 2.0, 1.5));
+        player.moveTo(stand.x, stand.y, stand.z);
+        Blocks.COBWEB.defaultBlockState().entityInside(helper.getLevel(), player.blockPosition(), player);
+        player.move(MoverType.SELF, new Vec3(0.4, 0, 0));
+        return player.position().distanceTo(stand);
+    }
+
+    @GameTest(template = "empty_large")
+    public static void longWayDownHurtsEnemiesInstead(GameTestHelper helper) {
+        ServerPlayer player = player(helper, null);
+        wear(player, Unique.LONG_WAY_DOWN);
+        Mob ravager = helper.spawnWithNoFreeWill(EntityType.RAVAGER, new BlockPos(3, 2, 3));
+        Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(5, 2, 3));
+        helper.runAfterDelay(61, () -> {
+            player.moveTo(ravager.getX() + 1, ravager.getY(), ravager.getZ());
+            helper.assertValueEqual(lostTo(player, () -> player.hurt(player.damageSources().fall(), 50.0f)), 0.0f, "health lost by the player");
+            helper.runAfterDelay(2, () -> {
+                helper.assertValueEqual(ravager.getMaxHealth() - ravager.getHealth(), 20.0f, "health lost by the enemy");
+                helper.assertValueEqual(cow.getHealth(), cow.getMaxHealth(), "the cow's health");
+                helper.succeed();
+            });
+        });
+    }
+
     // ---- Helpers ----
+
+    private static void wear(ServerPlayer player, Unique unique) {
+        player.setItemSlot(((ArmorItem) unique.item()).getEquipmentSlot(), new ItemStack(unique.item()));
+    }
+
 
     /** A survival player holding the unique, or nothing for null. */
     private static ServerPlayer player(GameTestHelper helper, Unique unique) {

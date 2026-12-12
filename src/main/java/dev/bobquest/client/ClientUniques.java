@@ -2,18 +2,23 @@ package dev.bobquest.client;
 
 import dev.bobquest.Bobquest;
 import dev.bobquest.gear.Unique;
+import dev.bobquest.gear.UniqueArmorItem;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 
-/** Makes Longwatch look and zoom like a drawn bow; the game only does that for its own bow. */
+/** Makes Longwatch look and zoom like a drawn bow, which the game only does for its own bow, and colors worn uniques. */
 public final class ClientUniques {
     private ClientUniques() {
     }
@@ -33,6 +38,20 @@ public final class ClientUniques {
                 ItemProperties.register(bow, ResourceLocation.withDefaultNamespace("pulling"), (stack, level, holder, seed) ->
                         holder != null && holder.isUsingItem() && holder.getUseItem() == stack ? 1.0f : 0.0f);
             });
+        }
+
+        @SubscribeEvent
+        static void onExtensions(RegisterClientExtensionsEvent event) {
+            for (Unique unique : Unique.values()) {
+                if (unique.item() instanceof UniqueArmorItem armor) {
+                    event.registerItem(new IClientItemExtensions() {
+                        @Override
+                        public int getDefaultDyeColor(ItemStack stack) {
+                            return FastColor.ARGB32.opaque(armor.color);
+                        }
+                    }, armor);
+                }
+            }
         }
     }
 

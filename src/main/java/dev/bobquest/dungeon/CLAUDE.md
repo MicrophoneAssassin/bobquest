@@ -2,11 +2,12 @@
 
 The quick way out of YUNG's Better Dungeons (optional mod): where each player walks in is remembered, opening a main chest offers them and party members inside the same dungeon a trip back there, and each player takes it when they like with the chat link or `/bobquest leave` (`command/LeaveCommand`).
 
-- `DungeonWarp`: the `DUNGEONS` map (structure id to the loot tables of the chests that count), the once-a-second check, the chest events and the trip. Ids missing from the registry are skipped, so without the mod nothing runs. Small dungeons are left out (user's choice, 2026-12-11).
-- `DungeonData` (overworld saved data): a `Site` per `Place` with each player's way in, who has been offered the trip, and chests already opened (a chest forgets its loot table once opened, so later players opening it still count).
+- `DungeonWarp`: the `DUNGEONS` map (structure id to the loot tables of the chests that count and the uniques likeliest there), the once-a-second check, the chest events and the trip. Ids missing from the registry are skipped, so without the mod nothing runs. Small dungeons are left out (user's choice, 2026-12-11).
+- `DungeonData` (overworld saved data): a `Site` per `Place` with each player's way in, who has been offered the trip, and chests already opened (a chest forgets its loot table once opened, so later players opening it still count), and who has had their roll for a unique.
 
 ## Rules
 
+- The first main chest a player opens in a dungeon also gives their one roll for a unique (`gear/UniqueDrops.rollInDungeon`). Once per player per dungeon, also after a new visit: in the Catacombs every chest counts. Party members who don't open one get no roll.
 - The way in is the last safe spot just outside (under 10 seconds ago, within 16 blocks), or else the first safe spot inside. Someone falling or swimming in gets one when they first stand somewhere.
 - "Inside" for the way in means inside a piece; for the offer and the trip it means inside the structure's whole bounds, so gaps between rooms don't matter.
 - 30 seconds outside the bounds makes the next time in a new visit: new way in, and the trip must be earned again. Logging out doesn't reset anything.

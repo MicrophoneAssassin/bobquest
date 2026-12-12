@@ -38,7 +38,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 
-/** What each {@link Unique} does. */
+/** What each {@link Unique} weapon and tool does; armor is in {@link UniqueArmorEvents}. */
 @EventBusSubscriber(modid = Bobquest.MODID)
 public final class UniqueEvents {
     static final double BURST_RANGE = 4.0;

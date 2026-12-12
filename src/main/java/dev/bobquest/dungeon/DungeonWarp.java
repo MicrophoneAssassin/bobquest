@@ -9,6 +9,9 @@ import java.util.UUID;
 
 import dev.bobquest.Bobquest;
 import dev.bobquest.discovery.Place;
+import dev.bobquest.economy.Coins;
+import dev.bobquest.gear.Unique;
+import dev.bobquest.gear.UniqueDrops;
 import dev.bobquest.journal.Travel;
 import dev.bobquest.party.PartyService;
 import net.minecraft.ChatFormatting;
@@ -53,14 +56,20 @@ public final class DungeonWarp {
     private static final int OUTSIDE_SPOT_RANGE = 16;
 
     /**
-     * Dungeons and the loot tables of the chests that count. The structures are YUNG's Better
-     * Dungeons'; ids not in the registry are skipped. Few of its catacombs have the "middle"
-     * chest, so every chest counts there.
+     * The structures are YUNG's Better Dungeons'; ids not in the registry are skipped. Few of its
+     * catacombs have the "middle" chest, so every chest counts there.
      */
-    private static final Map<ResourceLocation, Set<ResourceLocation>> DUNGEONS = new HashMap<>(Map.of(
-            yungs("zombie_dungeon"), Set.of(yungs("zombie_dungeon/chests/special")),
-            yungs("spider_dungeon"), Set.of(yungs("spider_dungeon/chests/egg_room")),
-            yungs("skeleton_dungeon"), Set.of(yungs("skeleton_dungeon/chests/middle"), yungs("skeleton_dungeon/chests/common"))));
+    private static final Map<ResourceLocation, Kind> DUNGEONS = new HashMap<>(Map.of(
+            yungs("zombie_dungeon"), new Kind(Set.of(yungs("zombie_dungeon/chests/special")),
+                    List.of(Unique.LYCHGATE, Unique.VESPER, Unique.SEXTONS_SPADE)),
+            yungs("spider_dungeon"), new Kind(Set.of(yungs("spider_dungeon/chests/egg_room")),
+                    List.of(Unique.GOSSAMER, Unique.CANDLEJACK, Unique.QUIET_WORD)),
+            yungs("skeleton_dungeon"), new Kind(Set.of(yungs("skeleton_dungeon/chests/middle"), yungs("skeleton_dungeon/chests/common")),
+                    List.of(Unique.OSSUARY, Unique.NEAR_MISS, Unique.VESPER, Unique.UPHEAVAL))));
+
+    /** The loot tables of a dungeon's chests that count, and the uniques likeliest there. */
+    private record Kind(Set<ResourceLocation> chests, List<Unique> uniques) {
+    }
 
     /** A dungeon in the world. */
     private record Dungeon(Place place, StructureStart start) {
@@ -93,7 +102,7 @@ public final class DungeonWarp {
         if (chests == null) {
             DUNGEONS.remove(structure);
         } else {
-            DUNGEONS.put(structure, chests);
+            DUNGEONS.put(structure, new Kind(chests, List.of()));
         }
     }
 
@@ -169,7 +178,7 @@ public final class DungeonWarp {
     /** Notes a click on a chest that counts. Its loot table is gone once it opens, so this looks first. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     static void onClick(PlayerInteractEvent.RightClickBlock event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.isSpectator()
                 || !(player.level().getBlockEntity(event.getPos()) instanceof RandomizableContainer chest)) {
             return;
         }
@@ -178,14 +187,14 @@ public final class DungeonWarp {
             return;
         }
         DungeonData.Site site = DungeonData.get(player.server).site(dungeon.place);
-        boolean counts = chest.getLootTable() != null && DUNGEONS.get(dungeon.place.structure()).contains(chest.getLootTable().location())
+        boolean counts = chest.getLootTable() != null && DUNGEONS.get(dungeon.place.structure()).chests.contains(chest.getLootTable().location())
                 || site != null && site.isChest(event.getPos());
         if (counts) {
             memory(player).click = new Click(dungeon, event.getPos().immutable(), player.level().getGameTime());
         }
     }
 
-    /** The chest did open: offer the trip. */
+    /** The chest did open: offer the trip, and give the player their one roll for a unique in this dungeon. */
     @SubscribeEvent
     static void onOpen(PlayerContainerEvent.Open event) {
         Memory memory = MEMORY.get(event.getEntity().getUUID());
@@ -195,8 +204,13 @@ public final class DungeonWarp {
         Click click = memory.click;
         memory.click = null;
         if (click.time == player.level().getGameTime()) {
-            DungeonData.get(player.server).orCreate(click.dungeon.place).addChest(click.chest);
+            DungeonData.Site site = DungeonData.get(player.server).orCreate(click.dungeon.place);
+            site.addChest(click.chest);
             offer(player, click.dungeon);
+            if (site.rollUnique(player.getUUID())) {
+                UniqueDrops.rollInDungeon(player, DUNGEONS.get(click.dungeon.place.structure()).uniques,
+                        Coins.distanceFactor(player.serverLevel(), click.chest), player.getRandom());
+            }
         }
     }
 

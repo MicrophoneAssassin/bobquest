@@ -250,18 +250,24 @@ A quarter of the gear in chests is Fine. Near spawn 8% is Superior, rising with 
 
 ## Unique items
 
-Six named items can turn up in the stashes of guarded places. They have diamond stats (Quiet Word trades damage for speed), can be enchanted and are repaired with diamonds, but never have a quality or a found bonus.
+Twelve named items can turn up in the stashes of guarded places and, with YUNG's Better Dungeons installed, in the main chests of its big dungeons. They have diamond stats (Quiet Word trades damage for speed), can be enchanted and are repaired with diamonds, but never have a quality or a found bonus, and can't be upgraded to netherite. The armor has its own color and trim, which can't be changed.
 
 | Unique | What it is | What it does | Favored by |
 | --- | --- | --- | --- |
-| Vesper | Sword | Undead it kills burst with light: 3 hearts of damage to other undead within 4 blocks, which can burst too | Graveyards |
-| Sexton's Spade | Shovel | Digs a 3x3 area of anything a shovel digs; sneak to dig one block | Graveyards |
-| Quiet Word | Dagger: 5 damage, 2 hits a second | Double damage from behind | Bandit camps |
-| Upheaval | Axe | Fully charged hits throw the target about four blocks up (not bosses) | Bandit camps |
+| Vesper | Sword | Undead it kills burst with light: 3 hearts of damage to other undead within 4 blocks, which can burst too | Graveyards, zombie dungeons, the Catacombs |
+| Sexton's Spade | Shovel | Digs a 3x3 area of anything a shovel digs; sneak to dig one block | Graveyards, zombie dungeons |
+| Quiet Word | Dagger: 5 damage, 2 hits a second | Double damage from behind | Bandit camps, spider caves |
+| Upheaval | Axe | Fully charged hits throw the target about four blocks up (not bosses) | Bandit camps, the Catacombs |
 | Longwatch | Bow | Marks what its arrows hit for 8 seconds: the target glows and takes 20% more damage from everyone | Pillager lookouts |
-| Candlejack | Pickaxe | Mining in the dark puts one of your torches at your feet; sneak to stop it | Pillager lookouts |
+| Candlejack | Pickaxe | Mining in the dark puts one of your torches at your feet; sneak to stop it | Pillager lookouts, spider caves |
+| Lychgate | Helmet | Undead only notice you from a quarter of the usual distance, until you hurt them | Graveyards, zombie dungeons |
+| Magpie | Helmet | Pulls in items within 6 blocks; sneak to stop it | Bandit camps |
+| Ossuary | Chestplate | Each hostile mob you kill gives an absorption heart, up to 4 | The Catacombs |
+| Near Miss | Leggings | Once every 10 seconds, a mob's hit or arrow misses you | Bandit camps, the Catacombs |
+| Gossamer | Boots | Cobwebs, berry bushes and powder snow don't slow you | Spider caves |
+| Long Way Down | Boots | Falling hurts enemies within 4 blocks instead of you, for up to 10 hearts | Pillager lookouts |
 
-Each player's share of a stash has a 15% chance to hold one near spawn, 30% from 1000 blocks out and 45% from 2000. A place's own uniques are three times as likely as the others, but any of the six can be anywhere. You only find ones you haven't found before until you have had all six; after that they can repeat. Shares that were already opened keep what they had.
+Each player's share of a stash has a 15% chance to hold one near spawn, 30% from 1000 blocks out and 45% from 2000. In a big dungeon you get one roll with the same chances, the first time you open one of its main chests. Other players share that chest, so your unique goes straight into your inventory, with a chat message; everyone who opens a main chest gets their own roll. A place's own uniques are three times as likely as the others, but any of them can be anywhere. You only find ones you haven't found before until you have had all twelve; after that they can repeat. Shares that were already opened keep what they had.
 
 ## Leaving a dungeon
 
@@ -309,7 +315,7 @@ New worlds start with a **starter tavern** at spawn: the ground is levelled, the
 | `/bobquest castle tp` | Operators | Go to the castle's courtyard |
 | `/bobquest castle forget` | Operators | Stop treating the castle as one (its blocks stay and the vault's contents drop), so another can be placed |
 | `/bobquest bonus <bonus>` | Operators | Make the plain gear in your hand Superior, with that bonus |
-| `/bobquest unique <unique\|all> [players]` | Operators | Hand out a unique item, or all six; doesn't count as finding them |
+| `/bobquest unique <unique\|all> [players]` | Operators | Hand out a unique item, or all twelve; doesn't count as finding them |
 | `/bobquest party` | Anyone | Show your party, role and invites |
 | `/bobquest party invite\|accept\|decline <player>` | Anyone | Invite someone, or answer their invite |
 | `/bobquest party leave` | Anyone | Leave your party |
@@ -327,6 +333,6 @@ Some perks change parts of vanilla that NeoForge has no hook for (anvil costs an
 
 ## Status
 
-Phases 1 to 3 are done; the latest release is 0.1.0. Phase 1 (the core framework) was playtested in co-op: all 12 skills with XP and all their perks, the skills screen (K) and perk commands, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot), generated buildings (`/bobquest generate`) and towns (`/bobquest town`), and the starter tavern with two starter packs. Phase 2 added parties with a party screen (O), picked roles with buffs and shared kill XP (0.0.4), then shrine blessings, a Sort button on chests and operator testing commands (0.0.5); parties were playtested in co-op. Phase 3 replaces buying a house with claimable towns: a charter, protection from mobs, five levels of projects, a town chest, golems and nicknames, and adds the journal (J) with map markers and free fast travel between waystones, the tavern and level 3 towns (0.0.6, not yet playtested). Phase 4: the ruined castle, its protection, the steward's table and the Gatehouse (0.0.7), then the Great Hall, Chapel, Library, Forge and Treasury (0.0.8, not yet seen in-game). Phase 5 (in progress): guarded places, bandit camps, the trip back to a dungeon's entrance, and support for YUNG's Better Dungeons and Structory (0.0.10, not yet seen in-game). Then the shared party everyone joins at login, the role prompt and the party compass (0.1.0, seen in-game only with stand-in players). Phase 6 (in progress) is gear: found gear with qualities and bonuses and the first six unique items are built, not yet released or seen in-game. 212 automated GameTests pass.
+Phases 1 to 3 are done; the latest release is 0.1.0. Phase 1 (the core framework) was playtested in co-op: all 12 skills with XP and all their perks, the skills screen (K) and perk commands, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot), generated buildings (`/bobquest generate`) and towns (`/bobquest town`), and the starter tavern with two starter packs. Phase 2 added parties with a party screen (O), picked roles with buffs and shared kill XP (0.0.4), then shrine blessings, a Sort button on chests and operator testing commands (0.0.5); parties were playtested in co-op. Phase 3 replaces buying a house with claimable towns: a charter, protection from mobs, five levels of projects, a town chest, golems and nicknames, and adds the journal (J) with map markers and free fast travel between waystones, the tavern and level 3 towns (0.0.6, not yet playtested). Phase 4: the ruined castle, its protection, the steward's table and the Gatehouse (0.0.7), then the Great Hall, Chapel, Library, Forge and Treasury (0.0.8, not yet seen in-game). Phase 5 (in progress): guarded places, bandit camps, the trip back to a dungeon's entrance, and support for YUNG's Better Dungeons and Structory (0.0.10, not yet seen in-game). Then the shared party everyone joins at login, the role prompt and the party compass (0.1.0, seen in-game only with stand-in players). Phase 6 (in progress) is gear: found gear with qualities and bonuses and twelve unique items, six of them armor, are built, not yet released or seen in-game. 220 automated GameTests pass.
 
-Next: named unique items with their own looks, then artifacts that exist once per server. Still to try: the castle's new wings in-game, towns and the journal in co-op, and the guarded places, bandit camps and dungeon trips. Later journal tabs: player pins and notes. Everything else we might add one day is in [docs/IDEAS.md](docs/IDEAS.md).
+Next: artifacts that exist once per server. Still to try: the castle's new wings in-game, towns and the journal in co-op, and the guarded places, bandit camps and dungeon trips. Later journal tabs: player pins and notes. Everything else we might add one day is in [docs/IDEAS.md](docs/IDEAS.md).

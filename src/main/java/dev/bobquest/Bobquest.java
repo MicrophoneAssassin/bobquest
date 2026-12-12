@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
 
+import dev.bobquest.registry.ModArmorMaterials;
 import dev.bobquest.registry.ModAttachments;
 import dev.bobquest.registry.ModBlocks;
 import dev.bobquest.registry.ModLootModifiers;
@@ -35,6 +36,7 @@ public class Bobquest {
         ModAttachments.register(modEventBus);
         ModLootModifiers.register(modEventBus);
         ModPotions.register(modEventBus);
+        ModArmorMaterials.register(modEventBus);
         ModBlocks.register(modEventBus);
         dev.bobquest.registry.ModEffects.register(modEventBus);
         ModRecipes.register(modEventBus);

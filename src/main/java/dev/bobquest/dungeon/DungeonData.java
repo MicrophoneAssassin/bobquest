@@ -28,6 +28,8 @@ public final class DungeonData extends SavedData {
         private final Set<UUID> offered = new HashSet<>();
         /** Chests whose opening counts, kept because a chest forgets its loot table once it's opened. */
         private final Set<BlockPos> chests = new HashSet<>();
+        /** Who has had their roll for a unique here. */
+        private final Set<UUID> rolled = new HashSet<>();
 
         /** Where the player came in, or null. */
         public BlockPos entry(UUID player) {
@@ -52,6 +54,12 @@ public final class DungeonData extends SavedData {
         boolean offer(UUID player) {
             setDirty();
             return offered.add(player);
+        }
+
+        /** Uses up the player's roll for a unique in this dungeon. Returns whether they still had it; new visits don't give another. */
+        public boolean rollUnique(UUID player) {
+            setDirty();
+            return rolled.add(player);
         }
 
         void addChest(BlockPos pos) {
@@ -103,6 +111,9 @@ public final class DungeonData extends SavedData {
             for (long chest : c.getLongArray("chests")) {
                 site.chests.add(BlockPos.of(chest));
             }
+            for (Tag id : c.getList("rolled", Tag.TAG_INT_ARRAY)) {
+                site.rolled.add(NbtUtils.loadUUID(id));
+            }
         }
         return data;
     }
@@ -123,6 +134,9 @@ public final class DungeonData extends SavedData {
             });
             c.put("players", players);
             c.putLongArray("chests", site.chests.stream().mapToLong(BlockPos::asLong).toArray());
+            ListTag rolled = new ListTag();
+            site.rolled.forEach(id -> rolled.add(NbtUtils.createUUID(id)));
+            c.put("rolled", rolled);
             list.add(c);
         });
         tag.put("dungeons", list);

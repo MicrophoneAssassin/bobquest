@@ -6,14 +6,18 @@ import java.util.Set;
 
 import dev.bobquest.perk.PerkSupport;
 import dev.bobquest.registry.ModAttachments;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 
-/** Puts {@link Unique}s in players' shares of a stash. */
+/** Who finds which {@link Unique}s, in stashes and in the main chests of big dungeons. */
 public final class UniqueDrops {
-    /** The chance in a near stash; twice that in a middle one, three times in a far one. */
+    /** The chance near spawn; twice that one distance step out, three times from two. */
     static final double CHANCE = 0.15;
     /** How much likelier a place's own uniques are than the others. */
     static final int HOME_WEIGHT = 3;
@@ -28,12 +32,35 @@ public final class UniqueDrops {
      * Call it before adding the other loot, which can fill every slot.
      */
     public static void roll(Container share, ServerPlayer player, List<Unique> home, int step, RandomSource random) {
-        if (PerkSupport.roll(random, CHANCE * (step + 1))) {
-            Set<Unique> found = player.getData(ModAttachments.UNIQUES.get());
-            Unique unique = pick(found, home, random);
-            found.add(unique);
+        Unique unique = find(player, home, step, random);
+        if (unique != null) {
             share.setItem(SLOT, new ItemStack(unique.item()));
         }
+    }
+
+    /**
+     * A player's roll in a dungeon whose main chest they opened. Others use that chest too, so the unique goes
+     * straight to the player, who is told about it.
+     */
+    public static void rollInDungeon(ServerPlayer player, List<Unique> home, double distanceFactor, RandomSource random) {
+        Unique unique = find(player, home, Math.clamp((int) (distanceFactor - 1), 0, 2), random);
+        if (unique != null) {
+            ItemStack stack = new ItemStack(unique.item());
+            player.sendSystemMessage(Component.translatable("bobquest.unique.found", stack.getDisplayName()).withStyle(ChatFormatting.LIGHT_PURPLE));
+            player.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.MASTER, 0.5f, 1.4f);
+            player.getInventory().placeItemBackInInventory(stack);
+        }
+    }
+
+    /** Rolls whether the player finds a unique, and which. Remembers it, so the next is another one. Null for none. */
+    private static Unique find(ServerPlayer player, List<Unique> home, int step, RandomSource random) {
+        if (!PerkSupport.roll(random, CHANCE * (step + 1))) {
+            return null;
+        }
+        Set<Unique> found = player.getData(ModAttachments.UNIQUES.get());
+        Unique unique = pick(found, home, random);
+        found.add(unique);
+        return unique;
     }
 
     /** One the player hasn't found yet; any of them once they have found them all. */
