@@ -2,6 +2,7 @@
   "replace": false,
   "entries": [
     "bobquest:bookworm",
-    "bobquest:chest_coins"
+    "bobquest:chest_coins",
+    "bobquest:found_gear"
   ]
 }

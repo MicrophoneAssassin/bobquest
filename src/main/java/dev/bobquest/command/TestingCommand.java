@@ -19,8 +19,11 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 
 import dev.bobquest.Bobquest;
 import dev.bobquest.economy.Coins;
+import dev.bobquest.gear.FoundGear;
+import dev.bobquest.gear.GearBonus;
 import dev.bobquest.perk.Perk;
 import dev.bobquest.perk.Perks;
+import dev.bobquest.perk.SmithingPerks;
 import dev.bobquest.skill.SkillData;
 import dev.bobquest.skill.SkillService;
 import net.minecraft.commands.CommandSourceStack;
@@ -46,6 +49,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * /bobquest perk points <player> <amount>     give (or take, if negative) perk points
  * /bobquest perk grant <player> <perk|all>    unlock perks for free, ignoring level and order
  * /bobquest kit <kit> [players]               hand out a kit: adventurer or crafter (the tavern chests), or iron; @a for everyone
+ * /bobquest bonus <bonus>                     make the plain gear in your hand Superior, with that bonus
  * /bobquest coins <player> <amount>           give coins, worth that many copper
  * /bobquest bless <blessing> [player]         give a shrine blessing, replacing the current one
  * /bobquest spawnshrines                      build the three starter tavern shrines (for worlds made before them)
@@ -60,6 +64,8 @@ public final class TestingCommand {
 
     private static final DynamicCommandExceptionType UNKNOWN_BLESSING = new DynamicCommandExceptionType(
             id -> Component.translatable("bobquest.command.unknown_blessing", id));
+    private static final SimpleCommandExceptionType NO_BONUS = new SimpleCommandExceptionType(
+            Component.translatable("bobquest.command.no_bonus"));
     private static final SimpleCommandExceptionType NO_TAVERN = new SimpleCommandExceptionType(
             Component.translatable("bobquest.command.no_tavern"));
 
@@ -94,6 +100,12 @@ public final class TestingCommand {
                                 .executes(ctx -> kit(ctx, List.of(ctx.getSource().getPlayerOrException())))
                                 .then(Commands.argument("players", EntityArgument.players())
                                         .executes(ctx -> kit(ctx, EntityArgument.getPlayers(ctx, "players"))))))
+                .then(Commands.literal("bonus")
+                        .requires(src -> src.hasPermission(2))
+                        .then(Commands.argument("bonus", StringArgumentType.word())
+                                .suggests((ctx, b) -> SharedSuggestionProvider.suggest(GearBonus.fitting(
+                                        ctx.getSource().getPlayerOrException().getMainHandItem()).stream().map(GearBonus::id), b))
+                                .executes(TestingCommand::bonus)))
                 .then(Commands.literal("coins")
                         .requires(src -> src.hasPermission(2))
                         .then(Commands.argument("player", EntityArgument.player())
@@ -204,6 +216,17 @@ public final class TestingCommand {
         Blessings.bless(player, blessing);
         ctx.getSource().sendSuccess(() -> Component.translatable("bobquest.command.bless",
                 player.getDisplayName(), blessing.title()), true);
+        return 1;
+    }
+
+    private static int bonus(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ItemStack held = ctx.getSource().getPlayerOrException().getMainHandItem();
+        GearBonus bonus = GearBonus.byId(StringArgumentType.getString(ctx, "bonus"));
+        if (bonus == null || !bonus.fits(held) || SmithingPerks.qualityOf(held) != null) {
+            throw NO_BONUS.create();
+        }
+        FoundGear.makeSuperior(held, bonus);
+        ctx.getSource().sendSuccess(() -> Component.translatable("bobquest.command.bonus", held.getDisplayName(), bonus.title()), true);
         return 1;
     }
 

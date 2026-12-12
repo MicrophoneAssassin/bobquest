@@ -228,6 +228,26 @@ Also guarded, when the mod is installed: Structory's graveyard (undead) and aban
 
 Chests in YUNG's and Structory's places also get Bobquest coins. Our own ruined watchtowers no longer generate, to leave room for Structory's towers; ones already in a world stay.
 
+## Found gear
+
+Weapons, armor, shields and digging tools in generated chests and stashes can be better than plain. **Fine** finds last longer and hit or protect a little more. **Superior** finds improve on that and carry one special bonus, shown in the tooltip:
+
+| Bonus | On | What it does |
+| --- | --- | --- |
+| Embers | Melee weapons, bows, crossbows | Sets what you hit on fire for 3 seconds |
+| Frost | Melee weapons, bows, crossbows | Slows what you hit for 2 seconds |
+| Leeching | Melee weapons, bows, crossbows | A kill heals one heart |
+| Reach | Melee weapons | Hit from half a block farther away |
+| Haste | Pickaxes, shovels, hoes | Dig 10% faster |
+| Long Arm | Pickaxes, shovels, hoes | Reach blocks one block farther away |
+| Vigor | Armor | One more heart |
+| Sturdy | Shields, helmets, chestplates, leggings | 10% less knockback |
+| Swiftness | Leggings, boots | Walk 5% faster |
+| Soft Landing | Boots | Fall 3 blocks farther unhurt |
+| Deep Breath | Helmets | More air under water |
+
+A quarter of the gear in chests is Fine. Near spawn 8% is Superior, rising with distance to 32% at 3000 blocks; the stash of a guarded place doubles that. The chances are in `data/bobquest/loot_modifiers/found_gear.json`. Crafted gear keeps its own edge: only a smith's perks add their bonuses, and only a smith makes Legendary gear. Chests that were opened before this was added keep what they had.
+
 ## Leaving a dungeon
 
 With YUNG's Better Dungeons installed, its big dungeons have a quick way out. Open a main chest (the special room in a zombie dungeon, an egg room in a spider cave, any chest in the Catacombs) and you get a chat message with a **[Return to the entrance]** link that takes you back to where you walked in. Party members in the same dungeon get it too, and everyone goes when they're ready: it works until you leave the dungeon, also as `/bobquest leave`. Stay away for more than 30 seconds and the next visit starts over. A few zombie dungeons and spider caves have no main chest, so there you walk out. Small dungeons don't offer the trip.
@@ -273,6 +293,7 @@ New worlds start with a **starter tavern** at spawn: the ground is levelled, the
 | `/bobquest castle map [player]` | Operators | Hand out another map to the castle |
 | `/bobquest castle tp` | Operators | Go to the castle's courtyard |
 | `/bobquest castle forget` | Operators | Stop treating the castle as one (its blocks stay and the vault's contents drop), so another can be placed |
+| `/bobquest bonus <bonus>` | Operators | Make the plain gear in your hand Superior, with that bonus |
 | `/bobquest party` | Anyone | Show your party, role and invites |
 | `/bobquest party invite\|accept\|decline <player>` | Anyone | Invite someone, or answer their invite |
 | `/bobquest party leave` | Anyone | Leave your party |
@@ -290,6 +311,6 @@ Some perks change parts of vanilla that NeoForge has no hook for (anvil costs an
 
 ## Status
 
-Phases 1 to 3 are done; the latest release is 0.1.0. Phase 1 (the core framework) was playtested in co-op: all 12 skills with XP and all their perks, the skills screen (K) and perk commands, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot), generated buildings (`/bobquest generate`) and towns (`/bobquest town`), and the starter tavern with two starter packs. Phase 2 added parties with a party screen (O), picked roles with buffs and shared kill XP (0.0.4), then shrine blessings, a Sort button on chests and operator testing commands (0.0.5); parties were playtested in co-op. Phase 3 replaces buying a house with claimable towns: a charter, protection from mobs, five levels of projects, a town chest, golems and nicknames, and adds the journal (J) with map markers and free fast travel between waystones, the tavern and level 3 towns (0.0.6, not yet playtested). Phase 4: the ruined castle, its protection, the steward's table and the Gatehouse (0.0.7), then the Great Hall, Chapel, Library, Forge and Treasury (0.0.8, not yet seen in-game). Phase 5 (in progress): guarded places, bandit camps, the trip back to a dungeon's entrance, and support for YUNG's Better Dungeons and Structory (0.0.10, not yet seen in-game). Then the shared party everyone joins at login, the role prompt and the party compass (0.1.0, seen in-game only with stand-in players). 192 automated GameTests pass.
+Phases 1 to 3 are done; the latest release is 0.1.0. Phase 1 (the core framework) was playtested in co-op: all 12 skills with XP and all their perks, the skills screen (K) and perk commands, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot), generated buildings (`/bobquest generate`) and towns (`/bobquest town`), and the starter tavern with two starter packs. Phase 2 added parties with a party screen (O), picked roles with buffs and shared kill XP (0.0.4), then shrine blessings, a Sort button on chests and operator testing commands (0.0.5); parties were playtested in co-op. Phase 3 replaces buying a house with claimable towns: a charter, protection from mobs, five levels of projects, a town chest, golems and nicknames, and adds the journal (J) with map markers and free fast travel between waystones, the tavern and level 3 towns (0.0.6, not yet playtested). Phase 4: the ruined castle, its protection, the steward's table and the Gatehouse (0.0.7), then the Great Hall, Chapel, Library, Forge and Treasury (0.0.8, not yet seen in-game). Phase 5 (in progress): guarded places, bandit camps, the trip back to a dungeon's entrance, and support for YUNG's Better Dungeons and Structory (0.0.10, not yet seen in-game). Then the shared party everyone joins at login, the role prompt and the party compass (0.1.0, seen in-game only with stand-in players). Phase 6 (in progress) is gear: found gear with qualities and bonuses is built, not yet released or seen in-game. 203 automated GameTests pass.
 
-Next: try the castle's new wings in-game and play towns and the journal in co-op, and try the guarded places, bandit camps and dungeon trips. Later journal tabs: player pins and notes. Everything else we might add one day is in [docs/IDEAS.md](docs/IDEAS.md).
+Next: named unique items with their own looks, then artifacts that exist once per server. Still to try: the castle's new wings in-game, towns and the journal in co-op, and the guarded places, bandit camps and dungeon trips. Later journal tabs: player pins and notes. Everything else we might add one day is in [docs/IDEAS.md](docs/IDEAS.md).

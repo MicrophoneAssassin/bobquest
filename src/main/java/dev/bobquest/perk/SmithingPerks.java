@@ -184,13 +184,37 @@ public final class SmithingPerks {
         if (SkillService.hasPerk(player, PerkList.SMITHING_REINFORCED)) {
             durability *= REINFORCED_DURABILITY;
         }
+        apply(stack, quality, armorBonus, damageBonus, speedBonus, durability);
+    }
+
+    /** Gives an item a quality without any smith's perks, as for gear found in chests. */
+    public static void applyQuality(ItemStack stack, Quality quality) {
+        apply(stack, quality, quality.armor, quality.damage, quality == Quality.LEGENDARY ? LEGENDARY_SPEED : 0, quality.durability);
+    }
+
+    /** The attributes this kind of item has by itself. Armor keeps them in the item, not in a component. */
+    @SuppressWarnings("deprecation")
+    public static ItemAttributeModifiers ownModifiers(ItemStack stack) {
+        ItemAttributeModifiers own = stack.getItem().components().getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+        return own.modifiers().isEmpty() ? stack.getItem().getDefaultAttributeModifiers() : own;
+    }
+
+    /** The stack's attributes to add to. Armor starts from its own ones, which would be lost once any are stored. */
+    public static ItemAttributeModifiers modifiers(ItemStack stack) {
+        ItemAttributeModifiers stored = stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+        return stored.modifiers().isEmpty() ? ownModifiers(stack) : stored;
+    }
+
+    private static void apply(ItemStack stack, Quality quality, double armorBonus, double damageBonus, double speedBonus, double durability) {
+        boolean armor = isArmor(stack);
+        boolean weapon = isWeapon(stack);
         boolean changes = quality != Quality.NONE || durability > 1.0
                 || armor && armorBonus > 0 || weapon && (damageBonus > 0 || speedBonus > 0);
         if (!changes) {
             return;
         }
 
-        ItemAttributeModifiers modifiers = stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+        ItemAttributeModifiers modifiers = modifiers(stack);
         if (armor) {
             EquipmentSlot slot = ((ArmorItem) stack.getItem()).getEquipmentSlot();
             EquipmentSlotGroup group = EquipmentSlotGroup.bySlot(slot);

@@ -1,0 +1,7 @@
+{
+  "type": "bobquest:found_gear",
+  "conditions": [],
+  "fine_chance": 0.25,
+  "superior_chance": 0.08,
+  "stash_factor": 2.0
+}
