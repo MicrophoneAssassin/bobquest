@@ -14,6 +14,9 @@ import net.minecraft.network.chat.Component;
  * a widget ({@link SpotButton} for things the screen draws itself).
  */
 abstract class BobquestScreen extends Screen {
+    /** Behind everything a screen draws: dark enough to read dim text on, whatever the world looks like. */
+    private static final int BACKING = 0xE0101010;
+
     /** Whether the focus was last moved by keys or a controller, rather than by clicking something. */
     private boolean movedByKeys;
 
@@ -71,6 +74,19 @@ abstract class BobquestScreen extends Screen {
 
     private static int distance(AbstractWidget a, AbstractWidget b) {
         return Math.abs(a.getX() - b.getX()) + Math.abs(a.getY() - b.getY());
+    }
+
+    /**
+     * The window behind a screen's text, kept on screen when the contents run past it. Call it from
+     * {@code renderBackground}, so it's under the buttons, and cover everything the screen writes.
+     */
+    void backing(GuiGraphics graphics, int left, int top, int right, int bottom) {
+        left = Math.max(0, left);
+        top = Math.max(0, top);
+        right = Math.min(width, right);
+        bottom = Math.min(height, bottom);
+        graphics.fill(left, top, right, bottom, BACKING);
+        graphics.renderOutline(left, top, right - left, bottom - top, SkillsScreen.BORDER);
     }
 
     @Override

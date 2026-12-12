@@ -65,6 +65,13 @@ public class SkillsScreen extends BobquestScreen {
     }
 
     @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(graphics, mouseX, mouseY, partialTick);
+        int hintY = top + 4 * (CARD_HEIGHT + GAP) + 4;
+        backing(graphics, left - 8, top - 42, left + 3 * cardWidth + 2 * GAP + 8, hintY + 15);
+    }
+
+    @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         SkillData data = SkillService.data(minecraft.player);

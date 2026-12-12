@@ -372,7 +372,8 @@ public class JournalScreen extends BobquestScreen {
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.renderBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.fill(left, top, left + panelWidth, top + panelHeight, SkillsScreen.PANEL);
+        // Round the title, tabs and scroll line too; the list gets its own frame inside.
+        backing(graphics, left - 8, top - HEADER, left + panelWidth + 8, top + panelHeight + FOOTER + 2);
         graphics.renderOutline(left, top, panelWidth, panelHeight, SkillsScreen.BORDER);
     }
 

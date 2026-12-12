@@ -37,6 +37,8 @@ public class PerkTreeScreen extends BobquestScreen {
     private static final int LINE_OFF = 0xFF505050;
     private static final int NODE_HEIGHT = 20;
     private static final int ROW_STEP = 32;
+    /** How far above the tree the title, progress bar and points start. */
+    private static final int HEADER = 52;
 
     private final Skill skill;
     private int nodeWidth;
@@ -61,7 +63,7 @@ public class PerkTreeScreen extends BobquestScreen {
                     Perks.get(skill, slot).displayName(), () -> press(slot))));
         }
         addRenderableWidget(Button.builder(Component.translatable("bobquest.screen.back"),
-                b -> minecraft.setScreen(new SkillsScreen(skill))).bounds(8, 8, 50, 20).build());
+                b -> minecraft.setScreen(new SkillsScreen(skill))).bounds(nodeX(PerkSlot.A2), treeTop - HEADER - 2, 50, 20).build());
     }
 
     // Where each slot sits: column from -2 (far left) to 2 (far right), row from 0 (bottom) to 4 (top).
@@ -98,6 +100,13 @@ public class PerkTreeScreen extends BobquestScreen {
     }
 
     @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(graphics, mouseX, mouseY, partialTick);
+        backing(graphics, nodeX(PerkSlot.A2) - 8, treeTop - HEADER - 8, nodeX(PerkSlot.B2) + nodeWidth + 8,
+                nodeY(PerkSlot.ROOT) + NODE_HEIGHT + 8);
+    }
+
+    @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         SkillData data = SkillService.data(minecraft.player);
@@ -127,20 +136,21 @@ public class PerkTreeScreen extends BobquestScreen {
     }
 
     private void drawHeader(GuiGraphics graphics, SkillData data) {
+        int y = treeTop - HEADER;
         int level = data.level(skill);
         Component heading = Component.translatable("bobquest.screen.tree_title", skill.displayName(), level);
-        graphics.drawCenteredString(font, heading, width / 2, 12, SkillsScreen.WHITE);
+        graphics.drawCenteredString(font, heading, width / 2, y, SkillsScreen.WHITE);
         int barWidth = 160;
         int barX = width / 2 - barWidth / 2;
-        graphics.fill(barX, 25, barX + barWidth, 29, SkillsScreen.BAR_BACK);
-        graphics.fill(barX, 25, barX + Math.round(barWidth * SkillsScreen.progress(data, skill)), 29,
+        graphics.fill(barX, y + 13, barX + barWidth, y + 17, SkillsScreen.BAR_BACK);
+        graphics.fill(barX, y + 13, barX + Math.round(barWidth * SkillsScreen.progress(data, skill)), y + 17,
                 level >= SkillCurve.MAX_LEVEL ? SkillsScreen.GOLD : SkillsScreen.BAR_FILL);
         Component progress = level >= SkillCurve.MAX_LEVEL
                 ? Component.translatable("bobquest.screen.mastered")
                 : Component.translatable("bobquest.screen.progress", SkillCurve.xpIntoLevel(data.xp(skill)), SkillCurve.costOfNextLevel(level));
-        graphics.drawCenteredString(font, progress, width / 2, 33, SkillsScreen.GRAY);
+        graphics.drawCenteredString(font, progress, width / 2, y + 21, SkillsScreen.GRAY);
         int unspent = data.perkPointsUnspent();
-        graphics.drawCenteredString(font, Component.translatable("bobquest.screen.points", unspent), width / 2, 45,
+        graphics.drawCenteredString(font, Component.translatable("bobquest.screen.points", unspent), width / 2, y + 33,
                 unspent > 0 ? SkillsScreen.GOLD : SkillsScreen.GRAY);
     }
 

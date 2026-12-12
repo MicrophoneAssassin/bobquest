@@ -246,10 +246,7 @@ public class CharterScreen extends BobquestScreen {
     @Override
     public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.renderBackground(graphics, mouseX, mouseY, partialTick);
-        int panelTop = top - 44;
-        int panelWidth = right + colWidth - left + 16;
-        graphics.fill(left - 8, panelTop, left - 8 + panelWidth, bottom + 6, SkillsScreen.PANEL);
-        graphics.renderOutline(left - 8, panelTop, panelWidth, bottom + 6 - panelTop, SkillsScreen.BORDER);
+        backing(graphics, left - 8, top - 44, right + colWidth + 8, bottom + 6);
     }
 
     @Override

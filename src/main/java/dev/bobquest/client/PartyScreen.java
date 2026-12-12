@@ -47,6 +47,8 @@ public class PartyScreen extends BobquestScreen {
     private int top;
     private int listLeft;
     private int listWidth;
+    /** Where the longer of the two columns ends. */
+    private int bottom;
     private final SpotButton[] roles = new SpotButton[PartyRole.values().length];
 
     public PartyScreen(boolean prompt) {
@@ -141,11 +143,12 @@ public class PartyScreen extends BobquestScreen {
         }
         others.sort((a, b) -> a.getProfile().getName().compareToIgnoreCase(b.getProfile().getName()));
         if (others.isEmpty()) {
-            wrapped(y + 4, Component.translatable("bobquest.screen.party.nobody"), 0xFF707070);
+            y = wrapped(y + 4, Component.translatable("bobquest.screen.party.nobody"), 0xFF707070);
         }
         for (PlayerInfo info : others) {
             if (shown++ >= MAX_ROWS) {
                 texts.add(new Text(listLeft, y + 4, Component.translatable("bobquest.screen.party.more", others.size() - MAX_ROWS), 0xFF707070));
+                y += ROW;
                 break;
             }
             UUID id = info.getProfile().getId();
@@ -157,6 +160,7 @@ public class PartyScreen extends BobquestScreen {
                     .bounds(listLeft + listWidth - 50, y, 50, 14).build());
             y += ROW;
         }
+        bottom = Math.max(y, roleY(roles.length - 1) + ROLE_HEIGHT);
     }
 
     /** Adds text wrapped to the right column's width; returns the y below it. */
@@ -181,6 +185,12 @@ public class PartyScreen extends BobquestScreen {
 
     private static void send(PartyActionPayload payload) {
         PacketDistributor.sendToServer(payload);
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(graphics, mouseX, mouseY, partialTick);
+        backing(graphics, roleLeft - 8, top - 42, listLeft + listWidth + 8, bottom + 6);
     }
 
     @Override
