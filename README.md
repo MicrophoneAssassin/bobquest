@@ -170,7 +170,7 @@ You can travel to a point once you've stood next to it ("Travel point found"), o
 
 **Maps:** hold a filled map and it shows your discovered places (villages, mansions, monuments, jungle temples, witch huts and trial chambers with their usual map icons, others as a small target), every town as a green banner and the waystones you know as light blue banners, with their names. The markers follow whoever holds the map.
 
-**Map mods (optional):** with [JourneyMap](https://www.curseforge.com/minecraft/mc-mods/journeymap) installed on the client, the same places, towns and waystones show on its minimap and full map. With [squaremap](https://modrinth.com/plugin/squaremap) on the server, its web map gets a Towns layer (each border as a green circle) and a Waystones layer; discovered places stay off it since they're personal. Bobquest works without either.
+**Map mods (optional):** with [JourneyMap](https://www.curseforge.com/minecraft/mc-mods/journeymap) installed on the client, the same places, towns and waystones show on its full map (and minimap). The first time you join a world with both mods, Bobquest hides the minimap and moves the full map from J to **M**, unless you had already picked another key; after that your own settings stay (Ctrl+J shows the minimap again). With [squaremap](https://modrinth.com/plugin/squaremap) on the server, its web map gets a Towns layer (each border as a green circle) and a Waystones layer; discovered places stay off it since they're personal. Bobquest works without either.
 
 ## The castle
 
