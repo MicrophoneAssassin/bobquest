@@ -1,0 +1,264 @@
+package dev.bobquest.dungeon;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+import dev.bobquest.Bobquest;
+import dev.bobquest.discovery.Place;
+import dev.bobquest.journal.Travel;
+import dev.bobquest.party.PartyService;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.RandomizableContainer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+/**
+ * The quick way out of a big dungeon. Where each player walks in is remembered; opening one of the
+ * dungeon's main chests offers them, and party members in the same dungeon, the trip back there.
+ * Each player chooses when to take it, as long as they're still in the dungeon.
+ */
+@EventBusSubscriber(modid = Bobquest.MODID)
+public final class DungeonWarp {
+    /** Seconds a player must have been outside before walking in counts as a new visit. */
+    static final int NEW_VISIT_SECONDS = 30;
+    /** A spot just outside is used as the way in if the player stood there this recently, and this close. */
+    private static final int OUTSIDE_SPOT_TICKS = 200;
+    private static final int OUTSIDE_SPOT_RANGE = 16;
+
+    /**
+     * Dungeons and the loot tables of the chests that count. The structures are YUNG's Better
+     * Dungeons'; ids not in the registry are skipped. Few of its catacombs have the "middle"
+     * chest, so every chest counts there.
+     */
+    private static final Map<ResourceLocation, Set<ResourceLocation>> DUNGEONS = new HashMap<>(Map.of(
+            yungs("zombie_dungeon"), Set.of(yungs("zombie_dungeon/chests/special")),
+            yungs("spider_dungeon"), Set.of(yungs("spider_dungeon/chests/egg_room")),
+            yungs("skeleton_dungeon"), Set.of(yungs("skeleton_dungeon/chests/middle"), yungs("skeleton_dungeon/chests/common"))));
+
+    /** A dungeon in the world. */
+    private record Dungeon(Place place, StructureStart start) {
+    }
+
+    private record Spot(ResourceKey<Level> dimension, BlockPos pos, long time) {
+    }
+
+    private record Click(Dungeon dungeon, BlockPos chest, long time) {
+    }
+
+    /** What's remembered about a player only while they're online. */
+    private static final class Memory {
+        int secondsOutside;
+        Spot outside;
+        Click click;
+    }
+
+    private static final Map<UUID, Memory> MEMORY = new HashMap<>();
+
+    private DungeonWarp() {
+    }
+
+    private static ResourceLocation yungs(String path) {
+        return ResourceLocation.fromNamespaceAndPath("betterdungeons", path);
+    }
+
+    /** For GameTests: treats a structure as a dungeon, or stops when {@code chests} is null. */
+    public static void attach(ResourceLocation structure, Set<ResourceLocation> chests) {
+        if (chests == null) {
+            DUNGEONS.remove(structure);
+        } else {
+            DUNGEONS.put(structure, chests);
+        }
+    }
+
+    private static Memory memory(ServerPlayer player) {
+        return MEMORY.computeIfAbsent(player.getUUID(), id -> new Memory());
+    }
+
+    @SubscribeEvent
+    static void onTick(PlayerTickEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 20 == 0 && player.isAlive() && !player.isSpectator()) {
+            check(player);
+        }
+    }
+
+    @SubscribeEvent
+    static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        MEMORY.remove(event.getEntity().getUUID());
+    }
+
+    /** Once a second: notices the player walking into a dungeon and remembers the way in. */
+    public static void check(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        var structures = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        if (DUNGEONS.keySet().stream().noneMatch(structures::containsKey)) {
+            return;
+        }
+        Memory memory = memory(player);
+        BlockPos pos = player.blockPosition();
+        Dungeon dungeon = dungeonAt(level, pos);
+        if (dungeon == null || !level.structureManager().structureHasPieceAt(pos, dungeon.start)) {
+            // Between the pieces, or above them, isn't inside yet, but isn't away from the dungeon either.
+            if (dungeon == null) {
+                memory.secondsOutside++;
+            }
+            BlockPos spot = safeSpot(level, pos, 1, 2);
+            if (spot != null) {
+                memory.outside = new Spot(level.dimension(), spot, level.getGameTime());
+            }
+            return;
+        }
+        DungeonData.Site site = DungeonData.get(player.server).orCreate(dungeon.place);
+        if (site.entry(player.getUUID()) == null || memory.secondsOutside >= NEW_VISIT_SECONDS) {
+            Spot outside = memory.outside;
+            BlockPos spot = outside != null && outside.dimension == level.dimension() && level.getGameTime() - outside.time <= OUTSIDE_SPOT_TICKS
+                    && outside.pos.closerThan(pos, OUTSIDE_SPOT_RANGE) ? outside.pos : safeSpot(level, pos, 1, 2);
+            if (spot == null) {
+                return; // Falling or swimming in: wait until they stand somewhere.
+            }
+            site.enter(player.getUUID(), spot);
+        }
+        memory.secondsOutside = 0;
+    }
+
+    /** The dungeon whose bounds hold this spot, or null. */
+    private static Dungeon dungeonAt(ServerLevel level, BlockPos pos) {
+        var structures = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        for (ResourceLocation id : DUNGEONS.keySet()) {
+            Structure structure = structures.get(id);
+            if (structure == null) {
+                continue;
+            }
+            for (StructureStart start : level.structureManager().startsForStructure(SectionPos.of(pos), structure)) {
+                if (start.isValid() && start.getBoundingBox().isInside(pos)) {
+                    return new Dungeon(new Place(level.dimension(), id, start.getChunkPos().toLong()), start);
+                }
+            }
+        }
+        return null;
+    }
+
+    // ---- Main chests ----
+
+    /** Notes a click on a chest that counts. Its loot table is gone once it opens, so this looks first. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    static void onClick(PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)
+                || !(player.level().getBlockEntity(event.getPos()) instanceof RandomizableContainer chest)) {
+            return;
+        }
+        Dungeon dungeon = dungeonAt(player.serverLevel(), event.getPos());
+        if (dungeon == null) {
+            return;
+        }
+        DungeonData.Site site = DungeonData.get(player.server).site(dungeon.place);
+        boolean counts = chest.getLootTable() != null && DUNGEONS.get(dungeon.place.structure()).contains(chest.getLootTable().location())
+                || site != null && site.isChest(event.getPos());
+        if (counts) {
+            memory(player).click = new Click(dungeon, event.getPos().immutable(), player.level().getGameTime());
+        }
+    }
+
+    /** The chest did open: offer the trip. */
+    @SubscribeEvent
+    static void onOpen(PlayerContainerEvent.Open event) {
+        Memory memory = MEMORY.get(event.getEntity().getUUID());
+        if (memory == null || memory.click == null || !(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        Click click = memory.click;
+        memory.click = null;
+        if (click.time == player.level().getGameTime()) {
+            DungeonData.get(player.server).orCreate(click.dungeon.place).addChest(click.chest);
+            offer(player, click.dungeon);
+        }
+    }
+
+    private static void offer(ServerPlayer opener, Dungeon dungeon) {
+        List<ServerPlayer> players = new ArrayList<>(PartyService.near(opener, Double.MAX_VALUE));
+        players.removeIf(member -> !dungeon.start.getBoundingBox().isInside(member.blockPosition()));
+        players.add(opener);
+        DungeonData.Site site = DungeonData.get(opener.server).orCreate(dungeon.place);
+        for (ServerPlayer player : players) {
+            if (site.entry(player.getUUID()) == null || !site.offer(player.getUUID())) {
+                continue;
+            }
+            Component button = Component.translatable("bobquest.dungeon.return").withStyle(style -> style
+                    .withColor(ChatFormatting.AQUA).withUnderlined(true)
+                    .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/bobquest leave"))
+                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("bobquest.dungeon.return.hint"))));
+            player.sendSystemMessage(Component.translatable("bobquest.dungeon.offer",
+                    dungeon.place.name().copy().withStyle(ChatFormatting.GOLD), button));
+            player.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.MASTER, 1.0f, 1.0f);
+        }
+    }
+
+    // ---- The trip ----
+
+    /** Takes the player back to where they came in, if they've been offered it. Returns whether they went. */
+    public static boolean leave(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        Dungeon dungeon = player.isAlive() ? dungeonAt(level, player.blockPosition()) : null;
+        DungeonData.Site site = dungeon == null ? null : DungeonData.get(player.server).site(dungeon.place);
+        BlockPos entry = site == null ? null : site.entry(player.getUUID());
+        if (dungeon == null) {
+            return refuse(player, "bobquest.dungeon.not_inside");
+        }
+        if (entry == null || !site.offered(player.getUUID())) {
+            return refuse(player, "bobquest.dungeon.not_offered");
+        }
+        // The spot was safe when they came in, but it may have been built on or flooded since.
+        BlockPos spot = safeSpot(level, entry, 6, 4);
+        if (spot == null) {
+            return refuse(player, "bobquest.dungeon.blocked");
+        }
+        Travel.teleport(player, level, spot);
+        return true;
+    }
+
+    private static boolean refuse(ServerPlayer player, String message) {
+        player.displayClientMessage(Component.translatable(message).withStyle(ChatFormatting.RED), false);
+        return false;
+    }
+
+    /** The closest spot with solid ground, room to stand, and nothing that hurts or drowns, or null. */
+    static BlockPos safeSpot(ServerLevel level, BlockPos near, int range, int height) {
+        return BlockPos.findClosestMatch(near, range, height, feet -> {
+            BlockPos below = feet.below();
+            BlockState ground = level.getBlockState(below);
+            return ground.isFaceSturdy(level, below, Direction.UP) && !EntityType.PLAYER.isBlockDangerous(ground)
+                    && clear(level, feet) && clear(level, feet.above());
+        }).map(BlockPos::immutable).orElse(null);
+    }
+
+    private static boolean clear(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return state.getCollisionShape(level, pos).isEmpty() && state.getFluidState().isEmpty() && !EntityType.PLAYER.isBlockDangerous(state);
+    }
+}

@@ -256,12 +256,12 @@ public class EncounterTests {
 
     // ---- Helpers ----
 
-    private interface TowerTest {
+    interface TowerTest {
         void run(Tower tower, ServerPlayer player);
     }
 
     /** An intact watchtower recorded in its chunk the way world generation does, guarded by the graveyard encounter. */
-    private record Tower(ServerLevel level, Place place, GeneratedBuildingPiece piece, BlockPos door) {
+    record Tower(ServerLevel level, Place place, GeneratedBuildingPiece piece, BlockPos door) {
         Site site() {
             return EncounterData.get(level.getServer()).site(place);
         }
@@ -293,7 +293,7 @@ public class EncounterTests {
         }
     }
 
-    private static void inTower(GameTestHelper helper, TowerTest test) {
+    static void inTower(GameTestHelper helper, TowerTest test) {
         helper.forEveryBlockInStructure(pos -> {
             if (pos.getY() <= 2) {
                 helper.setBlock(pos, Blocks.STONE);
@@ -309,13 +309,19 @@ public class EncounterTests {
         Structure structure = level.registryAccess().registryOrThrow(Registries.STRUCTURE).get(WATCHTOWER);
         ChunkAccess chunk = level.getChunk(chunkPos.x, chunkPos.z);
         Map<Structure, StructureStart> oldStarts = new HashMap<>(chunk.getAllStarts());
-        Map<Structure, LongSet> oldReferences = new HashMap<>();
-        chunk.getAllReferences().forEach((s, refs) -> oldReferences.put(s, new LongOpenHashSet(refs)));
+        // Every chunk the tower touches refers to it, as in a generated world; tests land anywhere on the chunk grid.
+        Map<ChunkAccess, Map<Structure, LongSet>> oldReferences = new HashMap<>();
+        piece.getBoundingBox().intersectingChunks().forEach(c -> {
+            ChunkAccess touched = level.getChunk(c.x, c.z);
+            Map<Structure, LongSet> old = new HashMap<>();
+            touched.getAllReferences().forEach((s, refs) -> old.put(s, new LongOpenHashSet(refs)));
+            oldReferences.put(touched, old);
+        });
         Tower tower = new Tower(level, new Place(level.dimension(), WATCHTOWER, chunkPos.toLong()), piece, door);
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         try {
             chunk.setStartForStructure(structure, new StructureStart(structure, chunkPos, 0, new PiecesContainer(List.of(piece))));
-            chunk.addReferenceForStructure(structure, chunkPos.toLong());
+            oldReferences.keySet().forEach(c -> c.addReferenceForStructure(structure, chunkPos.toLong()));
             Encounters.attach(WATCHTOWER, GRAVEYARD);
             player.setPos(door.getX() + 0.5, door.getY(), door.getZ() - 1.5);
             tower.clean();
@@ -324,7 +330,7 @@ public class EncounterTests {
             Encounters.attach(WATCHTOWER, null);
             tower.clean();
             chunk.setAllStarts(oldStarts);
-            chunk.setAllReferences(oldReferences);
+            oldReferences.forEach(ChunkAccess::setAllReferences);
             player.discard();
         }
     }

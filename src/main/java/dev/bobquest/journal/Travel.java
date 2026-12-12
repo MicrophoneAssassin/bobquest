@@ -147,13 +147,18 @@ public final class Travel {
         }
         waystones(player.server).visit(from.key(), player.getUUID());
         BlockPos spot = standingSpot(level, to.pos());
+        teleport(player, level, spot);
+        player.displayClientMessage(Component.translatable("bobquest.travel.arrived", Component.literal(to.name()).withStyle(ChatFormatting.GOLD)), true);
+        return true;
+    }
+
+    /** Puts the player on the spot, with the travel sound at both ends. */
+    public static void teleport(ServerPlayer player, ServerLevel level, BlockPos spot) {
         player.stopRiding();
         player.level().playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8f, 1.0f);
         player.teleportTo(level, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, player.getYRot(), player.getXRot());
         player.fallDistance = 0;
         level.playSound(null, spot, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8f, 1.0f);
-        player.displayClientMessage(Component.translatable("bobquest.travel.arrived", Component.literal(to.name()).withStyle(ChatFormatting.GOLD)), true);
-        return true;
     }
 
     /** A spot next to the point with room to stand, or the top of it if there is none. */

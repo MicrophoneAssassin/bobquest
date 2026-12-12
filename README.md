@@ -220,6 +220,10 @@ Also guarded, when the mod is installed: Structory's graveyard (undead) and aban
 
 Chests in YUNG's and Structory's places also get Bobquest coins. Our own ruined watchtowers no longer generate, to leave room for Structory's towers; ones already in a world stay.
 
+## Leaving a dungeon
+
+With YUNG's Better Dungeons installed, its big dungeons have a quick way out. Open a main chest (the special room in a zombie dungeon, an egg room in a spider cave, any chest in the Catacombs) and you get a chat message with a **[Return to the entrance]** link that takes you back to where you walked in. Party members in the same dungeon get it too, and everyone goes when they're ready: it works until you leave the dungeon, also as `/bobquest leave`. Stay away for more than 30 seconds and the next visit starts over. A few zombie dungeons and spider caves have no main chest, so there you walk out. Small dungeons don't offer the trip.
+
 ## Structures
 
 The group builds structures in-game and saves them with a structure block; world generation places them across the world. Each copy is re-materialed for its biome (an oak-and-cobblestone build turns spruce in taigas, sandstone in deserts, jungle wood in jungles), weathered by a random amount (mossy and cracked stone, broken windows, burnt-out lights), and its empty chests are filled from a loot table, with coins on top. Every structure is also a discoverable place.
@@ -266,6 +270,7 @@ New worlds start with a **starter tavern** at spawn: the ground is levelled, the
 | `/bobquest party leave` | Anyone | Leave your party |
 | `/bobquest party kick <player>` | Party leader | Remove a member |
 | `/bobquest party role <role>` | Anyone | Pick your role |
+| `/bobquest leave` | Anyone | Go back to the entrance of the big dungeon you're in, after opening a main chest |
 
 ## Perks
 
@@ -277,6 +282,6 @@ Some perks change parts of vanilla that NeoForge has no hook for (anvil costs an
 
 ## Status
 
-Phases 1 to 3 are done; the latest release is 0.0.9. Phase 1 (the core framework) was playtested in co-op: all 12 skills with XP and all their perks, the skills screen (K) and perk commands, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot), generated buildings (`/bobquest generate`) and towns (`/bobquest town`), and the starter tavern with two starter packs. Phase 2 added parties with a party screen (O), picked roles with buffs and shared kill XP (0.0.4), then shrine blessings, a Sort button on chests and operator testing commands (0.0.5); parties were playtested in co-op. Phase 3 replaces buying a house with claimable towns: a charter, protection from mobs, five levels of projects, a town chest, golems and nicknames, and adds the journal (J) with map markers and free fast travel between waystones, the tavern and level 3 towns (0.0.6, not yet playtested). Phase 4: the ruined castle, its protection, the steward's table and the Gatehouse (0.0.7), then the Great Hall, Chapel, Library, Forge and Treasury (0.0.8, not yet seen in-game). Phase 5 (in progress, unreleased): guarded places, bandit camps, and support for YUNG's Better Dungeons and Structory, not yet seen in-game. 182 automated GameTests pass.
+Phases 1 to 3 are done; the latest release is 0.0.9. Phase 1 (the core framework) was playtested in co-op: all 12 skills with XP and all their perks, the skills screen (K) and perk commands, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot), generated buildings (`/bobquest generate`) and towns (`/bobquest town`), and the starter tavern with two starter packs. Phase 2 added parties with a party screen (O), picked roles with buffs and shared kill XP (0.0.4), then shrine blessings, a Sort button on chests and operator testing commands (0.0.5); parties were playtested in co-op. Phase 3 replaces buying a house with claimable towns: a charter, protection from mobs, five levels of projects, a town chest, golems and nicknames, and adds the journal (J) with map markers and free fast travel between waystones, the tavern and level 3 towns (0.0.6, not yet playtested). Phase 4: the ruined castle, its protection, the steward's table and the Gatehouse (0.0.7), then the Great Hall, Chapel, Library, Forge and Treasury (0.0.8, not yet seen in-game). Phase 5 (in progress, unreleased): guarded places, bandit camps, the trip back to a dungeon's entrance, and support for YUNG's Better Dungeons and Structory, not yet seen in-game. 188 automated GameTests pass.
 
-Next: try the castle's new wings in-game and play towns and the journal in co-op, then generated dungeons. Later journal tabs: player pins and notes. Everything else we might add one day is in [docs/IDEAS.md](docs/IDEAS.md).
+Next: try the castle's new wings in-game and play towns and the journal in co-op, and try the guarded places, bandit camps and dungeon trips. Later journal tabs: player pins and notes. Everything else we might add one day is in [docs/IDEAS.md](docs/IDEAS.md).
