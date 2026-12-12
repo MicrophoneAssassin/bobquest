@@ -1,0 +1,112 @@
+# Testing checklist
+
+For the build after 0.1.0 (the jar is still named `bobquest-0.1.0.jar`). Nothing here has been seen in-game yet unless it says so. The automated tests cover the rules; what's needed from you is how things look and feel.
+
+When something is off, note what you did, what happened and what you expected. A screenshot helps with anything about looks. If the game crashes, keep the newest file in `.minecraft/crash-reports`.
+
+## Before you start
+
+- [ ] Everyone and the server have the same Bobquest jar and the five magic mods ([install guide](INSTALL.md))
+- [ ] Old worlds are backed up
+- [ ] Make a **new** world with **Allow Commands** on: new places only show up in new land, and the castle and tavern are built when a world is made
+- [ ] Play in survival: skills earn no XP in creative
+
+Handy commands: `/bobquest kit iron @a` (gear for everyone), `/bobquest skill set <player> all 50`, `/bobquest xprate 10` (put it back with `/bobquest xprate 1`). `/locate structure` gives coordinates you can click to teleport.
+
+## 1. Quick check (10 minutes, one player)
+
+- [ ] The game starts and the world loads
+- [ ] You start in the tavern with a staff in your pack and a spellbook already worn
+- [ ] The chat message about magic names the right keys
+- [ ] K, O and J each open their screen, and the text is easy to read
+- [ ] The skills screen fits all 14 skills, also at a large GUI Scale
+- [ ] Hold R to pick Firebolt, then cast it with V, and by right-clicking with the staff
+- [ ] Press Z while looking at a block: a bell, and a diamond with the block's name
+- [ ] Log out and back in: no second staff or spellbook
+
+## 2. Pings (Z)
+
+Alone:
+
+- [ ] The text is readable and a good size, both close up and 100+ blocks away
+- [ ] A hostile mob shows in red with a lower bell, and the marker follows it
+- [ ] The marker goes away when the mob dies, and otherwise after 10 seconds
+- [ ] Dropped items show their name and how many
+- [ ] You can ping through a window
+- [ ] Pinging the sky says there's nothing to ping
+- [ ] Holding Z down pings only once
+
+With someone else:
+
+- [ ] You see each other's pings in the pinger's role color, with their name and the right distance
+- [ ] A ping behind you shows as a diamond at the end of the compass, and you can turn to find it
+- [ ] The bell isn't annoying after a while
+
+## 3. Magic
+
+- [ ] Firebolt, Icicle and Heal all work
+- [ ] Damage spells raise Sorcery, and healing raises Mending
+- [ ] Both skills level at about the speed of the others
+- [ ] Spells raise no Blades, Axes or Archery, even with a sword in hand
+- [ ] Try some perks from each tree (`/bobquest perk grant <player> all`): do they feel worth a point?
+
+With someone else:
+
+- [ ] Your attack spells don't hurt or push party members
+- [ ] Your healing circles heal them
+
+## 4. Gear and uniques
+
+- [ ] `/bobquest unique all`: look at all twelve in hand and worn, and check the icons and tooltips
+- [ ] Longwatch's string draws back properly, and its target glows
+- [ ] Vesper's burst, Upheaval's throw and Quiet Word's double damage from behind feel good
+- [ ] Sexton's Spade digs 3x3, and one block while sneaking
+- [ ] Candlejack places your torches in the dark, and stops while you sneak
+- [ ] Magpie pulls items in, and stops while you sneak
+- [ ] Gossamer: cobwebs and berry bushes don't slow you
+- [ ] Long Way Down: jump off something high next to some mobs
+- [ ] Lychgate, Ossuary and Near Miss do what their tooltips say
+- [ ] Chests sometimes hold Fine or Superior gear. Is it too often, or too rare?
+
+## 5. Guarded places and dungeons
+
+- [ ] `/locate structure bobquest:bandit_camp`: the camp sits well on the ground, and the fight is fair
+- [ ] Killing the leader opens the stash, and the journal marks the place cleared
+- [ ] Each player gets their own loot from the stash
+- [ ] With Structory: `/locate structure structory:graveyard` has undead guards
+- [ ] With YUNG's: `/locate structure betterdungeons:zombie_dungeon`. Opening a main chest gives a link back to the entrance, and the link works
+- [ ] Chests in dungeons, towers and ocean ruins sometimes hold an extra find. Is it good enough?
+
+## 6. Towns, journal and travel
+
+- [ ] Claim a village with a Town Charter: the name shows as you walk in and out
+- [ ] Deliver a project, or use `/bobquest townupgrade`, up to level 5
+- [ ] Mobs don't spawn or break things inside the border
+- [ ] Set a waystone, name it, and travel between it and the tavern
+- [ ] A level 3 town works as a travel point
+- [ ] Filled maps show your places, towns and waystones
+- [ ] JourneyMap (M) shows the same ones
+
+## 7. The castle
+
+- [ ] The Old Castle Map leads you to it
+- [ ] `/bobquest castle advance` a stage at a time: look at each wing as it's rebuilt, above all the five after the Gatehouse
+- [ ] The steward's table is clear about what's needed
+- [ ] The master's anvil, the vault and the Chapel's altars work
+- [ ] Changing furniture looks right
+
+## 8. Together on the server
+
+- [ ] Everyone lands in the same party and is asked to pick a role
+- [ ] The compass points at the right people (tried before only with stand-in players)
+- [ ] Names show through walls in role colors
+- [ ] No lag or disconnects over a longer session
+
+## 9. Extra: more places
+
+Only with Dungeons and Taverns, Towns and Towers and the two mods it needs, in a separate new world:
+
+- [ ] The game starts with all of them in
+- [ ] Their places show a proper name when you find them
+- [ ] Their villages can be claimed with a charter
+- [ ] Their chests hold coins

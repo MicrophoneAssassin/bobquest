@@ -1,6 +1,8 @@
 # Installing Bobquest
 
-Bobquest needs **Minecraft Java Edition 1.21.1** and **NeoForge 21.1.268 or newer** (a 21.1 version). Versions after 0.1.0 also need Iron's Spells 'n Spellbooks, which adds the magic, and the four small mods it uses. Everything else on this page is optional.
+Bobquest needs **Minecraft Java Edition 1.21.1** and **NeoForge 21.1.268 or newer** (a 21.1 version). Versions after 0.1.0, test builds included, also need five magic mods: Iron's Spells 'n Spellbooks and the four small mods it uses. Everything else on this page is optional.
+
+Release 0.1.0 itself doesn't need the magic mods. Already have it? Go to [Updating from 0.1.0](#updating-from-010).
 
 ## Downloads
 
@@ -27,6 +29,15 @@ Versions for other Minecraft releases won't work, so use the links below: they g
 | [Structory 1.3.14](https://modrinth.com/mod/structory/version/MXU49bpN) | `Structory_1.21.x_v1.3.14.jar` | Ruins, graveyards and camps |
 | [Structory: Towers 1.0.15](https://modrinth.com/mod/structory-towers/version/lefqbuOP) | `Structory_Towers_1.21.x_v1.0.15.jar` | Towers |
 
+**Optional: even more places** (Bobquest supports these, but nobody has tried them together in-game yet)
+
+| Download | File | Adds |
+|---|---|---|
+| [Dungeons and Taverns 4.4.4](https://modrinth.com/datapack/dungeons-and-taverns/version/BYUUUeZA) | `dungeons-and-taverns-v4.4.4.jar` | Dungeons, taverns and villages you can claim |
+| [Towns and Towers 1.13.11](https://modrinth.com/mod/towns-and-towers/version/DZxwgj6V) | `t_and_t-fabric-neoforge-1.13.11.jar` | More kinds of villages and outposts |
+| [Cristel Lib 3.1.7](https://modrinth.com/mod/cristel-lib/version/Sduz0AWP) | `cristellib-neoforge-1.21.1-3.1.7.jar` | Nothing by itself; Towns and Towers needs it |
+| [Cloth Config 15.0.140](https://modrinth.com/mod/cloth-config/version/izKINKFg) | `cloth-config-15.0.140-neoforge.jar` | Nothing by itself; Cristel Lib needs it |
+
 **Optional: maps**
 
 | Download | File | Adds |
@@ -42,6 +53,8 @@ Versions for other Minecraft releases won't work, so use the links below: they g
 | Iron's Spells, Iron's Lib, GeckoLib, Curios and playerAnimator | Yes | Yes | Yes |
 | YUNG's Better Dungeons and YUNG's API | Optional | No | Optional |
 | Structory and Structory: Towers | Optional | No | Optional |
+| Dungeons and Taverns | Optional | No | Optional |
+| Towns and Towers, Cristel Lib and Cloth Config | Optional | No | Optional |
 | JourneyMap | Optional | Optional | No |
 | squaremap | No | No | Optional |
 
@@ -56,7 +69,21 @@ Everyone on a server needs the same versions of Bobquest and the magic mods as t
 5. Put the Bobquest jar, the five magic mods and any other mods you picked in `mods`. Don't unzip them.
 6. Open the launcher, pick the **NeoForge** profile next to the Play button and press Play.
 
-To check that it worked, join a world and press **K**: the skills screen should open.
+To check that it worked, join a world and press **K**: the skills screen should open. After 0.1.0 you should also have a staff, and a spellbook you're already wearing.
+
+### Keys
+
+| Key | What it does |
+|---|---|
+| K | Skills and perks |
+| O | Party |
+| J | Journal and fast travel |
+| Z | Ping what you're looking at (after 0.1.0) |
+| R (hold) | Pick a spell (after 0.1.0) |
+| V | Cast the picked spell (after 0.1.0) |
+| M | Map, with JourneyMap |
+
+All of them can be changed under Options > Controls > Key Binds.
 
 On a Mac the folder is `~/Library/Application Support/minecraft`, and on Linux it's `~/.minecraft`. The other steps are the same.
 
@@ -79,10 +106,18 @@ On a Mac the folder is `~/Library/Application Support/minecraft`, and on Linux i
 2. Delete the old Bobquest jar from `mods` and put the new one in. Two versions at once will stop the game from starting.
 3. Do the same on the server and for every player.
 
+Test builds can have the same file name as the last release, so make sure everyone has the same file, not just the same name.
+
+### Updating from 0.1.0
+
+Everything after 0.1.0 needs the five magic mods from the **Needed** table. Put them in `mods` along with the new Bobquest jar, on the server and for every player. Without them the game stops at startup and says which mod is missing.
+
+Your world, skills and towns carry over, and everyone gets a starting staff and spellbook the next time they log in. Once you've played a world with the new version, go back to 0.1.0 only with your backup.
+
 New places, from Bobquest or the other mods, only show up in parts of the world nobody has visited yet.
 
 ## If something goes wrong
 
-- **The game says a mod is missing or needs another version:** check that the files match the ones above. The usual causes are one of the five magic mods missing, YUNG's Better Dungeons without YUNG's API, or a file made for another Minecraft version.
-- **You can't join the server:** your Bobquest version probably isn't the server's.
-- **K does nothing:** check that you started the **NeoForge** profile, and that no other mod uses the same key (Options > Controls > Key Binds).
+- **The game says a mod is missing or needs another version:** check that the files match the ones above. The usual causes are one of the five magic mods missing, YUNG's Better Dungeons without YUNG's API, Towns and Towers without Cristel Lib and Cloth Config, or a file made for another Minecraft version.
+- **You can't join the server:** your Bobquest or magic mods probably aren't the same files as the server's.
+- **K or another key does nothing:** check that you started the **NeoForge** profile, and that no other mod uses the same key (Options > Controls > Key Binds).
