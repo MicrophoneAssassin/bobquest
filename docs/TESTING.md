@@ -1,6 +1,6 @@
 # Testing checklist
 
-For version 0.1.1 (`bobquest-0.1.1.jar`). Nothing here has been seen in-game yet unless it says so. The automated tests cover the rules; what's needed from you is how things look and feel.
+For version 0.1.1 (`bobquest-0.1.1.jar`). Nothing here has been seen in-game yet unless it's ticked or says so. Wands are newer than 0.1.1. The automated tests cover the rules; what's needed from you is how things look and feel.
 
 When something is off, note what you did, what happened and what you expected. A screenshot helps with anything about looks. If the game crashes, keep the newest file in `.minecraft/crash-reports`.
 
@@ -26,6 +26,8 @@ Handy commands: `/bobquest kit iron @a` (gear for everyone), `/bobquest skill se
 
 ## 2. Pings (Z)
 
+Tried on 2026-12-13: pings work great. The details below are left for anyone who wants to check them.
+
 Alone:
 
 - [ ] The text is readable and a good size, both close up and 100+ blocks away
@@ -44,7 +46,9 @@ With someone else:
 
 ## 3. Magic
 
-- [ ] Firebolt, Icicle and Heal all work
+Tried on 2026-12-13: magic works great. Wands, below, are newer.
+
+- [x] Firebolt, Icicle and Heal all work
 - [ ] Damage spells raise Sorcery, and healing raises Mending
 - [ ] Both skills level at about the speed of the others
 - [ ] Spells raise no Blades, Axes or Archery, even with a sword in hand
@@ -54,6 +58,16 @@ With someone else:
 
 - [ ] Your attack spells don't hurt or push party members
 - [ ] Your healing circles heal them
+
+Wands (`/bobquest kit wands`):
+
+- [ ] They look good in the hand and in the inventory, and the tooltip is clear
+- [ ] Each casts its own spell on right-click, in either hand, also with no spellbook worn
+- [ ] The cooldown shows on the wand, and the mana bar goes down
+- [ ] Are they weak enough next to the staff, and still worth carrying?
+- [ ] Crafting one works, and an anvil mends it with Arcane Essence
+- [ ] Wands turn up in stashes and dungeon chests. Too often, or too rarely?
+- [ ] Superior ones with a bonus: hold one and use `/bobquest bonus thrift` or `quickening`
 
 ## 4. Gear and uniques
 
@@ -82,7 +96,7 @@ With someone else:
 - [ ] Claim a village with a Town Charter: the name shows as you walk in and out
 - [ ] Deliver a project, or use `/bobquest townupgrade`, up to level 5
 - [ ] Mobs don't spawn or break things inside the border
-- [ ] Set a waystone, name it, and travel between it and the tavern
+- [x] Set a waystone, name it, and travel between it and the tavern (waystones and the journal work, 2026-12-13)
 - [ ] A level 3 town works as a travel point
 - [ ] Filled maps show your places, towns and waystones
 - [ ] JourneyMap (M) shows the same ones
@@ -90,7 +104,7 @@ With someone else:
 ## 7. The castle
 
 - [ ] The Old Castle Map leads you to it
-- [ ] `/bobquest castle advance` a stage at a time: look at each wing as it's rebuilt, above all the five after the Gatehouse
+- [x] `/bobquest castle advance` a stage at a time: look at each wing as it's rebuilt (the wings look great, 2026-12-13)
 - [ ] The steward's table is clear about what's needed
 - [ ] The master's anvil, the vault and the Chapel's altars work
 - [ ] Changing furniture looks right

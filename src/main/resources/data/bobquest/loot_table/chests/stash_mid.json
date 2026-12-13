@@ -249,6 +249,12 @@
               "options": "#minecraft:on_random_loot"
             }
           ]
+        },
+        {
+          "type": "minecraft:tag",
+          "name": "bobquest:wands",
+          "expand": true,
+          "weight": 1
         }
       ]
     }

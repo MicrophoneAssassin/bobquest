@@ -51,7 +51,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * Shortcuts for testing, all for operators:
  * /bobquest perk points <player> <amount>     give (or take, if negative) perk points
  * /bobquest perk grant <player> <perk|all>    unlock perks for free, ignoring level and order
- * /bobquest kit <kit> [players]               hand out a kit: adventurer or crafter (the tavern chests), or iron; @a for everyone
+ * /bobquest kit <kit> [players]               hand out a kit: adventurer or crafter (the tavern chests), iron, mage or wands; @a for everyone
  * /bobquest bonus <bonus>                     make the plain gear in your hand Superior, with that bonus
  * /bobquest unique <unique|all> [players]     hand out a unique item, without counting it as found
  * /bobquest coins <player> <amount>           give coins, worth that many copper
@@ -60,7 +60,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  */
 @EventBusSubscriber(modid = Bobquest.MODID)
 public final class TestingCommand {
-    public static final List<String> KITS = List.of("adventurer", "crafter", "iron", "mage");
+    public static final List<String> KITS = List.of("adventurer", "crafter", "iron", "mage", "wands");
     private static final DynamicCommandExceptionType UNKNOWN_PERK = new DynamicCommandExceptionType(
             id -> Component.translatable("bobquest.command.unknown_perk", id));
     private static final DynamicCommandExceptionType UNKNOWN_KIT = new DynamicCommandExceptionType(

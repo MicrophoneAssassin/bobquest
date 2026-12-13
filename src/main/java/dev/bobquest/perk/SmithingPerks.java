@@ -6,6 +6,7 @@ import java.util.List;
 import dev.bobquest.Bobquest;
 import dev.bobquest.castle.CastlePerks;
 import dev.bobquest.gear.Unique;
+import dev.bobquest.magic.Wands;
 import dev.bobquest.skill.SkillService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -120,7 +121,7 @@ public final class SmithingPerks {
             return Quality.LEGENDARY;
         }
         boolean masterwork = isArmor(stack) && SkillService.hasPerk(player, PerkList.SMITHING_MASTERWORK_ARMOR)
-                || isWeapon(stack) && SkillService.hasPerk(player, PerkList.SMITHING_MASTERWORK_WEAPONS);
+                || (isWeapon(stack) || Wands.isWand(stack)) && SkillService.hasPerk(player, PerkList.SMITHING_MASTERWORK_WEAPONS);
         if (masterwork && PerkSupport.roll(random, SUPERIOR_CHANCE * luck)) {
             return Quality.SUPERIOR;
         }

@@ -3,6 +3,7 @@ package dev.bobquest.party;
 import dev.bobquest.Bobquest;
 import dev.bobquest.Config;
 import dev.bobquest.network.PartyStatePayload;
+import dev.bobquest.magic.WandItem;
 import dev.bobquest.skill.Skill;
 import dev.bobquest.skill.SkillData;
 import dev.bobquest.skill.SkillEvents;
@@ -73,6 +74,9 @@ public final class PartyEvents {
         }
         if (held.getItem() instanceof BowItem || held.getItem() instanceof CrossbowItem) {
             return Skill.ARCHERY;
+        }
+        if (held.getItem() instanceof WandItem wand) {
+            return wand.skill();
         }
         if (held.has(ComponentRegistry.CASTING_IMPLEMENT)) {
             SkillData data = SkillService.data(member);

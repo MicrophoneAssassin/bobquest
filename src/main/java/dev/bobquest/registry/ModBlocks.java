@@ -11,6 +11,7 @@ import dev.bobquest.cooking.CookingPotBlockEntity;
 import dev.bobquest.economy.Coin;
 import dev.bobquest.economy.ExchangeBlock;
 import dev.bobquest.gear.Unique;
+import dev.bobquest.magic.Wands;
 import dev.bobquest.town.CharterBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.food.FoodProperties;
@@ -135,6 +136,10 @@ public final class ModBlocks {
         }
     }
 
+    static {
+        Wands.register(ITEMS);
+    }
+
     /** Pot meals, by id. Their buffs are in data/bobquest/data_maps/item/meal_buff.json. */
     public static final Map<String, DeferredItem<Item>> MEALS = new LinkedHashMap<>();
 
@@ -171,6 +176,9 @@ public final class ModBlocks {
                 if (unique.isTool() == (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES)) {
                     event.accept(unique.item(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
                 }
+            }
+            if (event.getTabKey() == CreativeModeTabs.COMBAT) {
+                Wands.ALL.values().forEach(wand -> event.accept(wand, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS));
             }
         } else if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
             MEALS.values().forEach(meal -> event.accept(meal, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS));

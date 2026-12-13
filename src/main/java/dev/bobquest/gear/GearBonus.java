@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import dev.bobquest.magic.Wands;
 import dev.bobquest.perk.SmithingPerks;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -20,12 +21,14 @@ import net.minecraft.world.item.ShieldItem;
 
 /**
  * The one special bonus a Superior find has. Those with an attribute work by themselves once on the item;
- * the others are read from the item in {@link GearEvents}.
+ * the others are read from the item in {@link GearEvents} or, for wands, {@link Wands}.
  */
 public enum GearBonus {
     EMBERS,
     FROST,
     LEECHING,
+    THRIFT,
+    QUICKENING,
     REACH(Attributes.ENTITY_INTERACTION_RANGE, 0.5, Operation.ADD_VALUE),
     HASTE(Attributes.BLOCK_BREAK_SPEED, 0.10, Operation.ADD_MULTIPLIED_BASE),
     LONG_ARM(Attributes.BLOCK_INTERACTION_RANGE, 1.0, Operation.ADD_VALUE),
@@ -75,6 +78,7 @@ public enum GearBonus {
     public boolean fits(ItemStack stack) {
         return switch (this) {
             case EMBERS, FROST, LEECHING -> SmithingPerks.isWeapon(stack) || isRanged(stack);
+            case THRIFT, QUICKENING -> Wands.isWand(stack);
             case REACH -> SmithingPerks.isWeapon(stack);
             case HASTE, LONG_ARM -> isTool(stack);
             case VIGOR -> SmithingPerks.isArmor(stack);

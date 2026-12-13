@@ -28,8 +28,13 @@ public final class MockPlayers {
     private MockPlayers() {
     }
 
-    @SuppressWarnings("UnstableApiUsage")
     public static ServerPlayer join(GameTestHelper helper) {
+        return join(helper, true);
+    }
+
+    /** {@code creative} is what {@code isCreative()} answers. Iron's goes by it: casting is free when it's true. */
+    @SuppressWarnings("UnstableApiUsage")
+    public static ServerPlayer join(GameTestHelper helper, boolean creative) {
         var server = helper.getLevel().getServer();
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-mock-player"), false);
         ServerPlayer player = new ServerPlayer(server, helper.getLevel(), cookie.gameProfile(), cookie.clientInformation()) {
@@ -40,7 +45,7 @@ public final class MockPlayers {
 
             @Override
             public boolean isCreative() {
-                return true;
+                return creative;
             }
         };
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
