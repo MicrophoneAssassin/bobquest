@@ -8,6 +8,8 @@ import java.util.Set;
 import java.util.UUID;
 
 import dev.bobquest.Bobquest;
+import dev.bobquest.artifact.Artifact;
+import dev.bobquest.artifact.ArtifactHunt;
 import dev.bobquest.discovery.Place;
 import dev.bobquest.economy.Coins;
 import dev.bobquest.gear.Unique;
@@ -30,6 +32,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -210,6 +213,10 @@ public final class DungeonWarp {
             if (site.rollUnique(player.getUUID())) {
                 UniqueDrops.rollInDungeon(player, DUNGEONS.get(click.dungeon.place.structure()).uniques,
                         Coins.distanceFactor(player.serverLevel(), click.chest), player.getRandom());
+            }
+            // One search per dungeon for the whole server. It goes to whoever opened the chest.
+            if (ArtifactHunt.search(player.serverLevel(), Artifact.GRAVEKEEPERS_LANTERN, click.dungeon.place)) {
+                player.getInventory().placeItemBackInInventory(new ItemStack(Artifact.GRAVEKEEPERS_LANTERN.item()));
             }
         }
     }

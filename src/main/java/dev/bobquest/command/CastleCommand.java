@@ -14,6 +14,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 
 import dev.bobquest.Bobquest;
 import dev.bobquest.artifact.Artifact;
+import dev.bobquest.artifact.ArtifactHunt;
 import dev.bobquest.castle.Castle;
 import dev.bobquest.castle.CastleBuilds;
 import dev.bobquest.castle.CastleService;
@@ -43,6 +44,7 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
  * /bobquest castle map [player]             hand out another copy of the map
  * /bobquest castle tp                       go to its courtyard
  * /bobquest castle artifact <id> [remove]  put an artifact on its pedestal, or take it off again
+ * /bobquest castle artifact <id> next      hide it in the next place of its kind the group searches
  * /bobquest castle forget                   stop treating it as the castle (the blocks stay), so another can be placed
  */
 @EventBusSubscriber(modid = Bobquest.MODID)
@@ -56,6 +58,8 @@ public final class CastleCommand {
     private static final DynamicCommandExceptionType DONE = new DynamicCommandExceptionType(
             wing -> Component.translatable("bobquest.command.castle.done", wing));
 
+    private static final DynamicCommandExceptionType NOT_HIDDEN = new DynamicCommandExceptionType(
+            artifact -> Component.translatable("bobquest.command.castle.artifact_not_hidden", artifact));
     private static final DynamicCommandExceptionType NO_ARTIFACT = new DynamicCommandExceptionType(
             artifact -> Component.translatable("bobquest.command.castle.no_artifact", artifact));
 
@@ -96,7 +100,8 @@ public final class CastleCommand {
                                         .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
                                                 Arrays.stream(Artifact.values()).map(Artifact::id), builder))
                                         .executes(ctx -> artifact(ctx, true))
-                                        .then(Commands.literal("remove").executes(ctx -> artifact(ctx, false)))))
+                                        .then(Commands.literal("remove").executes(ctx -> artifact(ctx, false)))
+                                        .then(Commands.literal("next").executes(CastleCommand::artifactNext))))
                         .then(Commands.literal("forget").executes(ctx -> forget(ctx.getSource())))));
     }
 
@@ -196,14 +201,31 @@ public final class CastleCommand {
         return 1;
     }
 
-    private static int artifact(CommandContext<CommandSourceStack> ctx, boolean there) throws CommandSyntaxException {
-        CommandSourceStack source = ctx.getSource();
-        castle(source);
+    private static Artifact artifact(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         String id = StringArgumentType.getString(ctx, "artifact");
         Artifact artifact = Artifact.byId(id);
         if (artifact == null) {
             throw NO_ARTIFACT.create(id);
         }
+        return artifact;
+    }
+
+    private static int artifactNext(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        CommandSourceStack source = ctx.getSource();
+        Castle castle = castle(source);
+        Artifact artifact = artifact(ctx);
+        if (!artifact.hidden() || castle.has(artifact)) {
+            throw NOT_HIDDEN.create(artifact.displayName());
+        }
+        ArtifactHunt.get(source.getServer()).makeSure(artifact);
+        source.sendSuccess(() -> Component.translatable("bobquest.command.castle.artifact_next", artifact.displayName()), true);
+        return 1;
+    }
+
+    private static int artifact(CommandContext<CommandSourceStack> ctx, boolean there) throws CommandSyntaxException {
+        CommandSourceStack source = ctx.getSource();
+        castle(source);
+        Artifact artifact = artifact(ctx);
         CastleService.setArtifact(source.getServer(), artifact, there ? source.getTextName() : null, List.of());
         source.sendSuccess(() -> Component.translatable(there ? "bobquest.command.castle.artifact" : "bobquest.command.castle.artifact_removed",
                 artifact.displayName()), true);

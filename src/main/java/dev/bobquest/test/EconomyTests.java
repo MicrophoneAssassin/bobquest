@@ -167,7 +167,7 @@ public class EconomyTests {
     }
 
     /** Kills a zombie with a forced coin roll and returns the copper value of coins it dropped. */
-    private static int killZombie(GameTestHelper helper, boolean fromSpawner) {
+    static int killZombie(GameTestHelper helper, boolean fromSpawner) {
         ServerPlayer player = player(helper);
         Zombie zombie = helper.spawn(EntityType.ZOMBIE, SPOT);
         if (fromSpawner) {

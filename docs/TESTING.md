@@ -112,6 +112,10 @@ Wands and staffs (`/bobquest kit wands`, and `/give @s irons_spellbooks:graybear
 - [ ] Changing furniture looks right
 - [ ] Artifacts: an older world gets six pedestals in front of the Great Hall, and using one shows its riddle
 - [ ] `/give @s bobquest:drowned_bell`, then use it on its pedestal (the one with green prismarine set into it): the statue rises and everyone is told
+- [ ] `/bobquest castle artifact bandit_kings_crown next`, then kill a bandit camp's leader (`/locate structure bobquest:bandit_camp`): they drop the crown, and it glows on the ground
+- [ ] Carry it home: waystones refuse you. Drop it, then use its pedestal: it says where it lies
+- [ ] The same with `gravekeepers_lantern` and a main chest in a YUNG's dungeon
+- [ ] With the lantern's statue up, die with a blessing: you still have it. With the crown's, mobs drop more coins
 - [ ] `/bobquest castle artifact <name>` for the rest: each statue looks like what it is, and they suit the courtyard
 
 ## 8. Together on the server

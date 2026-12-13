@@ -712,14 +712,14 @@ public class CastleTests {
         });
     }
 
-    private static Castle build(GameTestHelper helper, Direction front) {
+    static Castle build(GameTestHelper helper, Direction front) {
         ServerLevel level = helper.getLevel();
         // Load the chunk first: an unloaded one says its ground is at the bottom of the world.
         int y = level.getChunk(new BlockPos(FAR + 200, 0, FAR + 200)).getHeight(Heightmap.Types.WORLD_SURFACE, FAR + 200, FAR + 200) + 1;
         return CastleService.build(level, new BlockPos(FAR, y, FAR), front);
     }
 
-    private static void done(GameTestHelper helper) {
+    static void done(GameTestHelper helper) {
         CastleService.setStage(helper.getLevel().getServer(), CastleWing.GATEHOUSE, 0);
         Castle.get(helper.getLevel().getServer()).clear();
         helper.succeed();

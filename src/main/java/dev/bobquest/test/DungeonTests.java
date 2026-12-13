@@ -3,6 +3,9 @@ package dev.bobquest.test;
 import java.util.Set;
 
 import dev.bobquest.Bobquest;
+import dev.bobquest.artifact.Artifact;
+import dev.bobquest.artifact.ArtifactCarrying;
+import dev.bobquest.artifact.ArtifactHunt;
 import dev.bobquest.dungeon.DungeonData;
 import dev.bobquest.dungeon.DungeonWarp;
 import dev.bobquest.gear.Unique;
@@ -186,6 +189,26 @@ public class DungeonTests {
             }
         });
         helper.succeed();
+    }
+
+    /** The whole server searches a dungeon for the lantern once, whoever opens the chest. */
+    @GameTest(template = "empty_camp", batch = "dungeonArtifact", timeoutTicks = 400)
+    public static void aMainChestMayHoldTheLantern(GameTestHelper helper) {
+        ArtifactHunt hunt = ArtifactHunt.get(helper.getLevel().getServer());
+        CastleTests.build(helper, Direction.NORTH);
+        inDungeon(helper, (d, player) -> {
+            hunt.makeSure(Artifact.GRAVEKEEPERS_LANTERN);
+            d.walkIn(player);
+            d.open(player, OTHER);
+            helper.assertFalse(ArtifactCarrying.carries(player, Artifact.GRAVEKEEPERS_LANTERN), "not in a side chest");
+            d.open(player, MAIN);
+            helper.assertTrue(ArtifactCarrying.carries(player, Artifact.GRAVEKEEPERS_LANTERN), "in the main chest");
+            player.getInventory().clearContent();
+            d.open(player, MAIN);
+            helper.assertFalse(ArtifactCarrying.carries(player, Artifact.GRAVEKEEPERS_LANTERN), "only one");
+        });
+        hunt.reset(Artifact.GRAVEKEEPERS_LANTERN);
+        CastleTests.done(helper);
     }
 
     private static int uniques(ServerPlayer player) {

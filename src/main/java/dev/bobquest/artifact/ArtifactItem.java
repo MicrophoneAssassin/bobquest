@@ -22,9 +22,18 @@ public class ArtifactItem extends Item {
         return artifact;
     }
 
+    /** Not in shulker boxes or bundles, where nobody would notice that it's carried. */
+    @Override
+    public boolean canFitInsideContainerItems() {
+        return false;
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("item.bobquest." + artifact.id() + ".desc").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         tooltip.add(Component.translatable("bobquest.artifact.belongs").withStyle(ChatFormatting.GRAY));
+        if (artifact.hidden()) {
+            tooltip.add(artifact.bonus());
+        }
     }
 }

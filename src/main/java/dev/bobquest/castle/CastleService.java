@@ -6,6 +6,7 @@ import java.util.Map;
 
 import dev.bobquest.Bobquest;
 import dev.bobquest.artifact.Artifact;
+import dev.bobquest.artifact.ArtifactHunt;
 import dev.bobquest.discovery.Discovery;
 import dev.bobquest.discovery.Place;
 import dev.bobquest.economy.Coins;
@@ -391,6 +392,9 @@ public final class CastleService {
         setArtifact(player.server, wanted, player.getGameProfile().getName(), with);
         broadcast(player.server, Component.translatable("bobquest.artifact.placed", player.getDisplayName(), wanted.displayName(),
                 castle.artifactCount(), Artifact.values().length).withStyle(ChatFormatting.YELLOW));
+        if (wanted.hidden()) {
+            broadcast(player.server, wanted.bonus());
+        }
         ServerLevel level = player.serverLevel();
         level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.0f, 0.9f);
         level.playSound(null, pos, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 1.0f, 1.0f);
@@ -403,11 +407,12 @@ public final class CastleService {
         Castle castle = Castle.get(server);
         ServerLevel level = server.overworld();
         castle.setArtifact(artifact, by == null ? null : new Castle.Brought(by, List.copyOf(with), level.getDayTime() / 24000 + 1));
+        ArtifactHunt.get(server).reset(artifact);
         place(level, castle, CastleStatues.statue(artifact, by != null));
         clearOut(level, castle);
     }
 
-    /** Tells a player the riddle on an empty pedestal, or who brought the artifact on a full one. */
+    /** Tells a player what an empty pedestal says ({@link ArtifactHunt#inscription}), or who brought the artifact on a full one. */
     public static void readPedestal(ServerPlayer player, BlockPos pos, Artifact artifact) {
         Castle castle = Castle.get(player.server);
         if (!isPedestal(player, castle, pos, artifact)) {
@@ -415,12 +420,17 @@ public final class CastleService {
         }
         Castle.Brought brought = castle.brought(artifact);
         if (brought == null) {
-            player.sendSystemMessage(Component.translatable("bobquest.artifact.empty", artifact.riddle()));
-        } else if (brought.with().isEmpty()) {
+            player.sendSystemMessage(ArtifactHunt.get(player.server).inscription(artifact));
+            return;
+        }
+        if (brought.with().isEmpty()) {
             player.sendSystemMessage(Component.translatable("bobquest.artifact.plaque", artifact.displayName(), brought.by(), brought.day()));
         } else {
             player.sendSystemMessage(Component.translatable("bobquest.artifact.plaque_with", artifact.displayName(), brought.by(),
                     brought.day(), String.join(", ", brought.with())));
+        }
+        if (artifact.hidden()) {
+            player.sendSystemMessage(artifact.bonus());
         }
     }
 

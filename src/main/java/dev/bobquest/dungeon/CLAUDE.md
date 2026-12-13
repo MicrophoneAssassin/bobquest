@@ -14,6 +14,8 @@ The quick way out of YUNG's Better Dungeons (optional mod): where each player wa
 - The landing spot is checked again at the trip and moved up to 6 blocks if it isn't safe any more.
 - A chest counts only when it opens (click and `PlayerContainerEvent.Open` in the same tick). Breaking it doesn't count.
 
+- The first main chest anyone opens in a dungeon is also the server's one search for the Gravekeeper's Lantern there (`artifact/ArtifactHunt`). Carrying it doesn't block the trip to the entrance, only fast travel.
+
 ## YUNG's main chests (read from the files on its `1.21` branch, 2026-12-11; not played)
 
 - Zombie dungeon: `special`, two chests in one special room; at most one per dungeon, and not guaranteed.

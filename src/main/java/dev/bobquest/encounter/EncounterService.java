@@ -9,6 +9,8 @@ import java.util.Objects;
 import java.util.UUID;
 
 import dev.bobquest.Bobquest;
+import dev.bobquest.artifact.Artifact;
+import dev.bobquest.artifact.ArtifactHunt;
 import dev.bobquest.discovery.Place;
 import dev.bobquest.economy.Coins;
 import dev.bobquest.gear.UniqueDrops;
@@ -50,6 +52,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.Unbreakable;
@@ -358,7 +361,19 @@ public final class EncounterService {
             Site site = EncounterData.get(level.getServer()).ledBy(event.getEntity().getUUID());
             if (site != null) {
                 clear(level, site);
+                dropArtifact(level, site, event.getEntity());
             }
+        }
+    }
+
+    /** The leader may have carried an artifact, which now lies where they fell. */
+    private static void dropArtifact(ServerLevel level, Site site, Entity leader) {
+        Encounter encounter = Encounters.get(site.encounter);
+        Artifact artifact = encounter == null ? null : encounter.artifact().orElse(null);
+        if (artifact != null && ArtifactHunt.search(level, artifact, site.place)) {
+            ItemEntity item = new ItemEntity(level, leader.getX(), leader.getY() + 0.5, leader.getZ(), new ItemStack(artifact.item()));
+            item.setDefaultPickUpDelay();
+            level.addFreshEntity(item);
         }
     }
 

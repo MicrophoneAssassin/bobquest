@@ -5,18 +5,26 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 
+import dev.bobquest.artifact.ArtifactPerks;
 import dev.bobquest.castle.CastlePerks;
 import dev.bobquest.Bobquest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
@@ -44,6 +52,9 @@ public final class Blessings {
 
     /** Which blessing a player was given last, in their own saved data. */
     private static final String LATEST = "bobquest.latest_blessing";
+
+    /** The blessings a dead player gets back when they respawn. */
+    private static final String KEPT = "bobquest.kept_blessings";
 
     private Blessings() {
     }
@@ -89,6 +100,33 @@ public final class Blessings {
         player.getPersistentData().putString(LATEST, blessing.id());
         player.addEffect(new MobEffectInstance(blessing.effect(), MobEffectInstance.INFINITE_DURATION, 0, true, false, true));
         return true;
+    }
+
+    /** Blessings end with death, unless the Gravekeeper's Lantern stands at the castle. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    static void onDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && ArtifactPerks.keepsBlessings(player.server)) {
+            String latest = player.getPersistentData().getString(LATEST);
+            ListTag kept = new ListTag();
+            // Oldest first, so that they come back in the order they were given.
+            all(player).stream().sorted(Comparator.comparing(b -> b.id().equals(latest))).forEach(b -> kept.add(StringTag.valueOf(b.id())));
+            // Only this part of a player's data outlasts death.
+            CompoundTag lasting = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+            lasting.put(KEPT, kept);
+            player.getPersistentData().put(Player.PERSISTED_NBT_TAG, lasting);
+        }
+    }
+
+    @SubscribeEvent
+    static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            CompoundTag lasting = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+            List<String> kept = lasting.getList(KEPT, Tag.TAG_STRING).stream().map(Tag::getAsString).toList();
+            lasting.remove(KEPT);
+            for (String id : kept) {
+                Arrays.stream(Blessing.values()).filter(b -> b.id().equals(id)).forEach(b -> bless(player, b));
+            }
+        }
     }
 
     /** What a shrine says above the hotbar when a player prays at it. Keep it short: that line never wraps. */

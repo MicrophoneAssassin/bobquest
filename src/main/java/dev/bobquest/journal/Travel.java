@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import dev.bobquest.artifact.ArtifactCarrying;
 import dev.bobquest.castle.Castle;
 import dev.bobquest.castle.CastleBuilds;
 import dev.bobquest.castle.CastleWing;
@@ -26,6 +27,7 @@ import net.minecraft.world.level.Level;
  * Fast travel between travel points (the tavern's waystone, placed waystones, and level 3+ town
  * charters). Trips are free and go from the point you stand at to any point you know: one you've
  * visited on foot, one a party member has visited, or the tavern's or castle's, which everyone knows.
+ * Nobody travels while carrying an artifact.
  */
 public final class Travel {
     /** How close to a point you must stand to travel from it. */
@@ -139,6 +141,9 @@ public final class Travel {
             return false;
         }
         if (to == null || to.key().equals(from.key()) || !knows(player.server, player.getUUID(), to)) {
+            return false;
+        }
+        if (ArtifactCarrying.refuseTravel(player)) {
             return false;
         }
         ServerLevel level = player.server.getLevel(to.dimension());
