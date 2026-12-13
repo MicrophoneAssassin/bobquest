@@ -88,6 +88,15 @@ Spells come from [Iron's Spells 'n Spellbooks](https://modrinth.com/mod/irons-sp
 
 Everyone starts with a **Mage's Pack**: a staff, and a spellbook (already worn) with Firebolt, Icicle and Heal in it and room for two more spells. Each player gets one the first time they log in, also in worlds from before this; the `starterMagic` config option turns it off.
 
+What Bobquest changes:
+
+- Party members' harmful spells don't hurt, push or curse each other. Healing circles work on everyone.
+- Iron's places count as discoveries. Their chests get Bobquest coins, gear qualities and extra loot; their barrels, which are mostly bookshelves, don't.
+- Scrolls and other magic finds also turn up in Bobquest's ruins, bandit camps, alchemists' houses and stashes, and in the extra loot of dangerous places.
+- Spells don't train Blades, Axes or Archery or set off those skills' perks, whatever you hold. They train two skills of their own, Sorcery (damage) and Mending (healing, protection and summons). Anyone can cast from the start; no level is needed.
+- Digging spells can't change the castle, and give no Mining XP or perks, whatever you hold.
+- Fighting a creature that a player summoned gives no XP.
+
 ### Wands
 
 A wand casts its one spell when you right-click with it, in either hand, with no spellbook or spell wheel.
@@ -99,15 +108,6 @@ A wand casts its one spell when you right-click with it, in either hand, with no
 | Healing Wand | Heal, on yourself | Glistering melon slice |
 
 Craft one from a stick (bottom left), Arcane Essence (middle), that item (top right) and two gold ingots (top middle and middle right), or find one in a stash or as the extra find in a dangerous place's chest. Spells cost their usual mana and share their cooldown with the same spell in your book. A plain wand has 80% of a spellbook's power, a Fine one 90%, Superior 100% and Legendary 110%, the same as the starting staff. Wands last 250 casts (more with better quality, the Reinforced perk or Unbreaking) and are mended on an anvil with Arcane Essence. They have their own found bonuses, Thrift and Quickening ([found gear](#found-gear)).
-
-What Bobquest changes:
-
-- Party members' harmful spells don't hurt, push or curse each other. Healing circles work on everyone.
-- Iron's places count as discoveries. Their chests get Bobquest coins, gear qualities and extra loot; their barrels, which are mostly bookshelves, don't.
-- Scrolls and other magic finds also turn up in Bobquest's ruins, bandit camps, alchemists' houses and stashes, and in the extra loot of dangerous places.
-- Spells don't train Blades, Axes or Archery or set off those skills' perks, whatever you hold. They train two skills of their own, Sorcery (damage) and Mending (healing, protection and summons). Anyone can cast from the start; no level is needed.
-- Digging spells can't change the castle, and give no Mining XP or perks, whatever you hold.
-- Fighting a creature that a player summoned gives no XP.
 
 ## Parties
 
