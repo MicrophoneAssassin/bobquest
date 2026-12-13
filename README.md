@@ -10,6 +10,8 @@ Design plan: https://claude.ai/artifact/EJcJthC91JSrahH1BfvGC3
 
 ## Setup for development
 
+Want to help build it? [CONTRIBUTING.md](CONTRIBUTING.md) explains forking, working with an AI agent and sending changes back.
+
 - Java 21 (Temurin)
 - Mod id `bobquest`, package `dev.bobquest`
 
