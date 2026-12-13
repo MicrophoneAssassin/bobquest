@@ -5,6 +5,7 @@ import dev.bobquest.discovery.Place;
 import dev.bobquest.journal.TravelPoint;
 import dev.bobquest.network.JournalStatePayload;
 import journeymap.api.v2.client.IClientAPI;
+import journeymap.api.v2.client.display.DisplayType;
 import journeymap.api.v2.client.display.MarkerOverlay;
 import journeymap.api.v2.client.model.MapImage;
 import net.minecraft.core.BlockPos;
@@ -30,7 +31,7 @@ public final class JourneyMapMarkers {
             return;
         }
         try {
-            jm.removeAll(Bobquest.MODID);
+            jm.removeAll(Bobquest.MODID, DisplayType.Marker); // the regions stay
             for (JournalStatePayload.PlaceEntry p : state.places()) {
                 show(jm, "place/" + p.structure() + "/" + p.x() + "/" + p.z(), p.dimension(), new BlockPos(p.x(), 64, p.z()),
                         p.structure().equals(dev.bobquest.castle.CastleService.PLACE) ? "red_banner" : "target_point", Place.name(p.structure()).getString());

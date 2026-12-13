@@ -101,6 +101,9 @@ Regions and danger (after 0.1.2):
 - [ ] `/bobquest region` agrees with the message, and says danger 4 in the deep dark
 - [ ] Danger goes up at a good pace: 2 about 1000 blocks from spawn, 4 about 3000. The Nether starts at 2 and the End at 3
 - [ ] A guarded place at danger 3 or 4 is clearly harder than one near spawn, and worth it
+- [ ] JourneyMap (M) shows the regions: white borders, shading by danger, and names that are easy to read. The terrain, places and towns are still clear underneath
+- [ ] The borders on the map are where the message above the hotbar appears (it waits until you're a few steps past one)
+- [ ] The Nether and the End have their own regions on the map, and after a long trip new ones appear ahead of you
 
 ## 6. Towns, journal and travel
 

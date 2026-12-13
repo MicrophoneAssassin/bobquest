@@ -1,5 +1,8 @@
 package dev.bobquest.region;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import dev.bobquest.Config;
 import dev.bobquest.registry.ModDataMaps;
 import net.minecraft.core.BlockPos;
@@ -36,8 +39,73 @@ public final class Regions {
         if (start == null) {
             return null;
         }
+        return graded(level, nearest(level, pos, start), start);
+    }
+
+    /** The regions up to this many squares ({@link #SIZE}) away from a spot in each direction; none in a dimension without regions. */
+    public static List<Region> around(ServerLevel level, BlockPos pos, int squares) {
+        Integer start = level.dimensionTypeRegistration().getData(ModDataMaps.DIMENSION_DANGER);
+        if (start == null) {
+            return List.of();
+        }
+        int cellX = Math.floorDiv(pos.getX(), SIZE);
+        int cellZ = Math.floorDiv(pos.getZ(), SIZE);
+        List<Region> regions = new ArrayList<>();
+        for (int x = cellX - squares; x <= cellX + squares; x++) {
+            for (int z = cellZ - squares; z <= cellZ + squares; z++) {
+                regions.add(graded(level, cell(level, x, z, start), start));
+            }
+        }
+        return regions;
+    }
+
+    /** The corners of a region's border, counterclockwise on a map with north up, at height 0. */
+    public static List<BlockPos> outline(ServerLevel level, Region region) {
+        // Start with the squares the region can reach, then cut off everything that is closer to another center.
+        double west = (region.cellX() - 1) * SIZE;
+        double east = (region.cellX() + 2) * SIZE;
+        double north = (region.cellZ() - 1) * SIZE;
+        double south = (region.cellZ() + 2) * SIZE;
+        List<Corner> corners = List.of(new Corner(west, south), new Corner(east, south), new Corner(east, north), new Corner(west, north));
+        for (int x = region.cellX() - 2; x <= region.cellX() + 2; x++) {
+            for (int z = region.cellZ() - 2; z <= region.cellZ() + 2; z++) {
+                if (x != region.cellX() || z != region.cellZ()) {
+                    corners = cut(corners, region, cell(level, x, z, 1));
+                }
+            }
+        }
+        return corners.stream().map(c -> new BlockPos((int) Math.round(c.x()), 0, (int) Math.round(c.z()))).distinct().toList();
+    }
+
+    private record Corner(double x, double z) {
+    }
+
+    /** The part of a shape that is closer to one region's center than to the other's. */
+    private static List<Corner> cut(List<Corner> corners, Region region, Region other) {
+        double dx = other.centerX() - region.centerX();
+        double dz = other.centerZ() - region.centerZ();
+        double half = (dx * (other.centerX() + region.centerX()) + dz * (other.centerZ() + region.centerZ())) / 2;
+        List<Corner> kept = new ArrayList<>();
+        for (int i = 0; i < corners.size(); i++) {
+            Corner a = corners.get(i);
+            Corner b = corners.get((i + 1) % corners.size());
+            // Above 0 is past the line halfway between the two centers.
+            double pastA = a.x() * dx + a.z() * dz - half;
+            double pastB = b.x() * dx + b.z() * dz - half;
+            if (pastA <= 0) {
+                kept.add(a);
+            }
+            if (pastA < 0 && pastB > 0 || pastA > 0 && pastB < 0) {
+                double t = pastA / (pastA - pastB);
+                kept.add(new Corner(a.x() + (b.x() - a.x()) * t, a.z() + (b.z() - a.z()) * t));
+            }
+        }
+        return kept;
+    }
+
+    /** The region with its danger worked out from its distance. */
+    private static Region graded(ServerLevel level, Region region, int start) {
         BlockPos middle = middle(level);
-        Region region = nearest(level, pos, start);
         Region home = nearest(level, middle, start);
         boolean isHome = region.cellX() == home.cellX() && region.cellZ() == home.cellZ();
         int steps = isHome ? 0 : (int) (region.distance(middle) / Config.DANGER_DISTANCE_STEP.get());

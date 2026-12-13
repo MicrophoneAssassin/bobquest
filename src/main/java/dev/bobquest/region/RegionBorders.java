@@ -55,12 +55,15 @@ public final class RegionBorders {
 
     /** A danger level as text, colored from calm to deadly. */
     public static MutableComponent danger(int danger) {
-        ChatFormatting color = switch (danger) {
+        return Component.translatable("bobquest.region.danger", danger).withStyle(color(danger));
+    }
+
+    public static ChatFormatting color(int danger) {
+        return switch (danger) {
             case 1 -> ChatFormatting.GREEN;
             case 2 -> ChatFormatting.YELLOW;
             case 3 -> ChatFormatting.RED;
             default -> ChatFormatting.DARK_RED;
         };
-        return Component.translatable("bobquest.region.danger", danger).withStyle(color);
     }
 }

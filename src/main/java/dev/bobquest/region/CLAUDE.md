@@ -5,6 +5,7 @@ Named regions and their danger levels (1 to `dangerMax`, 4). Anything that shoul
 - `Regions`: the lookup. The world is cut into squares of `SIZE` (800) blocks, each with one center at a seeded spot; a region is everywhere nearest to one center, so its border is made of straight lines. Nothing is saved or cached, and unexplored land works too. `at` is null in dimensions without regions.
 - `Region`: center and the region's own danger. `RegionNames`: a first word plus a word that suits the biome at the center. Names are plain text, the same in every language.
 - `RegionBorders`: the message above the hotbar on entering. `/bobquest region` (`command/RegionCommand`) shows the region and the danger where you stand.
+- `RegionMap`: sends each player the regions around them (`network/RegionMapPayload`, `REACH` 5 squares each way) on joining, in a new dimension and after moving 2 squares, since clients don't know the seed. `Regions.outline` works out a border's corners by cutting a square with the line halfway to each nearby center. `journal/compat/JourneyMapRegions` draws them and keeps them until logout.
 
 ## Danger
 

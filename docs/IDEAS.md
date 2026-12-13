@@ -78,7 +78,7 @@ The original brainstorm list. "Fits with" is an expansion above that could inclu
 | Shared server history | Announcements of milestones a party or the whole server reached together. Built | Easy | |
 | Skill books and trainers | Books in dungeons grant a level; NPC trainers sell levels up to a cap | Easy | Lads on the Town |
 | Legendary resets | Reset a maxed skill for a permanent bonus or cosmetic | Easy | Macaroni Time |
-| Regions with danger levels | Named regions that get more dangerous further from spawn, shown on the map. Built, except for the map | Easy | |
+| Regions with danger levels | Named regions that get more dangerous further from spawn, shown on the map. Built | Easy | |
 | Accessory and hat slots | Rings, charms, belts and hats of our own, worn on the Curios screen | Easy to medium | Top Gear, Macaroni Time |
 | Journal pins and notes | Two more journal tabs: your own map pins, and notes | Easy | |
 | Learning by breaking down items | Take apart enchanted gear to learn its enchantment | Easy to medium | Top Gear |

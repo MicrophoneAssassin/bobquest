@@ -12,7 +12,7 @@ How the order was picked:
 | Done | Step | What it gives us | Needs |
 | :---: | --- | --- | --- |
 | ⬜ | [1. Modpack and world](#1-modpack-and-world) | A settled set of mods and a world worth keeping | |
-| ⬜ | [2. Events and danger levels](#2-events-and-danger-levels) | Two small systems nearly everything else uses | |
+| ✅ | [2. Events and danger levels](#2-events-and-danger-levels) | Two small systems nearly everything else uses | |
 | ⬜ | [3. Mobs and refilling dungeons](#3-mobs-and-refilling-dungeons) | More to fight, and reasons to go back | Steps 1 and 2 |
 | ⬜ | [4. Quests](#4-quests) | Jobs, bounties and rewards | Step 2; better after step 3 |
 | ⬜ | [5. Townspeople](#5-townspeople) | Trainers, shopkeepers, quest givers, guards | Step 4 for quest givers |
@@ -34,7 +34,7 @@ How both should work was decided on 2026-12-13.
 
 - [x] **Events and server history** (built 2026-12-13, not seen in-game yet). One shared signal for things like "place discovered", "place cleared", "leader killed" and "town leveled up". Quests, guilds and seasons will listen to it. The first use is announcing milestones that a party or the whole server reached together. No plaques for who cleared a place first: the server works together, it doesn't compete. A place can be cleared more than once, which refilling dungeons and quests need. A place counts as cleared when its leader dies, or when the first main chest of a big dungeon is opened. The milestones are listed in the [README](../README.md#milestones).
 - [x] **Danger levels** (built 2026-12-13, not seen in-game yet). Named regions, made from the world's seed, replace the old coin setting. A region's danger goes up with its distance from spawn, and some biomes and dimensions set their own; the numbers are in the [README](../README.md#regions-and-danger). Coins, loot and the guards of guarded places read it, and quests can once they exist. Ordinary mobs don't get stronger yet; that's the balancing in step 3.
-- [ ] **Regions on the map.** JourneyMap shows each region's border, name and danger (as shading). It can: the version of its plugin tools we already build with draws outlined, shaded and labeled areas.
+- [x] **Regions on the map** (built 2026-12-13, not seen in-game yet). JourneyMap shows each region's border, name and danger (as shading), also for land nobody has explored yet. Details are in the [README](../README.md#regions-and-danger).
 
 Still open: whether the first picks for the distances, and for which biomes and dimensions set their own danger, feel right.
 

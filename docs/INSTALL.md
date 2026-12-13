@@ -84,7 +84,7 @@ Versions for other Minecraft releases won't work, so use the links below: they g
 
 | Download | File | Adds |
 |---|---|---|
-| [JourneyMap 6.0.11](https://modrinth.com/mod/journeymap/version/qolm27Hq) | `journeymap-neoforge-1.21.1-6.0.11.jar` | An in-game map (M) with your discovered places, towns and waystones |
+| [JourneyMap 6.0.11](https://modrinth.com/mod/journeymap/version/qolm27Hq) | `journeymap-neoforge-1.21.1-6.0.11.jar` | An in-game map (M) with your discovered places, towns, waystones and the regions |
 | [squaremap 1.3.2](https://modrinth.com/plugin/squaremap/version/z5esjXfR) | `squaremap-neoforge-mc1.21.1-1.3.2.jar` | A web map of the server |
 
 ## Who needs what

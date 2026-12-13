@@ -1,18 +1,23 @@
 package dev.bobquest.test;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import dev.bobquest.Bobquest;
 import dev.bobquest.Config;
+import dev.bobquest.network.RegionMapPayload;
 import dev.bobquest.region.Region;
 import dev.bobquest.region.RegionBorders;
+import dev.bobquest.region.RegionMap;
 import dev.bobquest.region.Regions;
 import dev.bobquest.registry.ModDataMaps;
+import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -107,6 +112,56 @@ public class RegionTests {
         helper.assertFalse(RegionBorders.crossed(west, east, border.east(5)), "nor do a few steps over the border");
         helper.assertTrue(RegionBorders.crossed(west, east, border.east(20)), "well past it does");
         helper.assertTrue(RegionBorders.crossed(new Region(Level.NETHER, 0, 0, 0, 0, 2), west, BlockPos.ZERO), "another dimension does");
+        helper.succeed();
+    }
+
+    /** What the map draws: every spot is inside its own region's border and outside the others'. */
+    @GameTest(template = "empty")
+    public static void outlinesMatchTheRegions(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        RandomSource random = RandomSource.create(12);
+        int checked = 0;
+        for (int i = 0; i < 200; i++) {
+            BlockPos pos = new BlockPos(random.nextInt(20_000) - 10_000, 0, random.nextInt(20_000) - 10_000);
+            Region own = Regions.at(level, pos);
+            for (Region region : Regions.around(level, pos, 1)) {
+                double inside = inside(Regions.outline(level, region), pos);
+                if (Math.abs(inside) > 2) { // corners are whole blocks, so skip spots right on a border
+                    helper.assertValueEqual(inside > 0, region.equals(own), pos + " inside the border of " + region);
+                    checked++;
+                }
+            }
+        }
+        helper.assertTrue(checked > 1500, "most spots were checked, got " + checked);
+        helper.succeed();
+    }
+
+    /** Blocks to the nearest side of a counterclockwise outline, below 0 outside it. */
+    private static double inside(List<BlockPos> outline, BlockPos pos) {
+        double least = Double.MAX_VALUE;
+        for (int i = 0; i < outline.size(); i++) {
+            BlockPos a = outline.get(i);
+            BlockPos b = outline.get((i + 1) % outline.size());
+            double dx = b.getX() - a.getX();
+            double dz = b.getZ() - a.getZ();
+            least = Math.min(least, (dz * (pos.getX() - a.getX()) - dx * (pos.getZ() - a.getZ())) / Math.hypot(dx, dz));
+        }
+        return least;
+    }
+
+    @GameTest(template = "empty")
+    public static void mapGetsTheRegionsAround(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = new BlockPos(-3000, 64, 1700);
+        RegionMapPayload sent = RegionMapPayload.around(level, pos);
+        int across = 2 * RegionMap.REACH + 1;
+        helper.assertValueEqual(sent.regions().size(), across * across, "regions sent");
+        Region here = Regions.at(level, pos);
+        helper.assertTrue(sent.regions().stream().anyMatch(e -> e.cellX() == here.cellX() && e.cellZ() == here.cellZ()
+                && e.danger() == here.danger() && e.name().equals(Regions.name(level, here))), "the region at the spot, with its name and danger");
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        RegionMapPayload.STREAM_CODEC.encode(buf, sent);
+        helper.assertValueEqual(RegionMapPayload.STREAM_CODEC.decode(buf), sent, "the regions after the trip to the client");
         helper.succeed();
     }
 }
