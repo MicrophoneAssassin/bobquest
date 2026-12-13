@@ -6,7 +6,7 @@ Version 0.1.0 doesn't need the magic mods. Already have it? Go to [Updating from
 
 ## The easy way: the modpack
 
-The modpack sets up NeoForge, Bobquest, the magic mods, all the exploration mods on this page, the mob mods, Modern Minecarts, the horse, cart, ship, furniture and cosmetic armor mods and JourneyMap for you. The 0.1.1 pack came before Dungeons and Taverns and Towns and Towers were added; they're in every pack after it. Modern Minecarts, the mob mods and the horse, cart, ship, furniture and cosmetic armor mods are in packs after 0.1.2.
+The modpack sets up NeoForge, Bobquest, the magic mods, all the exploration mods on this page, the mob mods, Modern Minecarts, the horse, cart, ship, furniture and cosmetic armor mods and JourneyMap for you. The 0.1.1 pack came before Dungeons and Taverns and Towns and Towers were added; they're in every pack after it. Modern Minecarts, the mob mods and the horse, cart, ship, furniture and cosmetic armor mods are in packs from 0.1.3 on.
 
 1. Install the [Modrinth App](https://modrinth.com/app) or [Prism Launcher](https://prismlauncher.org/), and sign in with your Minecraft account.
 2. Download `Bobquest-<version>.mrpack` from the [newest release](https://github.com/MicrophoneAssassin/bobquest/releases), under **Assets**. Don't unzip it.
@@ -15,7 +15,7 @@ The modpack sets up NeoForge, Bobquest, the magic mods, all the exploration mods
 
 The pack gets its own game folder, so worlds you already have don't show up in it. To bring one along, copy its folder from `saves` in the old game folder to `saves` in the new one. The same goes for updating: import the new pack, then copy your worlds over.
 
-To join a server, its Bobquest, magic mods and, with packs after 0.1.2, all the mods those added have to be the same versions as the pack's. The server itself still needs the files below; see [Running a server](#running-a-server).
+To join a server, its Bobquest, magic mods and, with packs from 0.1.3 on, all the mods those added have to be the same versions as the pack's. The server itself still needs the files below; see [Running a server](#running-a-server).
 
 Installing by hand instead? Read on.
 
@@ -53,13 +53,13 @@ Versions for other Minecraft releases won't work, so use the links below: they g
 | [Cristel Lib 3.1.7](https://modrinth.com/mod/cristel-lib/version/Sduz0AWP) | `cristellib-neoforge-1.21.1-3.1.7.jar` | Nothing by itself; Towns and Towers needs it |
 | [Cloth Config 15.0.140](https://modrinth.com/mod/cloth-config/version/izKINKFg) | `cloth-config-15.0.140-neoforge.jar` | Nothing by itself; Cristel Lib needs it |
 
-**Optional: minecart trains** (packs after 0.1.2 include it, but nobody has tried it with Bobquest in-game yet)
+**Optional: minecart trains** (packs from 0.1.3 on include it, but nobody has tried it with Bobquest in-game yet)
 
 | Download | File | Adds |
 |---|---|---|
 | [Modern Minecarts 1.3.1](https://modrinth.com/mod/modern-minecarts/version/6UOBpZOC) | `ModernMinecarts_1.3.1_NeoForge_1.21-1.21.1.jar` | Minecarts you can chain into trains, better furnace minecarts and faster rails |
 
-**Optional: more mobs** (packs after 0.1.2 include these, but nobody has tried them with Bobquest in-game yet)
+**Optional: more mobs** (packs from 0.1.3 on include these, but nobody has tried them with Bobquest in-game yet)
 
 | Download | File | Adds |
 |---|---|---|
@@ -69,7 +69,7 @@ Versions for other Minecraft releases won't work, so use the links below: they g
 | [Resourceful Lib 3.0.12](https://modrinth.com/mod/resourceful-lib/version/x99nCLTm) | `resourcefullib-neoforge-1.21-3.0.12.jar` | Nothing by itself; Variants&Ventures and Creeper Overhaul need it |
 | [Resourceful Config 3.0.11](https://modrinth.com/mod/resourceful-config/version/lSbyRD6v) | `resourcefulconfig-neoforge-1.21-3.0.11.jar` | Nothing by itself; Creeper Overhaul needs it |
 
-**Optional: horses, carts, ships, furniture and cosmetic armor** (packs after 0.1.2 include these, but nobody has tried them with Bobquest in-game yet; none of them needs another mod or changes the world)
+**Optional: horses, carts, ships, furniture and cosmetic armor** (packs from 0.1.3 on include these, but nobody has tried them with Bobquest in-game yet; none of them needs another mod or changes the world)
 
 | Download | File | Adds |
 |---|---|---|
@@ -84,7 +84,7 @@ Versions for other Minecraft releases won't work, so use the links below: they g
 
 | Download | File | Adds |
 |---|---|---|
-| [JourneyMap 6.0.11](https://modrinth.com/mod/journeymap/version/qolm27Hq) | `journeymap-neoforge-1.21.1-6.0.11.jar` | An in-game map (M) with your discovered places, towns, waystones and the regions |
+| [JourneyMap 6.0.11](https://modrinth.com/mod/journeymap/version/qolm27Hq) | `journeymap-neoforge-1.21.1-6.0.11.jar` | An in-game map (M) with your discovered places, towns, waystones, pins and the regions |
 | [squaremap 1.3.2](https://modrinth.com/plugin/squaremap/version/z5esjXfR) | `squaremap-neoforge-mc1.21.1-1.3.2.jar` | A web map of the server |
 
 ## Who needs what
@@ -114,7 +114,7 @@ Everyone on a server needs the same versions of Bobquest and the magic mods as t
 5. Put the Bobquest jar, the five magic mods and any other mods you picked in `mods`. Don't unzip them.
 6. Open the launcher, pick the **NeoForge** profile next to the Play button and press Play.
 
-To check that it worked, join a world and press **K**: the skills screen should open. From 0.1.1 on you should also have a staff, and a spellbook you're already wearing.
+To check that it worked, join a world and press **K**: the skills screen should open. You should also have a Fire Wand (a staff in 0.1.1), and a spellbook you're already wearing.
 
 ### Keys
 
@@ -134,7 +134,7 @@ To check that it worked, join a world and press **K**: the skills screen should 
 | I | Go slower with a cart, with AstikorCarts Redux |
 | X | Open or close the sail, with Small Ships |
 
-Those horse, cart and ship mods normally use keys that Bobquest and the magic mods already have. Versions after 0.1.2 move them to the keys above the first time you join a world, unless you'd picked your own.
+Those horse, cart and ship mods normally use keys that Bobquest and the magic mods already have. Version 0.1.3 and later move them to the keys above the first time you join a world, unless you'd picked your own.
 
 All of them can be changed under Options > Controls > Key Binds.
 
@@ -159,11 +159,17 @@ On a Mac the folder is `~/Library/Application Support/minecraft`, and on Linux i
 2. Delete the old Bobquest jar from `mods` and put the new one in. Two versions at once will stop the game from starting.
 3. Do the same on the server and for every player.
 
+### Updating from 0.1.2
+
+Version 0.1.3 needs no new mods, and worlds carry over: regions and danger levels show up in them by themselves. If you had changed `coinDistanceStep` or `coinDistanceMax` in `config/bobquest-common.toml`, set `dangerDistanceStep` and `dangerMax` instead.
+
+The 0.1.3 modpack has many more mods than the 0.1.2 one. On a server, add the ones marked "If the server has it" or "If the server has them" [above](#who-needs-what) before anyone joins with the new pack.
+
 ### Updating from 0.1.0
 
 Version 0.1.1 and later need the five magic mods from the **Needed** table. Put them in `mods` along with the new Bobquest jar, on the server and for every player. Without them the game stops at startup and says which mod is missing.
 
-Your world, skills and towns carry over, and everyone gets a starting staff and spellbook the next time they log in. Once you've played a world with the new version, go back to 0.1.0 only with your backup.
+Your world, skills and towns carry over, and everyone gets a starting wand and spellbook the next time they log in. Once you've played a world with the new version, go back to 0.1.0 only with your backup.
 
 New places, from Bobquest or the other mods, only show up in parts of the world nobody has visited yet.
 

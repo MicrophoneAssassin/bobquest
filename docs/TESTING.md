@@ -1,13 +1,23 @@
 # Testing checklist
 
-For version 0.1.2 (`bobquest-0.1.2.jar`). Nothing here has been seen in-game yet unless it's ticked or says so. The automated tests cover the rules; what's needed from you is how things look and feel.
+For version 0.1.3 (`bobquest-0.1.3.jar`). Nothing here has been seen in-game yet unless it's ticked or says so. The automated tests cover the rules; what's needed from you is how things look and feel.
 
 When something is off, note what you did, what happened and what you expected. A screenshot helps with anything about looks. If the game crashes, keep the newest file in `.minecraft/crash-reports`.
+
+**Short on time?** These are new in 0.1.3 and matter most:
+
+1. The whole modpack starts (sections 9 to 12). It has never been started together, so please do this first.
+2. Regions and danger (end of section 5), also on JourneyMap.
+3. Pins and notes in the journal (section 6).
+4. Milestones (sections 5, 6 and 8).
+
+After those, gear, towns, artifacts, wands and staffs from earlier versions are still waiting.
 
 ## Before you start
 
 - [ ] Everyone and the server have the same Bobquest jar and the five magic mods ([install guide](INSTALL.md))
 - [ ] Old worlds are backed up
+- [ ] With the modpack: import `Bobquest-0.1.3.mrpack` as its own instance
 - [ ] Make a **new** world with **Allow Commands** on: new places only show up in new land, and the castle and tavern are built when a world is made
 - [ ] Play in survival: skills earn no XP in creative
 
@@ -23,6 +33,8 @@ Handy commands: `/bobquest kit iron @a` (gear for everyone), `/bobquest skill se
 - [ ] Hold R to pick Firebolt, then cast it with V, and by right-clicking with the wand
 - [ ] Press Z while looking at a block: a bell, and a diamond with the block's name
 - [ ] Log out and back in: no second wand or spellbook
+- [ ] The name and danger of the region you're in show above the hotbar
+- [ ] A world from 0.1.2 opens, with its skills, towns, waystones and castle as they were
 
 ## 2. Pings (Z)
 
@@ -94,7 +106,7 @@ Wands and staffs (`/bobquest kit wands`, and `/give @s irons_spellbooks:graybear
 - [ ] With YUNG's: `/locate structure betterdungeons:zombie_dungeon`. Opening a main chest gives a link back to the entrance, and the link works
 - [ ] Chests in dungeons, towers and ocean ruins sometimes hold an extra find. Is it good enough?
 
-Regions and danger (after 0.1.2):
+Regions and danger (new in 0.1.3):
 
 - [ ] Joining a world and walking into a new region shows its name and danger above the hotbar, and walking along a border doesn't keep repeating it
 - [ ] The names suit the land. Are regions (about 800 blocks) too big, or too small?
@@ -146,7 +158,7 @@ Regions and danger (after 0.1.2):
 
 ## 9. Extra: more places
 
-Only with Dungeons and Taverns, Towns and Towers and the two mods it needs (modpacks after 0.1.1 include them), in a separate new world:
+Only with Dungeons and Taverns, Towns and Towers and the two mods it needs (modpacks from 0.1.2 on include them), in a separate new world:
 
 - [ ] The game starts with all of them in
 - [ ] Their places show a proper name when you find them
@@ -155,7 +167,7 @@ Only with Dungeons and Taverns, Towns and Towers and the two mods it needs (modp
 
 ## 10. Extra: minecart trains
 
-Only with Modern Minecarts (modpacks after 0.1.2 include it):
+Only with Modern Minecarts (modpacks from 0.1.3 on include it):
 
 - [ ] The game starts with it in
 - [ ] Sneak and right-click minecarts with a chain to link them
@@ -164,7 +176,7 @@ Only with Modern Minecarts (modpacks after 0.1.2 include it):
 
 ## 11. Extra: more mobs
 
-Only with Friends&Foes, Variants&Ventures, Creeper Overhaul and the two mods they need (modpacks after 0.1.2 include them), in a separate new world:
+Only with Friends&Foes, Variants&Ventures, Creeper Overhaul and the two mods they need (modpacks from 0.1.3 on include them), in a separate new world:
 
 - [ ] The game starts with all of them in
 - [ ] Creepers, zombies and skeletons look right for their biome, and fights don't feel harder than before
@@ -175,7 +187,7 @@ Only with Friends&Foes, Variants&Ventures, Creeper Overhaul and the two mods the
 
 ## 12. Extra: horses, carts, ships, furniture and cosmetic armor
 
-Only with AstikorCarts Redux, Horseman, Callable Horses, Small Ships, Another Furniture and Cosmetic Armor Reworked Forked (modpacks after 0.1.2 include them):
+Only with AstikorCarts Redux, Horseman, Callable Horses, Small Ships, Another Furniture and Cosmetic Armor Reworked Forked (modpacks from 0.1.3 on include them):
 
 - [ ] The game starts with all of them in
 - [ ] After joining a world, K, O, V, R and Z still do only what Bobquest and the magic mods use them for
