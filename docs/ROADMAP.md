@@ -84,7 +84,7 @@ Nothing else waits for these.
 - [ ] Shouts
 - [ ] Lockpicking and sneaking (before crime and guards, if we want both)
 - [ ] Legendary resets (after danger levels, since permanent bonuses change the balance)
-- [ ] Steam trains (*Getting Railed*): a locomotive look, smoke and a whistle for the furnace minecart, once Modern Minecarts is in the pack
+- [ ] Steam trains (*Getting Railed*): a locomotive look, smoke and a whistle for Modern Minecarts' furnace minecart
 
 **Mostly adding a mod**
 
@@ -93,7 +93,7 @@ Nothing else waits for these.
 - [ ] Card games (*Bobbywarez*)
 - [ ] Carts and horses (*Handy Horsies, and Carts Too!*)
 - [ ] Ships that sail (*Maximum Piracy*)
-- [ ] Chained minecarts and faster rails (*Getting Railed*), from [Modern Minecarts](https://modrinth.com/mod/modern-minecarts)
+- [x] Chained minecarts and faster rails (*Getting Railed*), from [Modern Minecarts](https://modrinth.com/mod/modern-minecarts) (added 2026-12-13, not tried in-game yet)
 
 ## Not planned
 

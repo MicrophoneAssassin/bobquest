@@ -135,3 +135,12 @@ Only with Dungeons and Taverns, Towns and Towers and the two mods it needs (modp
 - [ ] Their places show a proper name when you find them
 - [ ] Their villages can be claimed with a charter
 - [ ] Their chests hold coins
+
+## 10. Extra: minecart trains
+
+Only with Modern Minecarts (modpacks after 0.1.2 include it):
+
+- [ ] The game starts with it in
+- [ ] Sneak and right-click minecarts with a chain to link them
+- [ ] A furnace minecart pulls the others, also round corners and with two players riding
+- [ ] Copper rails are faster than powered rails

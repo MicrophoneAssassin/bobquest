@@ -38,6 +38,7 @@ MODS = [
     ("DZxwgj6V", "t_and_t-fabric-neoforge-1.13.11.jar", BOTH),
     ("Sduz0AWP", "cristellib-neoforge-1.21.1-3.1.7.jar", BOTH),  # Towns and Towers needs it
     ("izKINKFg", "cloth-config-15.0.140-neoforge.jar", BOTH),  # Cristel Lib needs it
+    ("6UOBpZOC", "ModernMinecarts_1.3.1_NeoForge_1.21-1.21.1.jar", BOTH),
     ("qolm27Hq", "journeymap-neoforge-1.21.1-6.0.11.jar", CLIENT_OPTIONAL),
 ]
 
