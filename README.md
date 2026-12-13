@@ -210,7 +210,7 @@ The structures that count are in the `bobquest:discoverable` structure tag: vill
 
 The world is divided into named regions, about 800 blocks across, such as "Thistle Fen". The name suits the land in the middle of the region. Each region has a **danger level** from 1 to 4. Walking into one shows its name and danger above the hotbar, and `/bobquest region` shows them again. Names and borders come from the world's seed, so existing worlds have them too.
 
-With [JourneyMap](#journal-and-travel) installed, its maps show the regions at least 4000 blocks around you, explored or not: a white border, shading from green (danger 1) through yellow and red to dark red (4), and on the full map the name and danger. Places you move away from stay on the map until you leave the server. The shading is the region's own danger; the biomes below that are more dangerous than their region aren't marked.
+With [JourneyMap](#journal-and-travel) installed, its maps show the regions a few thousand blocks around you, explored or not: a white border, shading from green (danger 1) through yellow and red to dark red (4), and on the full map the name and danger. Places you move away from stay on the map until you leave the server. The shading is the region's own danger; the biomes below that are more dangerous than their region aren't marked.
 
 | Where | Danger |
 | --- | --- |
