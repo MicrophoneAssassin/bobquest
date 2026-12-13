@@ -15,26 +15,26 @@ After those, gear, towns, artifacts, wands and staffs from earlier versions are 
 
 ## Before you start
 
-- [ ] Everyone and the server have the same Bobquest jar and the five magic mods ([install guide](INSTALL.md))
-- [ ] Old worlds are backed up
-- [ ] With the modpack: import `Bobquest-0.1.3.mrpack` as its own instance
-- [ ] Make a **new** world with **Allow Commands** on: new places only show up in new land, and the castle and tavern are built when a world is made
-- [ ] Play in survival: skills earn no XP in creative
+- [X] Everyone and the server have the same Bobquest jar and the five magic mods ([install guide](INSTALL.md))
+- [X] Old worlds are backed up
+- [X] With the modpack: import `Bobquest-0.1.3.mrpack` as its own instance
+- [X] Make a **new** world with **Allow Commands** on: new places only show up in new land, and the castle and tavern are built when a world is made
+- [X] Play in survival: skills earn no XP in creative
 
 Handy commands: `/bobquest kit test` (nearly everything at once: iron gear, spellbook, and named shulker boxes of uniques, magic, town things and coins, meals and crafting supplies; start with an empty inventory), `/bobquest kit artifacts` (all six; carrying one stops fast travel), `/bobquest kit iron @a` (gear for everyone), `/bobquest skill set <player> all 50`, `/bobquest xprate 10` (put it back with `/bobquest xprate 1`). `/bobquest spawn all` builds one of each of our places near you (camp with its guards, hamlet, homestead, watchtower, shrine) and gives links to them; `/bobquest spawn <structure>` builds one, also from other mods. It builds over whatever stands there, so use a test world. To judge how places sit on the land, use generated ones: `/locate structure` gives coordinates you can click to teleport.
 
 ## 1. Quick check (10 minutes, one player)
 
-- [ ] The game starts and the world loads
-- [ ] You start in the tavern with a Fire Wand in your pack and a spellbook already worn
-- [ ] The chat message about magic names the right keys
-- [ ] K, O and J each open their screen, and the text is easy to read
-- [ ] The skills screen fits all 14 skills, also at a large GUI Scale
-- [ ] Hold R to pick Firebolt, then cast it with V, and by right-clicking with the wand
-- [ ] Press Z while looking at a block: a bell, and a diamond with the block's name
-- [ ] Log out and back in: no second wand or spellbook
-- [ ] The name and danger of the region you're in show above the hotbar
-- [ ] A world from 0.1.2 opens, with its skills, towns, waystones and castle as they were
+- [X] The game starts and the world loads
+- [X] You start in the tavern with a Fire Wand in your pack and a spellbook already worn
+- [X] The chat message about magic names the right keys
+- [X] K, O and J each open their screen, and the text is easy to read
+- [X] The skills screen fits all 14 skills, also at a large GUI Scale
+- [X] Hold R to pick Firebolt, then cast it with V, and by right-clicking with the wand
+- [X] Press Z while looking at a block: a bell, and a diamond with the block's name
+- [X] Log out and back in: no second wand or spellbook
+- [NO] The name and danger of the region you're in show above the hotbar
+- [N/A] A world from 0.1.2 opens, with its skills, towns, waystones and castle as they were
 
 ## 2. Pings (Z)
 
@@ -46,15 +46,15 @@ Alone:
 - [ ] A hostile mob shows in red with a lower bell, and the marker follows it
 - [ ] The marker goes away when the mob dies, and otherwise after 10 seconds
 - [ ] Dropped items show their name and how many
-- [ ] You can ping through a window
-- [ ] Pinging the sky says there's nothing to ping
-- [ ] Holding Z down pings only once
+- [X] You can ping through a window
+- [X] Pinging the sky says there's nothing to ping
+- [X] Holding Z down pings only once
 
 With someone else:
 
-- [ ] You see each other's pings in the pinger's role color, with their name and the right distance
-- [ ] A ping behind you shows as a diamond at the end of the compass, and you can turn to find it
-- [ ] The bell isn't annoying after a while
+- [X] You see each other's pings in the pinger's role color, with their name and the right distance
+- [X] A ping behind you shows as a diamond at the end of the compass, and you can turn to find it
+- [X] The bell isn't annoying after a while
 
 ## 3. Magic
 
@@ -68,14 +68,14 @@ Tried on 2026-12-13: magic works great. Wands and the changes to staffs, below, 
 
 With someone else:
 
-- [ ] Your attack spells don't hurt or push party members
+- [X] Your attack spells don't hurt or push party members
 - [ ] Your healing circles heal them
 
 Wands and staffs (`/bobquest kit wands`, and `/give @s irons_spellbooks:graybeard_staff`):
 
-- [ ] Wands look good in the hand and in the inventory, and the tooltips are clear
-- [ ] Each wand casts the spells of its element on right-click, and says so when another kind is picked
-- [ ] Spells you hold or charge work from a wand too (Fire Breath, Fireball)
+- [X] Wands look good in the hand and in the inventory, and the tooltips are clear
+- [X] Each wand casts the spells of its element on right-click, and says so when another kind is picked
+- [X] Spells you hold or charge work from a wand too (Fire Breath, Fireball)
 - [ ] Wands and staffs wear by one per spell, with right-click and with V
 - [ ] Book, then wand, then staff: does each step feel worth it? Are staffs too strong?
 - [ ] Crafting a wand, and a staff from it, works. Is the staff too cheap or too dear?
