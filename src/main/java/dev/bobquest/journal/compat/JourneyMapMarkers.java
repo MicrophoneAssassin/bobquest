@@ -2,7 +2,9 @@ package dev.bobquest.journal.compat;
 
 import dev.bobquest.Bobquest;
 import dev.bobquest.discovery.Place;
+import dev.bobquest.journal.PagesData;
 import dev.bobquest.journal.TravelPoint;
+import dev.bobquest.network.JournalPagesPayload;
 import dev.bobquest.network.JournalStatePayload;
 import journeymap.api.v2.client.IClientAPI;
 import journeymap.api.v2.client.display.DisplayType;
@@ -16,8 +18,8 @@ import net.minecraft.resources.ResourceLocation;
 /**
  * Client side, only touched when JourneyMap is installed: shows the journal on JourneyMap's
  * minimap and full map as markers (places as target points, towns as green banners, known travel
- * points as light blue banners). They're overlays, not saved waypoints, and are redrawn whenever
- * the server sends a new journal.
+ * points as light blue banners, the player's pins as banners in other colors). They're overlays, not saved waypoints, and are redrawn whenever
+ * the server sends a new journal or new pins.
  */
 public final class JourneyMapMarkers {
     static volatile IClientAPI api;
@@ -43,6 +45,9 @@ public final class JourneyMapMarkers {
                 if (p.kind() != TravelPoint.Kind.TOWN && p.kind() != TravelPoint.Kind.CASTLE) {
                     show(jm, "point/" + p.key(), p.dimension(), p.pos(), "light_blue_banner", p.name());
                 }
+            }
+            for (PagesData.Pin p : JournalPagesPayload.latest.pins()) {
+                show(jm, "pin/" + p.id(), p.dimension().location(), p.pos(), p.color().getSerializedName() + "_banner", p.name());
             }
         } catch (Exception | LinkageError e) {
             Bobquest.LOGGER.warn("Couldn't show Bobquest markers on JourneyMap", e);

@@ -113,7 +113,9 @@ Regions and danger (after 0.1.2):
 - [ ] Mobs don't spawn or break things inside the border
 - [x] Set a waystone, name it, and travel between it and the tavern (waystones and the journal work, 2026-12-13)
 - [ ] A level 3 town works as a travel point
-- [ ] Filled maps show your places, towns and waystones
+- [ ] Filled maps show your places, towns, waystones and pins
+- [ ] Journal, Pins tab: pin a few spots with and without a name, change a color, delete one. The six tabs and the bottom line fit at your GUI scale
+- [ ] Journal, Notes tab: write a long note, scroll it, close the journal halfway through typing and find it saved. Typing a "j" doesn't close the journal
 - [ ] JourneyMap (M) shows the same ones
 
 ## 7. The castle

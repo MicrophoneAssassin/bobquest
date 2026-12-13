@@ -21,7 +21,8 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 /**
  * Markers on vanilla filled maps: while a player holds a map, it shows the places they've
- * discovered, every town (green banner) and the travel points they know (light blue banner).
+ * discovered, every town (green banner), the travel points they know (light blue banner) and
+ * their own pins (banners in other colors).
  * Markers are kept in the map's live data, not saved; they're refreshed once a second and
  * follow whoever holds the map. Places that have a vanilla map icon use it.
  */
@@ -63,6 +64,11 @@ public final class MapMarkers {
             for (TravelPoint p : Travel.known(player)) {
                 if (p.dimension().equals(data.dimension) && p.kind() != TravelPoint.Kind.TOWN && p.kind() != TravelPoint.Kind.CASTLE) {
                     wanted.put(PREFIX + "point/" + p.key(), new Marker(MapDecorationTypes.LIGHT_BLUE_BANNER, p.pos(), Component.literal(p.name())));
+                }
+            }
+            for (PagesData.Pin pin : Pages.data(player).pins()) {
+                if (pin.dimension().equals(data.dimension)) {
+                    wanted.put(PREFIX + "pin/" + pin.id(), new Marker(pin.color().icon(), pin.pos(), Component.literal(pin.name())));
                 }
             }
         }

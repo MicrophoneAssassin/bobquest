@@ -89,7 +89,7 @@ Nothing else waits for these.
 
 **Our own code, first** (picked 2026-12-13)
 
-- [ ] Journal pins and notes
+- [x] Journal pins and notes (built 2026-12-13, not seen in-game yet)
 - [ ] Skill books (suggested as a first task for new contributors, so check nobody has started)
 - [ ] More wands: lightning, nature, blood, ender and evocation
 - [ ] Learning by breaking down items

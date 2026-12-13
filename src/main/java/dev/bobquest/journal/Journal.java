@@ -12,7 +12,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The journal (J): discovered places, towns and travel points. The server sends each player their
+ * The journal (J): discovered places, towns, travel points, and the player's own {@link Pages}. The server sends each player their
  * journal on login and whenever it changes, so map mods on the client can show it; opening the
  * journal at a travel point lets them travel. Once a second each player learns any travel point
  * they stand by and their held maps get markers.
@@ -48,6 +48,7 @@ public final class Journal {
     @SubscribeEvent
     static void onLogIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            Pages.sync(player);
             sync(player);
         }
     }

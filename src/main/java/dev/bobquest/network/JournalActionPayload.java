@@ -41,6 +41,8 @@ public record JournalActionPayload(Action action, String text) implements Custom
         var registrar = event.registrar("1");
         registrar.playToServer(TYPE, STREAM_CODEC, JournalActionPayload::handle);
         registrar.playToClient(JournalStatePayload.TYPE, JournalStatePayload.STREAM_CODEC, JournalStatePayload::handle);
+        registrar.playToServer(JournalEditPayload.TYPE, JournalEditPayload.STREAM_CODEC, JournalEditPayload::handle);
+        registrar.playToClient(JournalPagesPayload.TYPE, JournalPagesPayload.STREAM_CODEC, JournalPagesPayload::handle);
     }
 
     private static void handle(JournalActionPayload payload, IPayloadContext context) {

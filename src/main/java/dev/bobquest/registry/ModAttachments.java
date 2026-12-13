@@ -11,6 +11,7 @@ import dev.bobquest.cooking.CookingData;
 import dev.bobquest.discovery.DiscoveryData;
 import dev.bobquest.economy.ExchangeData;
 import dev.bobquest.gear.Unique;
+import dev.bobquest.journal.PagesData;
 import dev.bobquest.skill.PlacedBlocks;
 import dev.bobquest.skill.SkillData;
 import net.neoforged.bus.api.IEventBus;
@@ -63,6 +64,13 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<DiscoveryData>> DISCOVERY = ATTACHMENTS.register("discovery",
             () -> AttachmentType.builder(DiscoveryData::new)
                     .serialize(DiscoveryData.CODEC)
+                    .copyOnDeath()
+                    .build());
+
+    /** A player's own map pins and notes. Kept on death; the client gets them in JournalPagesPayload. */
+    public static final Supplier<AttachmentType<PagesData>> PAGES = ATTACHMENTS.register("pages",
+            () -> AttachmentType.builder(PagesData::new)
+                    .serialize(PagesData.CODEC)
                     .copyOnDeath()
                     .build());
 

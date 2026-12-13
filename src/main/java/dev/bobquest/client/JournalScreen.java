@@ -3,20 +3,26 @@ package dev.bobquest.client;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Consumer;
 
 import org.lwjgl.glfw.GLFW;
 
 import dev.bobquest.castle.CastleGoal;
 import dev.bobquest.discovery.Place;
+import dev.bobquest.journal.PagesData;
+import dev.bobquest.journal.PinColor;
 import dev.bobquest.journal.TravelPoint;
 import dev.bobquest.journal.Waystones;
 import dev.bobquest.network.JournalActionPayload;
 import dev.bobquest.network.CastleStatePayload;
+import dev.bobquest.network.JournalEditPayload;
+import dev.bobquest.network.JournalPagesPayload;
 import dev.bobquest.network.JournalStatePayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -27,14 +33,15 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The journal (J). Tabs: Places (what you've discovered), Towns (every claimed town), Castle (its wings and goals) and Travel
- * (the travel points you know). Each row shows how far away it is and which way. Opened at a
+ * The journal (J). Tabs: Places (what you've discovered), Towns (every claimed town), Castle (its wings and goals), Travel
+ * (the travel points you know), Pins (spots you marked yourself) and Notes. Each row shows how far away it is and which way. Opened at a
  * waystone or a level 3 charter, the Travel tab has a Go button per point, and the owner of the
- * waystone can rename it. Rebuilds itself whenever the server sends a new journal.
+ * waystone can rename it. Rebuilds itself whenever the server sends a new journal, except while a
+ * pin or note is open for editing. That one is saved by Done, and by leaving it any other way.
  */
 public class JournalScreen extends BobquestScreen {
     public enum Tab {
-        PLACES, TOWNS, CASTLE, TRAVEL
+        PLACES, TOWNS, CASTLE, TRAVEL, PINS, NOTES
     }
 
     private static final int ROW = 16;
@@ -51,11 +58,32 @@ public class JournalScreen extends BobquestScreen {
         }
     }
 
-    /** One line of a tab: what it is, where, and (travel tab) its key. */
+    /** One line of a tab: what it is, where, and its key (travel tab) or id (pins). */
     private record Row(Component name, ResourceLocation dimension, int x, int z, String key, int color) {
     }
 
+    /** The pin or note that's open, with what has been typed so far. Id 0 is a new note. */
+    private static final class Edit {
+        final boolean note;
+        final int id;
+        final String textBefore;
+        final PinColor colorBefore;
+        String text;
+        PinColor color;
+
+        Edit(boolean note, int id, String text, PinColor color) {
+            this.note = note;
+            this.id = id;
+            this.textBefore = text;
+            this.colorBefore = color;
+            this.text = text;
+            this.color = color;
+        }
+    }
+
     private JournalStatePayload state;
+    private JournalPagesPayload pages;
+    private Edit edit;
     private Tab tab;
     private final List<Text> texts = new ArrayList<>();
     private int left;
@@ -69,6 +97,11 @@ public class JournalScreen extends BobquestScreen {
     /** The nearest point that can be travelled to, when standing by one. */
     private Button firstGo;
     private String keptRename;
+    /** The text of a new note, so that you can start typing right away. */
+    private MultiLineEditBox newNoteBox;
+    /** The name typed for the next pin, and its color. */
+    private String pinName = "";
+    private static PinColor pinColor = PinColor.YELLOW;
 
     public JournalScreen(Tab tab) {
         super(Component.translatable("bobquest.screen.journal"));
@@ -81,11 +114,28 @@ public class JournalScreen extends BobquestScreen {
         if (state.open() == JournalStatePayload.OPEN) {
             minecraft.setScreen(new JournalScreen(state.from().isEmpty() ? lastTab : Tab.TRAVEL));
         } else if (minecraft.screen instanceof JournalScreen screen) {
-            screen.keep();
-            screen.rebuildWidgets();
+            screen.refresh();
         }
         if (ModList.get().isLoaded("journeymap")) {
             dev.bobquest.journal.compat.JourneyMapMarkers.refresh(state);
+        }
+    }
+
+    /** Called on the client whenever the server sends the player's pins and notes. */
+    public static void pagesReceived() {
+        if (Minecraft.getInstance().screen instanceof JournalScreen screen) {
+            screen.refresh();
+        }
+        if (ModList.get().isLoaded("journeymap")) {
+            dev.bobquest.journal.compat.JourneyMapMarkers.refresh(JournalStatePayload.latest);
+        }
+    }
+
+    /** Shows what the server sent. Not while editing, which would move the cursor: closing the editor shows it then. */
+    private void refresh() {
+        if (edit == null) {
+            keep();
+            rebuildWidgets();
         }
     }
 
@@ -105,9 +155,11 @@ public class JournalScreen extends BobquestScreen {
     @Override
     protected void init() {
         state = JournalStatePayload.latest;
+        pages = JournalPagesPayload.latest;
         lastTab = tab;
         texts.clear();
         renameBox = null;
+        newNoteBox = null;
         firstGo = null;
         panelWidth = Math.min(width - 20, 340);
         panelHeight = Math.min(height - HEADER - FOOTER, 230);
@@ -119,12 +171,13 @@ public class JournalScreen extends BobquestScreen {
         for (int i = 0; i < tabs.length; i++) {
             Tab t = tabs[i];
             Button b = addRenderableWidget(Button.builder(Component.translatable("bobquest.screen.journal.tab." + t.name().toLowerCase()), x -> {
+                        saveEdit();
                         tab = t;
                         scroll = 0;
                         rebuildWidgets();
                     })
                     .bounds(left + i * (tabWidth + 4), top - 24, tabWidth, 18).build());
-            b.active = t != tab;
+            b.active = t != tab || edit != null;
         }
 
         int y = top + 6;
@@ -132,8 +185,21 @@ public class JournalScreen extends BobquestScreen {
             castle(y);
             return;
         }
+        if (edit != null) {
+            if (edit.note) {
+                noteEditor(y);
+            } else {
+                pinEditor(y);
+            }
+            return;
+        }
+        if (tab == Tab.NOTES) {
+            notes(y);
+            return;
+        }
         List<Row> rows = rows();
         boolean traveling = tab == Tab.TRAVEL && !state.from().isEmpty();
+        int buttonWidth = traveling || tab == Tab.PINS ? 40 : 0;
         if (tab == Tab.TRAVEL) {
             Component note = state.from().isEmpty()
                     ? Component.translatable("bobquest.screen.journal.travel_away")
@@ -144,7 +210,7 @@ public class JournalScreen extends BobquestScreen {
             }
             y += 4;
         }
-        int bottom = top + panelHeight - (tab == Tab.TRAVEL && state.canRename() ? 28 : 6);
+        int bottom = top + panelHeight - (tab == Tab.PINS || (tab == Tab.TRAVEL && state.canRename()) ? 28 : 6);
         int visible = Math.max(1, (bottom - y) / ROW);
         scroll = Mth.clamp(scroll, 0, Math.max(0, rows.size() - visible));
         if (rows.isEmpty()) {
@@ -152,12 +218,14 @@ public class JournalScreen extends BobquestScreen {
         }
         for (int i = scroll; i < Math.min(rows.size(), scroll + visible); i++) {
             Row row = rows.get(i);
-            int nameWidth = panelWidth - 12 - 110 - (traveling ? 40 : 0);
+            int nameWidth = panelWidth - 12 - 110 - buttonWidth;
             texts.add(new Text(left + 6, y + 4, Component.literal(font.plainSubstrByWidth(row.name().getString(), nameWidth)), row.color()));
             Component where = where(row);
-            int whereRight = left + panelWidth - 6 - (traveling ? 40 : 0);
+            int whereRight = left + panelWidth - 6 - buttonWidth;
             texts.add(new Text(whereRight - font.width(where), y + 4, where, SkillsScreen.GRAY));
-            if (traveling) {
+            if (tab == Tab.PINS) {
+                openButton(y, "bobquest.screen.journal.edit", row.name().getString(), () -> openPin(Integer.parseInt(row.key())));
+            } else if (traveling) {
                 boolean here = row.key().equals(state.from());
                 Button go = addRenderableWidget(Button.builder(Component.translatable(here ? "bobquest.screen.journal.here" : "bobquest.screen.journal.go"), b -> {
                             PacketDistributor.sendToServer(new JournalActionPayload(JournalActionPayload.Action.TRAVEL, row.key()));
@@ -178,7 +246,9 @@ public class JournalScreen extends BobquestScreen {
             texts.add(new Text(left + panelWidth - 6 - font.width(more), top + panelHeight + 4, more, DIM_TEXT));
         }
 
-        if (tab == Tab.TRAVEL && state.canRename()) {
+        if (tab == Tab.PINS) {
+            newPin(top + panelHeight - 22);
+        } else if (tab == Tab.TRAVEL && state.canRename()) {
             int ry = top + panelHeight - 22;
             renameBox = new EditBox(font, left + 6, ry, panelWidth - 76, 16, Component.translatable("bobquest.screen.journal.rename"));
             renameBox.setMaxLength(Waystones.MAX_NAME);
@@ -200,7 +270,176 @@ public class JournalScreen extends BobquestScreen {
         if (firstGo != null && getFocused() != null) {
             setInitialFocus(firstGo);
         }
+        if (newNoteBox != null) {
+            setInitialFocus(newNoteBox);
+        }
     }
+
+    // ---- Pins and notes ----
+
+    /** The small button at the end of a pin's or note's row. */
+    private void openButton(int y, String label, String of, Runnable open) {
+        addRenderableWidget(Button.builder(Component.translatable(label), b -> open.run())
+                .bounds(left + panelWidth - 42, y, 36, 14)
+                .tooltip(Tooltip.create(Component.translatable(label + "_tip", of)))
+                .build());
+    }
+
+    private void openPin(int id) {
+        for (PagesData.Pin pin : pages.pins()) {
+            if (pin.id() == id) {
+                open(new Edit(false, id, pin.name(), pin.color()));
+                return;
+            }
+        }
+    }
+
+    private void open(Edit opened) {
+        edit = opened;
+        rebuildWidgets();
+    }
+
+    /** The bottom line of the Pins tab: a name, a color, and the button that pins where the player stands. */
+    private void newPin(int y) {
+        EditBox box = pinNameBox(y, panelWidth - 152, pinName, s -> pinName = s);
+        box.setHint(Component.translatable("bobquest.screen.journal.pin_name").withColor(DIM_TEXT));
+        colorButton(left + panelWidth - 140, y, pinColor, c -> pinColor = c);
+        addRenderableWidget(Button.builder(Component.translatable("bobquest.screen.journal.pin_here"), b -> {
+                    send(JournalEditPayload.Action.SAVE_PIN, 0, pinName, pinColor);
+                    box.setValue(""); // which empties pinName too
+                })
+                .bounds(left + panelWidth - 66, y, 60, 16)
+                .tooltip(Tooltip.create(Component.translatable("bobquest.screen.journal.pin_here_tip")))
+                .build()).active = pages.pins().size() < PagesData.MAX_PINS;
+    }
+
+    private EditBox pinNameBox(int y, int boxWidth, String value, Consumer<String> typed) {
+        EditBox box = new EditBox(font, left + 6, y, boxWidth, 16, Component.translatable("bobquest.screen.journal.pin_name"));
+        box.setMaxLength(PagesData.MAX_PIN_NAME);
+        box.setValue(value);
+        box.setResponder(typed);
+        return addRenderableWidget(box);
+    }
+
+    /** A button that goes through the pin colors. It only changes itself, so nothing typed is disturbed. */
+    private void colorButton(int x, int y, PinColor start, Consumer<PinColor> picked) {
+        PinColor[] color = {start};
+        addRenderableWidget(Button.builder(colorName(start), b -> {
+                    color[0] = color[0].next();
+                    b.setMessage(colorName(color[0]));
+                    picked.accept(color[0]);
+                })
+                .bounds(x, y, 70, 16)
+                .tooltip(Tooltip.create(Component.translatable("bobquest.screen.journal.color_tip")))
+                .build());
+    }
+
+    private static Component colorName(PinColor color) {
+        return Component.translatable("color.minecraft." + color.getSerializedName()).withColor(color.textColor());
+    }
+
+    private void pinEditor(int y) {
+        pinNameBox(y, panelWidth - 86, edit.text, s -> edit.text = s);
+        colorButton(left + panelWidth - 76, y, edit.color, c -> edit.color = c);
+        for (PagesData.Pin pin : pages.pins()) {
+            if (pin.id() == edit.id) {
+                texts.add(new Text(left + 6, y + 24, Component.translatable("bobquest.screen.journal.pin_at",
+                        pin.pos().getX(), pin.pos().getY(), pin.pos().getZ(), dimensionName(pin.dimension().location())), SkillsScreen.GRAY));
+            }
+        }
+        editorButtons(JournalEditPayload.Action.REMOVE_PIN);
+    }
+
+    private void noteEditor(int y) {
+        // The scroll bar is drawn outside the box, on its right.
+        MultiLineEditBox box = new MultiLineEditBox(font, left + 6, y, panelWidth - 20, panelHeight - 36,
+                Component.translatable("bobquest.screen.journal.note_hint"), Component.translatable("bobquest.screen.journal.note"));
+        box.setCharacterLimit(PagesData.MAX_NOTE);
+        box.setValue(edit.text);
+        box.setValueListener(s -> edit.text = s);
+        addRenderableWidget(box);
+        editorButtons(JournalEditPayload.Action.REMOVE_NOTE);
+        if (edit.id == 0) {
+            newNoteBox = box;
+        }
+    }
+
+    /** Done, and Delete, which asks once more unless it's a note that was never saved. */
+    private void editorButtons(JournalEditPayload.Action remove) {
+        int y = top + panelHeight - 22;
+        addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> {
+                    saveEdit();
+                    rebuildWidgets();
+                })
+                .bounds(left + panelWidth - 66, y, 60, 16).build());
+        boolean[] asked = {edit.id == 0};
+        addRenderableWidget(Button.builder(Component.translatable("bobquest.screen.journal.delete"), b -> {
+                    if (!asked[0]) {
+                        asked[0] = true;
+                        b.setMessage(Component.translatable("bobquest.screen.journal.delete_sure"));
+                        return;
+                    }
+                    if (edit.id != 0) {
+                        send(remove, edit.id, "", edit.color);
+                    }
+                    edit = null;
+                    rebuildWidgets();
+                })
+                .bounds(left + 6, y, 80, 16).build());
+    }
+
+    /** Closes the editor, sending what changed. */
+    private void saveEdit() {
+        Edit done = edit;
+        edit = null;
+        if (done != null && (!done.text.equals(done.textBefore) || done.color != done.colorBefore)) {
+            send(done.note ? JournalEditPayload.Action.SAVE_NOTE : JournalEditPayload.Action.SAVE_PIN, done.id, done.text, done.color);
+        }
+    }
+
+    private void send(JournalEditPayload.Action action, int id, String text, PinColor color) {
+        // The screen also closes when the connection is lost.
+        if (minecraft.getConnection() != null) {
+            PacketDistributor.sendToServer(new JournalEditPayload(action, id, text, color));
+        }
+    }
+
+    /** The Notes tab: each note's first line, the last edited on top. */
+    private void notes(int y) {
+        List<PagesData.Note> notes = pages.notes();
+        int visible = Math.max(1, (top + panelHeight - 28 - y) / ROW);
+        scroll = Mth.clamp(scroll, 0, Math.max(0, notes.size() - visible));
+        if (notes.isEmpty()) {
+            texts.add(new Text(left + 6, y + 4, Component.translatable("bobquest.screen.journal.empty.notes"), DIM_TEXT));
+        }
+        for (PagesData.Note note : notes.subList(scroll, Math.min(notes.size(), scroll + visible))) {
+            String first = note.text().lines().findFirst().orElse("");
+            String shown = font.plainSubstrByWidth(first, panelWidth - 64);
+            if (!shown.equals(first)) {
+                shown += "...";
+            }
+            texts.add(new Text(left + 6, y + 4, Component.literal(shown), SkillsScreen.WHITE));
+            openButton(y, "bobquest.screen.journal.open", shown, () -> open(new Edit(true, note.id(), note.text(), PinColor.YELLOW)));
+            y += ROW;
+        }
+        if (notes.size() > visible) {
+            page = visible;
+            scrollButtons(notes.size() - visible);
+            Component more = Component.translatable("bobquest.screen.journal.scroll", scroll + 1, Math.min(notes.size(), scroll + visible), notes.size());
+            texts.add(new Text(left + panelWidth - 6 - font.width(more), top + panelHeight + 4, more, DIM_TEXT));
+        }
+        addRenderableWidget(Button.builder(Component.translatable("bobquest.screen.journal.new_note"), b -> open(new Edit(true, 0, "", PinColor.YELLOW)))
+                .bounds(left + panelWidth - 76, top + panelHeight - 22, 70, 16).build()).active = notes.size() < PagesData.MAX_NOTES;
+    }
+
+    /** Leaving the screen any way, also by dying, keeps what was typed. */
+    @Override
+    public void removed() {
+        saveEdit();
+        super.removed();
+    }
+
+    // ---- Lists ----
 
     /** Up and down buttons under the panel, for scrolling without a wheel. */
     private void scrollButtons(int max) {
@@ -296,8 +535,10 @@ public class JournalScreen extends BobquestScreen {
                     p.dimension(), p.x(), p.z(), "", p.cleared() ? 0xFF80E080 : SkillsScreen.WHITE)));
             case TOWNS -> state.towns().forEach(t -> rows.add(new Row(
                     Component.translatable("bobquest.screen.journal.town", t.name(), t.level()), t.dimension(), t.pos().getX(), t.pos().getZ(), "", SkillsScreen.WHITE)));
-            case CASTLE -> {
+            case CASTLE, NOTES -> {
             }
+            case PINS -> pages.pins().forEach(p -> rows.add(new Row(Component.literal(p.name()), p.dimension().location(), p.pos().getX(), p.pos().getZ(),
+                    Integer.toString(p.id()), p.color().textColor())));
             case TRAVEL -> state.points().forEach(p -> rows.add(new Row(Component.literal(p.name()), p.dimension(), p.pos().getX(), p.pos().getZ(), p.key(),
                     p.kind() == TravelPoint.Kind.TOWN ? 0xFF80E080 : p.kind() == TravelPoint.Kind.TAVERN || p.kind() == TravelPoint.Kind.CASTLE ? SkillsScreen.GOLD : 0xFF80D0FF)));
         }
@@ -348,14 +589,16 @@ public class JournalScreen extends BobquestScreen {
 
     @Override
     public void tick() {
-        if (JournalStatePayload.latest != state) {
-            keep();
-            rebuildWidgets();
+        if (JournalStatePayload.latest != state || JournalPagesPayload.latest != pages) {
+            refresh();
         }
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (edit != null) {
+            return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        }
         scrollBy(-(int) Math.signum(scrollY));
         return true;
     }
@@ -379,11 +622,11 @@ public class JournalScreen extends BobquestScreen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (SkillKeys.OPEN_JOURNAL.matches(keyCode, scanCode) && (renameBox == null || !renameBox.isFocused())) {
+        if (SkillKeys.OPEN_JOURNAL.matches(keyCode, scanCode) && !(getFocused() instanceof EditBox) && !(getFocused() instanceof MultiLineEditBox)) {
             onClose();
             return true;
         }
-        if (keyCode == GLFW.GLFW_KEY_PAGE_UP || keyCode == GLFW.GLFW_KEY_PAGE_DOWN) {
+        if (edit == null && (keyCode == GLFW.GLFW_KEY_PAGE_UP || keyCode == GLFW.GLFW_KEY_PAGE_DOWN)) {
             scrollBy(keyCode == GLFW.GLFW_KEY_PAGE_UP ? -page : page);
             return true;
         }

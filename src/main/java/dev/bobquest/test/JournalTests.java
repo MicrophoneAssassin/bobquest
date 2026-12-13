@@ -4,18 +4,25 @@ import dev.bobquest.Bobquest;
 import dev.bobquest.discovery.Discovery;
 import dev.bobquest.discovery.Place;
 import dev.bobquest.journal.MapMarkers;
+import dev.bobquest.journal.Pages;
+import dev.bobquest.journal.PagesData;
+import dev.bobquest.journal.PinColor;
 import dev.bobquest.journal.Travel;
 import dev.bobquest.journal.TravelPoint;
 import dev.bobquest.journal.Waystones;
+import dev.bobquest.network.JournalPagesPayload;
 import dev.bobquest.network.JournalStatePayload;
 import dev.bobquest.party.PartyService;
 import dev.bobquest.registry.ModBlocks;
 import dev.bobquest.town.Town;
 import dev.bobquest.town.TownLevel;
 import dev.bobquest.town.TownService;
+import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -210,6 +217,73 @@ public class JournalTests {
         level.removeBlock(pos, false);
         MapMarkers.update(player);
         helper.assertFalse(data.decorations.containsKey(MapMarkers.PREFIX + "point/" + w.key()), "a removed waystone's marker goes");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "journal_pins")
+    public static void pinsAreNamedEditedAndShownOnMaps(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = ClaimTests.player(helper);
+        BlockPos pos = helper.absolutePos(SPOT);
+        player.teleportTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        helper.assertTrue(Pages.addPin(player, "  Iron vein  ", PinColor.ORANGE), "pinned");
+        helper.assertTrue(Pages.addPin(player, "", PinColor.BLUE), "pinned without a name");
+        PagesData data = Pages.data(player);
+        PagesData.Pin pin = data.pins().getFirst();
+        helper.assertValueEqual(pin.name(), "Iron vein", "trimmed name");
+        helper.assertValueEqual(pin.pos(), player.blockPosition(), "where the player stands");
+        helper.assertFalse(data.pins().get(1).name().isEmpty(), "a pin always has a name");
+
+        ItemStack map = MapItem.create(level, pos.getX(), pos.getZ(), (byte) 0, true, false);
+        player.setItemInHand(InteractionHand.MAIN_HAND, map);
+        MapMarkers.update(player);
+        MapItemSavedData mapData = MapItem.getSavedData(map, level);
+        String id = MapMarkers.PREFIX + "pin/" + pin.id();
+        helper.assertTrue(mapData.decorations.containsKey(id), "the pin is on the held map");
+        helper.assertValueEqual(mapData.decorations.get(id).type(), PinColor.ORANGE.icon(), "its banner");
+
+        helper.assertTrue(Pages.editPin(player, pin.id(), " ", PinColor.PINK), "recolored");
+        helper.assertValueEqual(data.pins().getFirst().name(), "Iron vein", "a blank name keeps the old one");
+        helper.assertValueEqual(data.pins().getFirst().color(), PinColor.PINK, "the new color");
+        helper.assertTrue(Pages.removePin(player, pin.id()), "deleted");
+        helper.assertFalse(Pages.editPin(player, pin.id(), "Back", PinColor.PINK), "a deleted pin can't be edited");
+        MapMarkers.update(player);
+        helper.assertFalse(mapData.decorations.containsKey(id), "a deleted pin leaves the map");
+
+        while (data.pins().size() < PagesData.MAX_PINS) {
+            Pages.addPin(player, "More", PinColor.WHITE);
+        }
+        helper.assertFalse(Pages.addPin(player, "Too many", PinColor.WHITE), "there's a limit");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "journal_notes")
+    public static void notesAreKeptAndSent(GameTestHelper helper) {
+        ServerPlayer player = ClaimTests.player(helper);
+        helper.assertTrue(Pages.saveNote(player, 0, "Shopping\nbread\u0007"), "a new note");
+        helper.assertTrue(Pages.saveNote(player, 0, "x".repeat(PagesData.MAX_NOTE + 50)), "a long note");
+        helper.assertFalse(Pages.saveNote(player, 0, " \n "), "no blank notes");
+        PagesData data = Pages.data(player);
+        helper.assertValueEqual(data.notes().size(), 2, "two notes");
+        helper.assertValueEqual(data.notes().getFirst().text().length(), PagesData.MAX_NOTE, "cut to the limit");
+        PagesData.Note list = data.notes().get(1);
+        helper.assertValueEqual(list.text(), "Shopping\nbread", "line breaks stay, other control characters go");
+        helper.assertFalse(Pages.saveNote(player, list.id(), ""), "blank text doesn't wipe a note");
+        helper.assertTrue(Pages.saveNote(player, list.id(), "Shopping\nmilk"), "edited");
+        helper.assertValueEqual(data.notes().getFirst(), new PagesData.Note(list.id(), "Shopping\nmilk"), "the last edited is first");
+        Pages.addPin(player, "Shop", PinColor.PURPLE);
+
+        var saved = PagesData.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow();
+        PagesData loaded = PagesData.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
+        helper.assertValueEqual(loaded.notes(), data.notes(), "notes after loading");
+        helper.assertValueEqual(loaded.pins(), data.pins(), "pins after loading");
+        JournalPagesPayload sent = JournalPagesPayload.of(player);
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        JournalPagesPayload.STREAM_CODEC.encode(buf, sent);
+        helper.assertValueEqual(JournalPagesPayload.STREAM_CODEC.decode(buf), sent, "what the client gets");
+
+        helper.assertTrue(Pages.removeNote(player, list.id()), "deleted");
+        helper.assertValueEqual(data.notes().size(), 1, "one left");
         helper.succeed();
     }
 

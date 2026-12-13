@@ -80,7 +80,7 @@ The original brainstorm list. "Fits with" is an expansion above that could inclu
 | Legendary resets | Reset a maxed skill for a permanent bonus or cosmetic | Easy | Macaroni Time |
 | Regions with danger levels | Named regions that get more dangerous further from spawn, shown on the map. Built | Easy | |
 | Accessory and hat slots | Rings, charms, belts and hats of our own, worn on the Curios screen | Easy to medium | Top Gear, Macaroni Time |
-| Journal pins and notes | Two more journal tabs: your own map pins, and notes | Easy | |
+| Journal pins and notes | Two more journal tabs: your own map pins, and notes. Built | Easy | |
 | Learning by breaking down items | Take apart enchanted gear to learn its enchantment | Easy to medium | Top Gear |
 | Artifacts for everyone | Six artifacts the whole server searches for and brings to the castle, each raising a statue that helps everyone. All six are built | Medium | Top Gear |
 | Server events | Boss attacks on towns, sieges, a wandering merchant caravan | Medium | Lads on the Town |
