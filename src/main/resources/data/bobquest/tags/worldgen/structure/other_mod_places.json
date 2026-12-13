@@ -791,6 +791,22 @@
     {
       "id": "towns_and_towers:wreckage_ocean",
       "required": false
+    },
+    {
+      "id": "friendsandfoes:citadel",
+      "required": false
+    },
+    {
+      "id": "friendsandfoes:iceologer_cabin",
+      "required": false
+    },
+    {
+      "id": "friendsandfoes:illusioner_shack",
+      "required": false
+    },
+    {
+      "id": "friendsandfoes:illusioner_training_grounds",
+      "required": false
     }
   ]
 }

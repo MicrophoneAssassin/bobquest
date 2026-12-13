@@ -1,0 +1,8 @@
+{
+  "values": [
+    "minecraft:skeleton",
+    "minecraft:stray",
+    { "id": "variantsandventures:murk", "required": false },
+    { "id": "variantsandventures:verdant", "required": false }
+  ]
+}

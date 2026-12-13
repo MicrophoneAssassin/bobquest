@@ -175,7 +175,7 @@ KINDS = {
 # Structory 1.3.14 and Structory: Towers 1.0.15, and 2026-12-12 against Dungeons and Taverns 4.4.4 (the jar) and
 # Towns and Towers 1.13.11 (its source). Left out of Dungeons and Taverns: wells, deepslate_camp and
 # underground_house, too small or common for a title card. Iron's Spells (required) was checked 2026-12-12
-# against 1.21.1-3.16.4. Towns and Towers' "exclusives" need biome mods.
+# against 1.21.1-3.16.4, and Friends&Foes 2026-12-13 against 5.0.7. Towns and Towers' "exclusives" need biome mods.
 OTHER_MODS = {
     "Iron's Spells 'n Spellbooks": {
         "dungeons": {
@@ -425,6 +425,16 @@ OTHER_MODS = {
             "towns_and_towers:village_ocean": "Villager Ship",
             "towns_and_towers:pillager_outpost_ocean": "Pillager Ship",
             "towns_and_towers:wreckage_ocean": "Ship Wreckage",
+        },
+    },
+    "Friends&Foes": {
+        "dungeons": {
+            "friendsandfoes:citadel": "Wildfire Citadel",
+        },
+        None: {
+            "friendsandfoes:iceologer_cabin": "Iceologer's Cabin",
+            "friendsandfoes:illusioner_shack": "Illusioner's Shack",
+            "friendsandfoes:illusioner_training_grounds": "Illusioner's Training Grounds",
         },
     },
 }

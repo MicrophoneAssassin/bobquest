@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:zombie",
+    "minecraft:husk",
+    "minecraft:drowned",
+    { "id": "variantsandventures:gelid", "required": false },
+    { "id": "variantsandventures:thicket", "required": false }
+  ]
+}

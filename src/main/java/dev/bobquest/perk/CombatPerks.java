@@ -15,6 +15,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
@@ -26,6 +27,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -371,6 +373,9 @@ public final class CombatPerks {
         return momentum == null || momentum.expires() < now(player) ? 0 : momentum.stacks();
     }
 
+    private static final TagKey<EntityType<?>> DROPS_ZOMBIE_HEAD = TagKey.create(Registries.ENTITY_TYPE, Bobquest.id("drops_zombie_head"));
+    private static final TagKey<EntityType<?>> DROPS_SKELETON_SKULL = TagKey.create(Registries.ENTITY_TYPE, Bobquest.id("drops_skeleton_skull"));
+
     /** Headsman: axe kills sometimes drop the mob's head. */
     @SubscribeEvent
     static void onDrops(LivingDropsEvent event) {
@@ -379,23 +384,25 @@ public final class CombatPerks {
             return;
         }
         LivingEntity victim = event.getEntity();
-        Item head = headOf(victim.getType());
+        Item head = headOf(victim);
         if (head != null && PerkSupport.roll(victim.getRandom(), HEADSMAN_CHANCE)) {
             event.getDrops().add(PerkSupport.dropAt((ServerLevel) victim.level(), victim.blockPosition(), new ItemStack(head)));
         }
     }
 
-    static Item headOf(EntityType<?> type) {
-        if (type == EntityType.ZOMBIE || type == EntityType.HUSK || type == EntityType.DROWNED) {
+    /** Mobs from other mods count too: zombies and skeletons through the tags, creepers by class. */
+    static Item headOf(LivingEntity victim) {
+        EntityType<?> type = victim.getType();
+        if (type.is(DROPS_ZOMBIE_HEAD)) {
             return Items.ZOMBIE_HEAD;
         }
-        if (type == EntityType.SKELETON || type == EntityType.STRAY) {
+        if (type.is(DROPS_SKELETON_SKULL)) {
             return Items.SKELETON_SKULL;
         }
         if (type == EntityType.WITHER_SKELETON) {
             return Items.WITHER_SKELETON_SKULL;
         }
-        if (type == EntityType.CREEPER) {
+        if (victim instanceof Creeper) {
             return Items.CREEPER_HEAD;
         }
         if (type == EntityType.PIGLIN) {

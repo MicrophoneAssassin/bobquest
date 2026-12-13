@@ -144,3 +144,14 @@ Only with Modern Minecarts (modpacks after 0.1.2 include it):
 - [ ] Sneak and right-click minecarts with a chain to link them
 - [ ] A furnace minecart pulls the others, also round corners and with two players riding
 - [ ] Copper rails are faster than powered rails
+
+## 11. Extra: more mobs
+
+Only with Friends&Foes, Variants&Ventures, Creeper Overhaul and the two mods they need (modpacks after 0.1.2 include them), in a separate new world:
+
+- [ ] The game starts with all of them in
+- [ ] Creepers, zombies and skeletons look right for their biome, and fights don't feel harder than before
+- [ ] The new hostile mobs give combat XP and drop coins
+- [ ] The new creepers don't spawn in a claimed town, and their explosions don't damage it
+- [ ] With the Headsman perk, axe kills of the new creepers sometimes drop a creeper head
+- [ ] An iceologer's cabin, an illusioner's shack or training grounds, and the Wildfire Citadel in the Nether show their names when you find them

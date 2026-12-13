@@ -39,6 +39,11 @@ MODS = [
     ("Sduz0AWP", "cristellib-neoforge-1.21.1-3.1.7.jar", BOTH),  # Towns and Towers needs it
     ("izKINKFg", "cloth-config-15.0.140-neoforge.jar", BOTH),  # Cristel Lib needs it
     ("6UOBpZOC", "ModernMinecarts_1.3.1_NeoForge_1.21-1.21.1.jar", BOTH),
+    ("BQsbvbcs", "friendsandfoes-neoforge-5.0.7+mc1.21.1.jar", BOTH),
+    ("Efvt97uC", "variantsandventures-neoforge-1.0.30+mc1.21.1.jar", BOTH),
+    ("HNrAYCLH", "CreeperOverhaul-neoforge-1.21.1-4.0.6.jar", BOTH),
+    ("x99nCLTm", "resourcefullib-neoforge-1.21-3.0.12.jar", BOTH),  # the two above need it
+    ("lSbyRD6v", "resourcefulconfig-neoforge-1.21-3.0.11.jar", BOTH),  # Creeper Overhaul needs it
     ("qolm27Hq", "journeymap-neoforge-1.21.1-6.0.11.jar", CLIENT_OPTIONAL),
 ]
 

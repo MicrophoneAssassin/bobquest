@@ -152,6 +152,10 @@
     {
       "id": "towns_and_towers:mimic_desert",
       "required": false
+    },
+    {
+      "id": "friendsandfoes:citadel",
+      "required": false
     }
   ]
 }

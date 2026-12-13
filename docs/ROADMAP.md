@@ -23,6 +23,7 @@ How the order was picked:
 - [ ] Start the whole modpack together, and work through the [testing checklist](TESTING.md) for gear, uniques and towns.
 - [x] **Pick the structure mods.** No new ones for now (2026-12-13); see [On hold](#on-hold).
 - [x] **Decide on roads between towns.** None for now (2026-12-13); see [On hold](#on-hold).
+- [x] **Choose the mob mods**, since one of them adds places (2026-12-13): [Friends&Foes](https://modrinth.com/mod/friends-and-foes-forge), [Variants&Ventures](https://modrinth.com/mod/variants-and-ventures) and [Creeper Overhaul](https://modrinth.com/mod/creeper-overhaul). They're in the modpack, not tried in-game yet.
 - [ ] Start the long-term world once the pack is tested.
 
 ### 2. Events and danger levels
@@ -32,7 +33,7 @@ How the order was picked:
 
 ### 3. Mobs and refilling dungeons
 
-- [ ] Choose from L_Ender's Cataclysm, Mowzie's Mobs and Born in Chaos, and balance them against the danger levels. If one of them adds structures, choose it in step 1 instead.
+- [ ] Balance the mob mods chosen in step 1 against the danger levels.
 - [ ] Dungeons that refill. Decide what can be earned again: today each player gets one stash and one roll for a unique per place.
 
 ### 4. Quests
@@ -97,13 +98,15 @@ Nothing else waits for these.
 
 ## On hold
 
-Not now, but not ruled out (decided 2026-12-13). Both change the world, so if we add them later they will only appear in newly explored land.
+Not now, but not ruled out (decided 2026-12-13). All of these change the world, so if we add them later their places will only appear in newly explored land.
 
 - **More structure mods:** Tidal Towns, When Dungeons Arise and Moog's Voyager Structures. Their places would also need adding to our lists.
 - **Roads between towns:** hard to build.
+- **[Illager Invasion](https://modrinth.com/mod/illager-invasion):** the first choice if we want more enemies later. It adds about a dozen illagers, among them spellcasters and a necromancer, and five kinds of places. It also makes village raids harder, so it should wait for the danger levels.
 
 ## Not planned
 
+- **L_Ender's Cataclysm, Mowzie's Mobs and Born in Chaos:** we wanted mobs that look vanilla and aren't too hard, so the three in [step 1](#1-modpack-and-world) were picked instead (2026-12-13).
 - **Create** (not for now), and Steam 'n' Rails, which needs it: great trains, but too complex and heavy for this pack. Modern Minecarts was picked instead (2026-12-13).
 - **Ars Nouveau:** a second spell system, while our magic skills are built around Iron's Spells.
 - **Apotheosis:** its random loot bonuses overlap with our own found gear.

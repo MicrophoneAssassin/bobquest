@@ -6,7 +6,7 @@ Version 0.1.0 doesn't need the magic mods. Already have it? Go to [Updating from
 
 ## The easy way: the modpack
 
-The modpack sets up NeoForge, Bobquest, the magic mods, all the exploration mods on this page, Modern Minecarts and JourneyMap for you. The 0.1.1 pack came before Dungeons and Taverns and Towns and Towers were added; they're in every pack after it. Modern Minecarts is in packs after 0.1.2.
+The modpack sets up NeoForge, Bobquest, the magic mods, all the exploration mods on this page, the mob mods, Modern Minecarts and JourneyMap for you. The 0.1.1 pack came before Dungeons and Taverns and Towns and Towers were added; they're in every pack after it. Modern Minecarts and the mob mods are in packs after 0.1.2.
 
 1. Install the [Modrinth App](https://modrinth.com/app) or [Prism Launcher](https://prismlauncher.org/), and sign in with your Minecraft account.
 2. Download `Bobquest-<version>.mrpack` from the [newest release](https://github.com/MicrophoneAssassin/bobquest/releases), under **Assets**. Don't unzip it.
@@ -15,7 +15,7 @@ The modpack sets up NeoForge, Bobquest, the magic mods, all the exploration mods
 
 The pack gets its own game folder, so worlds you already have don't show up in it. To bring one along, copy its folder from `saves` in the old game folder to `saves` in the new one. The same goes for updating: import the new pack, then copy your worlds over.
 
-To join a server, its Bobquest, magic mods and Modern Minecarts (in packs after 0.1.2) have to be the same versions as the pack's. The server itself still needs the files below; see [Running a server](#running-a-server).
+To join a server, its Bobquest, magic mods, mob mods and Modern Minecarts (the last two in packs after 0.1.2) have to be the same versions as the pack's. The server itself still needs the files below; see [Running a server](#running-a-server).
 
 Installing by hand instead? Read on.
 
@@ -59,6 +59,16 @@ Versions for other Minecraft releases won't work, so use the links below: they g
 |---|---|---|
 | [Modern Minecarts 1.3.1](https://modrinth.com/mod/modern-minecarts/version/6UOBpZOC) | `ModernMinecarts_1.3.1_NeoForge_1.21-1.21.1.jar` | Minecarts you can chain into trains, better furnace minecarts and faster rails |
 
+**Optional: more mobs** (packs after 0.1.2 include these, but nobody has tried them with Bobquest in-game yet)
+
+| Download | File | Adds |
+|---|---|---|
+| [Friends&Foes 5.0.7](https://modrinth.com/mod/friends-and-foes-forge/version/BQsbvbcs) | `friendsandfoes-neoforge-5.0.7+mc1.21.1.jar` | Mobs from the mob votes, most of them friendly, and four kinds of places |
+| [Variants&Ventures 1.0.30](https://modrinth.com/mod/variants-and-ventures/version/Efvt97uC) | `variantsandventures-neoforge-1.0.30+mc1.21.1.jar` | Zombies and skeletons that belong to a biome |
+| [Creeper Overhaul 4.0.6](https://modrinth.com/mod/creeper-overhaul/version/HNrAYCLH) | `CreeperOverhaul-neoforge-1.21.1-4.0.6.jar` | A different creeper for each biome, in place of the usual one |
+| [Resourceful Lib 3.0.12](https://modrinth.com/mod/resourceful-lib/version/x99nCLTm) | `resourcefullib-neoforge-1.21-3.0.12.jar` | Nothing by itself; Variants&Ventures and Creeper Overhaul need it |
+| [Resourceful Config 3.0.11](https://modrinth.com/mod/resourceful-config/version/lSbyRD6v) | `resourcefulconfig-neoforge-1.21-3.0.11.jar` | Nothing by itself; Creeper Overhaul needs it |
+
 **Optional: maps**
 
 | Download | File | Adds |
@@ -77,10 +87,11 @@ Versions for other Minecraft releases won't work, so use the links below: they g
 | Dungeons and Taverns | Optional | No | Optional |
 | Towns and Towers, Cristel Lib and Cloth Config | Optional | No | Optional |
 | Modern Minecarts | Optional | If the server has it | Optional |
+| Friends&Foes, Variants&Ventures, Creeper Overhaul, Resourceful Lib and Resourceful Config | Optional | If the server has them | Optional |
 | JourneyMap | Optional | Optional | No |
 | squaremap | No | No | Optional |
 
-Everyone on a server needs the same versions of Bobquest and the magic mods as the server, and of Modern Minecarts if the server has it.
+Everyone on a server needs the same versions of Bobquest and the magic mods as the server, and of Modern Minecarts and the mob mods if the server has them.
 
 ## Playing (Windows)
 
@@ -138,6 +149,6 @@ New places, from Bobquest or the other mods, only show up in parts of the world 
 
 ## If something goes wrong
 
-- **The game says a mod is missing or needs another version:** check that the files match the ones above. The usual causes are one of the five magic mods missing, YUNG's Better Dungeons without YUNG's API, Towns and Towers without Cristel Lib and Cloth Config, or a file made for another Minecraft version.
-- **You can't join the server:** your Bobquest, magic mods or Modern Minecarts probably aren't the same files as the server's.
+- **The game says a mod is missing or needs another version:** check that the files match the ones above. The usual causes are one of the five magic mods missing, YUNG's Better Dungeons without YUNG's API, Towns and Towers without Cristel Lib and Cloth Config, Creeper Overhaul without Resourceful Lib and Resourceful Config, or a file made for another Minecraft version.
+- **You can't join the server:** your Bobquest, magic mods, mob mods or Modern Minecarts probably aren't the same files as the server's.
 - **K or another key does nothing:** check that you started the **NeoForge** profile, and that no other mod uses the same key (Options > Controls > Key Binds).
