@@ -1,6 +1,6 @@
 # Ideas
 
-Things Bobquest could add one day. Nothing here is planned or promised; what's built and what's next is in the [README](../README.md#status).
+Things Bobquest could add one day. Nothing here is planned or promised; what's built and what's next is in the [README](../README.md#status). A suggested order for building them is in the [roadmap](ROADMAP.md).
 
 Difficulty is a quick guess at the work to build a first version:
 
