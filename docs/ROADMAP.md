@@ -21,9 +21,9 @@ How the order was picked:
 ### 1. Modpack and world
 
 - [ ] Start the whole modpack together, and work through the [testing checklist](TESTING.md) for gear, uniques and towns.
-- [ ] **Pick the structure mods**, such as Tidal Towns, When Dungeons Arise and Moog's Voyager Structures, and add their places to our lists.
-- [ ] **Decide on roads between towns.** They're hard to build and would only appear in new land. Suggestion: leave them out of this world.
-- [ ] Start the long-term world once these are settled.
+- [x] **Pick the structure mods.** No new ones for now (2026-12-13); see [On hold](#on-hold).
+- [x] **Decide on roads between towns.** None for now (2026-12-13); see [On hold](#on-hold).
+- [ ] Start the long-term world once the pack is tested.
 
 ### 2. Events and danger levels
 
@@ -95,8 +95,15 @@ Nothing else waits for these.
 - [ ] Ships that sail (*Maximum Piracy*)
 - [x] Chained minecarts and faster rails (*Getting Railed*), from [Modern Minecarts](https://modrinth.com/mod/modern-minecarts) (added 2026-12-13, not tried in-game yet)
 
+## On hold
+
+Not now, but not ruled out (decided 2026-12-13). Both change the world, so if we add them later they will only appear in newly explored land.
+
+- **More structure mods:** Tidal Towns, When Dungeons Arise and Moog's Voyager Structures. Their places would also need adding to our lists.
+- **Roads between towns:** hard to build.
+
 ## Not planned
 
-- **Create**, and Steam 'n' Rails, which needs it: great trains, but too complex and heavy for this pack. Modern Minecarts was picked instead (2026-12-13).
+- **Create** (not for now), and Steam 'n' Rails, which needs it: great trains, but too complex and heavy for this pack. Modern Minecarts was picked instead (2026-12-13).
 - **Ars Nouveau:** a second spell system, while our magic skills are built around Iron's Spells.
 - **Apotheosis:** its random loot bonuses overlap with our own found gear.
