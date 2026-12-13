@@ -34,6 +34,10 @@ MODS = [
     ("2prKITKh", "YungsApi-1.21.1-NeoForge-5.1.9.jar", BOTH),
     ("MXU49bpN", "Structory_1.21.x_v1.3.14.jar", BOTH),
     ("lefqbuOP", "Structory_Towers_1.21.x_v1.0.15.jar", BOTH),
+    ("BYUUUeZA", "dungeons-and-taverns-v4.4.4.jar", BOTH),
+    ("DZxwgj6V", "t_and_t-fabric-neoforge-1.13.11.jar", BOTH),
+    ("Sduz0AWP", "cristellib-neoforge-1.21.1-3.1.7.jar", BOTH),  # Towns and Towers needs it
+    ("izKINKFg", "cloth-config-15.0.140-neoforge.jar", BOTH),  # Cristel Lib needs it
     ("qolm27Hq", "journeymap-neoforge-1.21.1-6.0.11.jar", CLIENT_OPTIONAL),
 ]
 

@@ -6,7 +6,7 @@ Version 0.1.0 doesn't need the magic mods. Already have it? Go to [Updating from
 
 ## The easy way: the modpack
 
-The modpack sets up NeoForge, Bobquest, the magic mods, the four recommended exploration mods and JourneyMap for you.
+The modpack sets up NeoForge, Bobquest, the magic mods, all the exploration mods on this page and JourneyMap for you. The 0.1.1 pack came before Dungeons and Taverns and Towns and Towers were added; they're in every pack after it.
 
 1. Install the [Modrinth App](https://modrinth.com/app) or [Prism Launcher](https://prismlauncher.org/), and sign in with your Minecraft account.
 2. Download `Bobquest-<version>.mrpack` from the [newest release](https://github.com/MicrophoneAssassin/bobquest/releases), under **Assets**. Don't unzip it.
@@ -44,7 +44,7 @@ Versions for other Minecraft releases won't work, so use the links below: they g
 | [Structory 1.3.14](https://modrinth.com/mod/structory/version/MXU49bpN) | `Structory_1.21.x_v1.3.14.jar` | Ruins, graveyards and camps |
 | [Structory: Towers 1.0.15](https://modrinth.com/mod/structory-towers/version/lefqbuOP) | `Structory_Towers_1.21.x_v1.0.15.jar` | Towers |
 
-**Optional: even more places** (Bobquest supports these, but nobody has tried them together in-game yet)
+**Optional: even more places** (Bobquest supports these and packs after 0.1.1 include them, but nobody has tried them together in-game yet)
 
 | Download | File | Adds |
 |---|---|---|

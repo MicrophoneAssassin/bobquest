@@ -123,7 +123,7 @@ Wands and staffs (`/bobquest kit wands`, and `/give @s irons_spellbooks:graybear
 
 ## 9. Extra: more places
 
-Only with Dungeons and Taverns, Towns and Towers and the two mods it needs, in a separate new world:
+Only with Dungeons and Taverns, Towns and Towers and the two mods it needs (modpacks after 0.1.1 include them), in a separate new world:
 
 - [ ] The game starts with all of them in
 - [ ] Their places show a proper name when you find them
