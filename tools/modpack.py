@@ -44,6 +44,12 @@ MODS = [
     ("HNrAYCLH", "CreeperOverhaul-neoforge-1.21.1-4.0.6.jar", BOTH),
     ("x99nCLTm", "resourcefullib-neoforge-1.21-3.0.12.jar", BOTH),  # the two above need it
     ("lSbyRD6v", "resourcefulconfig-neoforge-1.21-3.0.11.jar", BOTH),  # Creeper Overhaul needs it
+    ("U6kExSSz", "cosmeticarmorreworkedforked-neoforge-1.21.1-0.0.4.jar", BOTH),
+    ("cugGiMKt", "another_furniture-neoforge-4.0.3.jar", BOTH),
+    ("JtPCk233", "astikorcartsredux-1.2.4.jar", BOTH),
+    ("DIRZhymX", "horseman-neoforge-1.21.1-1.5.15.jar", BOTH),
+    ("oMjJlMk8", "callablehorses-neoforge-1.21.1-2.0.0.jar", BOTH),
+    ("2iLK0Wz6", "smallships-neoforge-1.21.1-2.0.2.jar", BOTH),
     ("qolm27Hq", "journeymap-neoforge-1.21.1-6.0.11.jar", CLIENT_OPTIONAL),
 ]
 

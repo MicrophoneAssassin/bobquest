@@ -6,7 +6,7 @@ Version 0.1.0 doesn't need the magic mods. Already have it? Go to [Updating from
 
 ## The easy way: the modpack
 
-The modpack sets up NeoForge, Bobquest, the magic mods, all the exploration mods on this page, the mob mods, Modern Minecarts and JourneyMap for you. The 0.1.1 pack came before Dungeons and Taverns and Towns and Towers were added; they're in every pack after it. Modern Minecarts and the mob mods are in packs after 0.1.2.
+The modpack sets up NeoForge, Bobquest, the magic mods, all the exploration mods on this page, the mob mods, Modern Minecarts, the horse, cart, ship, furniture and cosmetic armor mods and JourneyMap for you. The 0.1.1 pack came before Dungeons and Taverns and Towns and Towers were added; they're in every pack after it. Modern Minecarts, the mob mods and the horse, cart, ship, furniture and cosmetic armor mods are in packs after 0.1.2.
 
 1. Install the [Modrinth App](https://modrinth.com/app) or [Prism Launcher](https://prismlauncher.org/), and sign in with your Minecraft account.
 2. Download `Bobquest-<version>.mrpack` from the [newest release](https://github.com/MicrophoneAssassin/bobquest/releases), under **Assets**. Don't unzip it.
@@ -15,7 +15,7 @@ The modpack sets up NeoForge, Bobquest, the magic mods, all the exploration mods
 
 The pack gets its own game folder, so worlds you already have don't show up in it. To bring one along, copy its folder from `saves` in the old game folder to `saves` in the new one. The same goes for updating: import the new pack, then copy your worlds over.
 
-To join a server, its Bobquest, magic mods, mob mods and Modern Minecarts (the last two in packs after 0.1.2) have to be the same versions as the pack's. The server itself still needs the files below; see [Running a server](#running-a-server).
+To join a server, its Bobquest, magic mods and, with packs after 0.1.2, all the mods those added have to be the same versions as the pack's. The server itself still needs the files below; see [Running a server](#running-a-server).
 
 Installing by hand instead? Read on.
 
@@ -69,6 +69,17 @@ Versions for other Minecraft releases won't work, so use the links below: they g
 | [Resourceful Lib 3.0.12](https://modrinth.com/mod/resourceful-lib/version/x99nCLTm) | `resourcefullib-neoforge-1.21-3.0.12.jar` | Nothing by itself; Variants&Ventures and Creeper Overhaul need it |
 | [Resourceful Config 3.0.11](https://modrinth.com/mod/resourceful-config/version/lSbyRD6v) | `resourcefulconfig-neoforge-1.21-3.0.11.jar` | Nothing by itself; Creeper Overhaul needs it |
 
+**Optional: horses, carts, ships, furniture and cosmetic armor** (packs after 0.1.2 include these, but nobody has tried them with Bobquest in-game yet; none of them needs another mod or changes the world)
+
+| Download | File | Adds |
+|---|---|---|
+| [AstikorCarts Redux 1.2.4](https://modrinth.com/mod/astikorcarts-redux/version/JtPCk233) | `astikorcartsredux-1.2.4.jar` | Carts and plows pulled by horses |
+| [Horseman 1.5.15](https://modrinth.com/mod/horseman/version/DIRZhymX) | `horseman-neoforge-1.21.1-1.5.15.jar` | Easier riding, horses that swim, and a copper horn that calls yours |
+| [Callable Horses 2.0.0](https://modrinth.com/mod/callable-horses/version/oMjJlMk8) | `callablehorses-neoforge-1.21.1-2.0.0.jar` | One horse of your own that you can call with a key |
+| [Small Ships 2.0.2](https://modrinth.com/mod/small-ships/version/2iLK0Wz6) | `smallships-neoforge-1.21.1-2.0.2.jar` | Ships that sail and carry several players, with cannons |
+| [Another Furniture 4.0.3](https://modrinth.com/mod/another-furniture/version/cugGiMKt) | `another_furniture-neoforge-4.0.3.jar` | Furniture that looks vanilla |
+| [Cosmetic Armor Reworked Forked 0.0.4](https://modrinth.com/mod/cosmetic-armor-reworked-forked/version/U6kExSSz) | `cosmeticarmorreworkedforked-neoforge-1.21.1-0.0.4.jar` | A second set of armor slots, only for looks |
+
 **Optional: maps**
 
 | Download | File | Adds |
@@ -88,10 +99,11 @@ Versions for other Minecraft releases won't work, so use the links below: they g
 | Towns and Towers, Cristel Lib and Cloth Config | Optional | No | Optional |
 | Modern Minecarts | Optional | If the server has it | Optional |
 | Friends&Foes, Variants&Ventures, Creeper Overhaul, Resourceful Lib and Resourceful Config | Optional | If the server has them | Optional |
+| AstikorCarts Redux, Horseman, Callable Horses, Small Ships, Another Furniture and Cosmetic Armor | Optional | If the server has them | Optional |
 | JourneyMap | Optional | Optional | No |
 | squaremap | No | No | Optional |
 
-Everyone on a server needs the same versions of Bobquest and the magic mods as the server, and of Modern Minecarts and the mob mods if the server has them.
+Everyone on a server needs the same versions of Bobquest and the magic mods as the server, and of any mod marked "If the server has it" or "If the server has them" that the server uses.
 
 ## Playing (Windows)
 
@@ -115,6 +127,14 @@ To check that it worked, join a world and press **K**: the skills screen should 
 | R (hold) | Pick a spell (0.1.1 and later) |
 | V | Cast the picked spell (0.1.1 and later) |
 | M | Map, with JourneyMap |
+| U | Make the horse you're sitting on yours, with Callable Horses |
+| H | Call your horse, with Callable Horses |
+| Y | See your horse's stats, with Callable Horses |
+| N | Hitch or unhitch a cart, with AstikorCarts Redux |
+| I | Go slower with a cart, with AstikorCarts Redux |
+| X | Open or close the sail, with Small Ships |
+
+Those horse, cart and ship mods normally use keys that Bobquest and the magic mods already have. Versions after 0.1.2 move them to the keys above the first time you join a world, unless you'd picked your own.
 
 All of them can be changed under Options > Controls > Key Binds.
 
@@ -150,5 +170,5 @@ New places, from Bobquest or the other mods, only show up in parts of the world 
 ## If something goes wrong
 
 - **The game says a mod is missing or needs another version:** check that the files match the ones above. The usual causes are one of the five magic mods missing, YUNG's Better Dungeons without YUNG's API, Towns and Towers without Cristel Lib and Cloth Config, Creeper Overhaul without Resourceful Lib and Resourceful Config, or a file made for another Minecraft version.
-- **You can't join the server:** your Bobquest, magic mods, mob mods or Modern Minecarts probably aren't the same files as the server's.
+- **You can't join the server:** one of your mods probably isn't the same file as the server's.
 - **K or another key does nothing:** check that you started the **NeoForge** profile, and that no other mod uses the same key (Options > Controls > Key Binds).

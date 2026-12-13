@@ -20,33 +20,40 @@ How the order was picked:
 
 ### 1. Modpack and world
 
+The mods that change the world are locked as they are for now (2026-12-13). There's no rush to start the long-term world, and fewer of them keeps it close to vanilla.
+
 - [ ] Start the whole modpack together, and work through the [testing checklist](TESTING.md) for gear, uniques and towns.
 - [x] **Pick the structure mods.** No new ones for now (2026-12-13); see [On hold](#on-hold).
 - [x] **Decide on roads between towns.** None for now (2026-12-13); see [On hold](#on-hold).
 - [x] **Choose the mob mods**, since one of them adds places (2026-12-13): [Friends&Foes](https://modrinth.com/mod/friends-and-foes-forge), [Variants&Ventures](https://modrinth.com/mod/variants-and-ventures) and [Creeper Overhaul](https://modrinth.com/mod/creeper-overhaul). They're in the modpack, not tried in-game yet.
-- [ ] Start the long-term world once the pack is tested.
+- [ ] Start the long-term world, but only once the pack is tested.
 
 ### 2. Events and danger levels
 
-- [ ] **Events and server history.** One shared signal for things like "place discovered", "place cleared", "leader killed" and "town leveled up". Quests, guilds and seasons will listen to it. The first use is name plaques for first clears and server-wide announcements. A place must be able to be cleared more than once, or refilling dungeons won't fit later.
-- [ ] **Danger levels.** Coins and guarded places already scale with distance from spawn, using a coin setting. Replace that with one danger rating per region and dimension, which mobs, loot and quests all read.
+How both should work was decided on 2026-12-13.
+
+- [ ] **Events and server history.** One shared signal for things like "place discovered", "place cleared", "leader killed" and "town leveled up". Quests, guilds and seasons will listen to it. The first use is announcing milestones that a party or the whole server reached together. No plaques for who cleared a place first: the server works together, it doesn't compete. A place can be cleared more than once, which refilling dungeons and quests need.
+- [ ] **Danger levels.** Coins and guarded places already scale with distance from spawn, using a coin setting. Replace that with named regions, made from the world's seed, which mobs, loot and quests all read. A region's danger goes up with its distance from spawn, and some biomes and dimensions set their own.
+- [ ] **Regions on the map.** JourneyMap shows each region's border, name and danger (as shading). It can: the version of its plugin tools we already build with draws outlined, shaded and labeled areas.
+
+Still open: the distances, and which biomes and dimensions set their own danger.
 
 ### 3. Mobs and refilling dungeons
 
 - [ ] Balance the mob mods chosen in step 1 against the danger levels.
-- [ ] Dungeons that refill. Decide what can be earned again: today each player gets one stash and one roll for a unique per place.
+- [ ] Dungeons that refill (decided 2026-12-13). Some time after a clear, the mobs and the normal stash come back. Players who don't have that place's unique yet get another roll for it, with a lower chance than the first; players who have it don't, so uniques can't be farmed. Today each player gets one stash and one roll per place. Still open: how long a refill takes.
 
 ### 4. Quests
 
-Built ourselves, because quests have to know our places, coins, parties and towns. None of this needs characters to talk to.
+Built ourselves (decided 2026-12-13), because quests have to know our places, coins, parties and towns. None of this needs characters to talk to.
 
 - [ ] Quest tracking, a journal tab and credit for the whole party.
-- [ ] A bounty board, for mobs and items.
+- [ ] A bounty board: a block that gives out jobs to kill mobs or hand in items.
 - [ ] Radiant quests: generated jobs that send players to places already in the world.
 
 ### 5. Townspeople
 
-We have no characters of our own yet, so this is the largest new system. Try Easy NPC, MCA Reborn and Guard Villagers first, to see whether one could be the base.
+We have no characters of our own yet, so this is the largest new system. [Easy NPC: Core](https://modrinth.com/mod/easy-npc-core) will supply the characters' looks and dialogue (decided 2026-12-13). Our code sets them up from presets, and the mod's editing screens aren't used. Everything that matters (roles, home towns, shops, trainers, quests) is saved by Bobquest, so characters of our own can replace Easy NPC later. It joins the modpack when this step starts, since it adds nothing by itself.
 
 - [ ] One basic townsperson with a job, some dialogue and a home town.
 - [ ] Trainers and shopkeepers.
@@ -55,58 +62,75 @@ We have no characters of our own yet, so this is the largest new system. Try Eas
 
 ### 6. The big ideas
 
-In any order, once what they need is built.
+Things to do together come first (decided 2026-12-13), in any order once what they need is built.
+
+| Idea | Needs |
+| --- | --- |
+| Server events: merchant caravans, town sieges, boss attacks | Danger levels, townspeople |
+| Raids: dungeons for 4 to 8 players | Danger levels, mobs |
+| World bosses | Danger levels, events |
+| Guilds and factions | Quests, townspeople |
+| Pets (*Bob's Best Friend*) | Danger levels. Still open: a mod such as Doggy Talents Next, or our own |
+
+Held until those are built, and then only if we want more:
 
 | Idea | Needs |
 | --- | --- |
 | Story quests | Quests, townspeople |
-| Guilds and factions | Quests, townspeople |
 | Crime and guards | Townspeople |
 | Curses with upsides | Quests (for the cure), guards |
-| Server events: sieges, boss attacks, a merchant caravan | Danger levels, townspeople |
 | Followers | Townspeople, danger levels |
-| Pets (*Bob's Best Friend*) | Danger levels; after followers if we build our own |
-| Raids | Danger levels, mobs |
-| World bosses | Danger levels, events |
-| Space (*Bobs in Space*) | Danger levels that work in other dimensions |
 | Seasons | Events, and enough of the rest to fill a season |
+| Space (*Bobs in Space*) | Danger levels that work in other dimensions |
 
 ## Any time
 
 Nothing else waits for these.
 
-**Our own code**
+**Our own code, first** (picked 2026-12-13)
 
 - [ ] Journal pins and notes
-- [ ] More wands
 - [ ] Skill books (suggested as a first task for new contributors, so check nobody has started)
+- [ ] More wands: lightning, nature, blood, ender and evocation
 - [ ] Learning by breaking down items
+
+**Our own code, when someone feels like it**
+
+- [ ] Accessory slots (*Top Gear*) and a hat slot (*Macaroni Time*): rings, charms, belts and hats of our own, worn on the Curios screen that's already there
+
+**Our own code, after the danger levels**
+
+- [ ] Legendary resets (permanent bonuses change the balance)
+- [ ] Lockpicking and sneaking (before crime and guards, if we want both)
 - [ ] Player market stalls
 - [ ] Shouts
-- [ ] Lockpicking and sneaking (before crime and guards, if we want both)
-- [ ] Legendary resets (after danger levels, since permanent bonuses change the balance)
 - [ ] Steam trains (*Getting Railed*): a locomotive look, smoke and a whistle for Modern Minecarts' furnace minecart
 
 **Mostly adding a mod**
 
-- [ ] Furniture (*Livin' Large*)
-- [ ] Hats (*Macaroni Time*)
-- [ ] Card games (*Bobbywarez*)
-- [ ] Carts and horses (*Handy Horsies, and Carts Too!*)
-- [ ] Ships that sail (*Maximum Piracy*)
-- [x] Chained minecarts and faster rails (*Getting Railed*), from [Modern Minecarts](https://modrinth.com/mod/modern-minecarts) (added 2026-12-13, not tried in-game yet)
+These are in the modpack, but nobody has tried them in-game yet.
+
+- [x] Furniture (*Livin' Large*): [Another Furniture](https://modrinth.com/mod/another-furniture) (added 2026-12-13)
+- [x] Armor for looks (*Macaroni Time*): [Cosmetic Armor Reworked Forked](https://modrinth.com/mod/cosmetic-armor-reworked-forked) (added 2026-12-13)
+- [x] Carts and horses (*Handy Horsies, and Carts Too!*): [AstikorCarts Redux](https://modrinth.com/mod/astikorcarts-redux), [Horseman](https://modrinth.com/mod/horseman) and [Callable Horses](https://modrinth.com/mod/callable-horses) (added 2026-12-13)
+- [x] Ships that sail (*Maximum Piracy*): [Small Ships](https://modrinth.com/mod/small-ships) (added 2026-12-13)
+- [x] Chained minecarts and faster rails (*Getting Railed*), from [Modern Minecarts](https://modrinth.com/mod/modern-minecarts) (added 2026-12-13)
 
 ## On hold
 
-Not now, but not ruled out (decided 2026-12-13). All of these change the world, so if we add them later their places will only appear in newly explored land.
+Not now, but not ruled out (decided 2026-12-13). The held big ideas are in [step 6](#6-the-big-ideas).
+
+The first three change the world, so if we add them later their places will only appear in newly explored land.
 
 - **More structure mods:** Tidal Towns, When Dungeons Arise and Moog's Voyager Structures. Their places would also need adding to our lists.
 - **Roads between towns:** hard to build.
 - **[Illager Invasion](https://modrinth.com/mod/illager-invasion):** the first choice if we want more enemies later. It adds about a dozen illagers, among them spellcasters and a necromancer, and five kinds of places. It also makes village raids harder, so it should wait for the danger levels.
+- **More furniture:** Handcrafted or Macaw's Furniture, if builders want more for taverns and the castle than Another Furniture has.
 
 ## Not planned
 
 - **L_Ender's Cataclysm, Mowzie's Mobs and Born in Chaos:** we wanted mobs that look vanilla and aren't too hard, so the three in [step 1](#1-modpack-and-world) were picked instead (2026-12-13).
 - **Create** (not for now), and Steam 'n' Rails, which needs it: great trains, but too complex and heavy for this pack. Modern Minecarts was picked instead (2026-12-13).
+- **Card and casino games** (*Bobbywarez*: Charta, Charta: Casino and Jackpot): skipped for now, to keep the pack about adventure and travel (2026-12-13).
 - **Ars Nouveau:** a second spell system, while our magic skills are built around Iron's Spells.
 - **Apotheosis:** its random loot bonuses overlap with our own found gear.

@@ -155,3 +155,17 @@ Only with Friends&Foes, Variants&Ventures, Creeper Overhaul and the two mods the
 - [ ] The new creepers don't spawn in a claimed town, and their explosions don't damage it
 - [ ] With the Headsman perk, axe kills of the new creepers sometimes drop a creeper head
 - [ ] An iceologer's cabin, an illusioner's shack or training grounds, and the Wildfire Citadel in the Nether show their names when you find them
+
+## 12. Extra: horses, carts, ships, furniture and cosmetic armor
+
+Only with AstikorCarts Redux, Horseman, Callable Horses, Small Ships, Another Furniture and Cosmetic Armor Reworked Forked (modpacks after 0.1.2 include them):
+
+- [ ] The game starts with all of them in
+- [ ] After joining a world, K, O, V, R and Z still do only what Bobquest and the magic mods use them for
+- [ ] U makes the horse you're on yours, H calls it from far away, and Y shows its stats
+- [ ] Horseman's copper horn also calls a horse. Do we want both ways?
+- [ ] N hitches a cart to a horse, and it follows smoothly with a second player riding
+- [ ] A ship sails with several players aboard, and X works the sail
+- [ ] A magic ring and cosmetic armor can be worn at the same time, and both screens are easy to find
+- [ ] Furniture fits the look of the tavern and the castle
+- [ ] Another player's horse, cart or ship inside a claimed town isn't a problem; a player's cannonballs do break blocks there, like their TNT does
