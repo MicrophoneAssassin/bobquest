@@ -94,6 +94,14 @@ Wands and staffs (`/bobquest kit wands`, and `/give @s irons_spellbooks:graybear
 - [ ] With YUNG's: `/locate structure betterdungeons:zombie_dungeon`. Opening a main chest gives a link back to the entrance, and the link works
 - [ ] Chests in dungeons, towers and ocean ruins sometimes hold an extra find. Is it good enough?
 
+Regions and danger (after 0.1.2):
+
+- [ ] Joining a world and walking into a new region shows its name and danger above the hotbar, and walking along a border doesn't keep repeating it
+- [ ] The names suit the land. Are regions (about 800 blocks) too big, or too small?
+- [ ] `/bobquest region` agrees with the message, and says danger 4 in the deep dark
+- [ ] Danger goes up at a good pace: 2 about 1000 blocks from spawn, 4 about 3000. The Nether starts at 2 and the End at 3
+- [ ] A guarded place at danger 3 or 4 is clearly harder than one near spawn, and worth it
+
 ## 6. Towns, journal and travel
 
 - [ ] Claim a village with a Town Charter: the name shows as you walk in and out

@@ -11,12 +11,12 @@ import dev.bobquest.Bobquest;
 import dev.bobquest.artifact.Artifact;
 import dev.bobquest.artifact.ArtifactHunt;
 import dev.bobquest.discovery.Place;
-import dev.bobquest.economy.Coins;
 import dev.bobquest.gear.Unique;
 import dev.bobquest.gear.UniqueDrops;
 import dev.bobquest.history.History;
 import dev.bobquest.journal.Travel;
 import dev.bobquest.party.PartyService;
+import dev.bobquest.region.Regions;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -213,7 +213,7 @@ public final class DungeonWarp {
             offer(player, click.dungeon);
             if (site.rollUnique(player.getUUID())) {
                 UniqueDrops.rollInDungeon(player, DUNGEONS.get(click.dungeon.place.structure()).uniques,
-                        Coins.distanceFactor(player.serverLevel(), click.chest), player.getRandom());
+                        Regions.danger(player.serverLevel(), click.chest), player.getRandom());
             }
             // One search per dungeon for the whole server. It goes to whoever opened the chest.
             if (ArtifactHunt.search(player.serverLevel(), Artifact.GRAVEKEEPERS_LANTERN, click.dungeon.place)) {

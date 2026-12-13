@@ -8,6 +8,7 @@ import dev.bobquest.economy.Coin;
 import dev.bobquest.economy.Coins;
 import dev.bobquest.economy.ExchangeBlock;
 import dev.bobquest.perk.PerkSupport;
+import dev.bobquest.region.Regions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -73,16 +74,6 @@ public class EconomyTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
-    public static void lootGrowsWithDistanceFromSpawn(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        BlockPos spawn = level.getSharedSpawnPos();
-        helper.assertValueEqual(Coins.distanceFactor(level, spawn), 1.0, "at spawn");
-        helper.assertValueEqual(Coins.distanceFactor(level, spawn.east(Config.COIN_DISTANCE_STEP.get())), 2.0, "one step out");
-        helper.assertValueEqual(Coins.distanceFactor(level, spawn.east(1_000_000)), Config.COIN_DISTANCE_MAX.get(), "capped");
-        helper.succeed();
-    }
-
     // ---- Where coins come from ----
 
     @GameTest(template = "empty")
@@ -94,6 +85,20 @@ public class EconomyTests {
                 .create(LootContextParamSets.CHEST);
         int value = table.getRandomItems(params).stream().mapToInt(Coins::value).sum();
         helper.assertTrue(value >= 4 && value <= 16, "4 to 16 copper at spawn, got " + value);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void chestCoinsGrowWithDanger(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos far = level.getSharedSpawnPos().east(1_000_000);
+        int danger = Regions.danger(level, far);
+        LootTable table = level.getServer().reloadableRegistries().getLootTable(BuiltInLootTables.SIMPLE_DUNGEON);
+        LootParams params = new LootParams.Builder(level)
+                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(far)).create(LootContextParamSets.CHEST);
+        int value = table.getRandomItems(params).stream().mapToInt(Coins::value).sum();
+        helper.assertValueEqual(danger, Config.DANGER_MAX.get(), "danger far out");
+        helper.assertTrue(value >= 4 * danger && value <= 16 * danger, "4 to 16 copper times " + danger + ", got " + value);
         helper.succeed();
     }
 

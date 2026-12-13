@@ -1,0 +1,23 @@
+# Notes for `region/`
+
+Named regions and their danger levels (1 to `dangerMax`, 4). Anything that should get harder or richer reads `Regions.danger(level, pos)`; nothing else measures distance from spawn for that.
+
+- `Regions`: the lookup. The world is cut into squares of `SIZE` (800) blocks, each with one center at a seeded spot; a region is everywhere nearest to one center, so its border is made of straight lines. Nothing is saved or cached, and unexplored land works too. `at` is null in dimensions without regions.
+- `Region`: center and the region's own danger. `RegionNames`: a first word plus a word that suits the biome at the center. Names are plain text, the same in every language.
+- `RegionBorders`: the message above the hotbar on entering. `/bobquest region` (`command/RegionCommand`) shows the region and the danger where you stand.
+
+## Danger
+
+- A region: its dimension's start (`data_maps/dimension_type/danger.json`: overworld 1, Nether 2, End 3) plus 1 per `dangerDistanceStep` (1000) between its center and the middle (world spawn in the overworld, 0,0 elsewhere). The region around the middle always gets the plain start. Distances are the dimension's own blocks, not times 8 for the Nether.
+- A spot: its region's danger, or its biome's (`data_maps/worldgen/biome/danger.json`) if that is higher. Biomes only raise it.
+- `dangerMax` caps both. A dimension that isn't in its file has no regions and danger 1, apart from its biomes.
+
+These numbers were picked by Claude (2026-12-13) and the user may retune them.
+
+Who reads it: coins (`CoinDrops`, `CoinLootModifier`), found gear and extra finds (`gear/`), unique rolls, and guarded places (`encounter/`, at the stash, for the whole place). Ordinary wild mobs aren't stronger in dangerous regions; that waits for the mob balancing in step 3 of the roadmap.
+
+## Quirks
+
+- `SIZE`, `MARGIN`, `SALT` and the order of the random draws decide every border and name in existing worlds. Moving the world's spawn changes the danger, not the borders.
+- `name` samples the biome at the top of the world: cave biomes lie below the surface ones, even inside mountains.
+- Data map values can't be read until data packs have loaded, so don't call this during registration.

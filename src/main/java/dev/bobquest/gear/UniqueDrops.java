@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** Who finds which {@link Unique}s, in stashes and in the main chests of big dungeons. */
 public final class UniqueDrops {
-    /** The chance near spawn; twice that one distance step out, three times from two. */
+    /** The chance at danger level 1; twice that at level 2, three times from level 3. */
     static final double CHANCE = 0.15;
     /** How much likelier a place's own uniques are than the others. */
     static final int HOME_WEIGHT = 3;
@@ -28,7 +28,7 @@ public final class UniqueDrops {
     }
 
     /**
-     * Maybe puts a unique in a new share. {@code step} is 0 for a near stash, 1 for a middle and 2 for a far one.
+     * Maybe puts a unique in a new share. {@code step} is 0 at danger level 1, 1 at level 2 and 2 from level 3.
      * Call it before adding the other loot, which can fill every slot.
      */
     public static void roll(Container share, ServerPlayer player, List<Unique> home, int step, RandomSource random) {
@@ -42,8 +42,8 @@ public final class UniqueDrops {
      * A player's roll in a dungeon whose main chest they opened. Others use that chest too, so the unique goes
      * straight to the player, who is told about it.
      */
-    public static void rollInDungeon(ServerPlayer player, List<Unique> home, double distanceFactor, RandomSource random) {
-        Unique unique = find(player, home, Math.clamp((int) (distanceFactor - 1), 0, 2), random);
+    public static void rollInDungeon(ServerPlayer player, List<Unique> home, int danger, RandomSource random) {
+        Unique unique = find(player, home, Math.clamp(danger - 1, 0, 2), random);
         if (unique != null) {
             ItemStack stack = new ItemStack(unique.item());
             player.sendSystemMessage(Component.translatable("bobquest.unique.found", stack.getDisplayName()).withStyle(ChatFormatting.LIGHT_PURPLE));

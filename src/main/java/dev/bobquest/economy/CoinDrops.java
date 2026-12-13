@@ -7,6 +7,7 @@ import dev.bobquest.blessing.Blessings;
 import dev.bobquest.Bobquest;
 import dev.bobquest.Config;
 import dev.bobquest.perk.PerkSupport;
+import dev.bobquest.region.Regions;
 import dev.bobquest.skill.SkillEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,12 +20,12 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 
 /**
- * Hostile mobs a player kills sometimes drop a few copper, more farther from spawn.
+ * Hostile mobs a player kills sometimes drop a few copper, more in dangerous regions.
  * Mobs from spawners drop none, so mob farms don't print money.
  */
 @EventBusSubscriber(modid = Bobquest.MODID)
 public final class CoinDrops {
-    /** Copper a mob drops at world spawn, before the distance factor. */
+    /** Copper a mob drops at danger 1, before the danger level multiplies it. */
     static final int MIN_MOB_COPPER = 1;
     static final int MAX_MOB_COPPER = 2;
 
@@ -42,7 +43,7 @@ public final class CoinDrops {
         }
         int base = MIN_MOB_COPPER + mob.getRandom().nextInt(MAX_MOB_COPPER - MIN_MOB_COPPER + 1);
         double fortune = Blessings.has(player, Blessing.FORTUNE) ? Blessings.FORTUNE_COINS : 1.0;
-        int amount = (int) Math.round(base * fortune * ArtifactPerks.mobCoins(level.getServer()) * Coins.distanceFactor(level, mob.blockPosition()));
+        int amount = (int) Math.round(base * fortune * ArtifactPerks.mobCoins(level.getServer()) * Regions.danger(level, mob.blockPosition()));
         for (ItemStack stack : Coins.stacksFor(amount)) {
             ItemEntity item = new ItemEntity(level, mob.getX(), mob.getY(), mob.getZ(), stack);
             item.setDefaultPickUpDelay();

@@ -94,14 +94,13 @@ public class GearTests {
     }
 
     @GameTest(template = "empty")
-    public static void placeLootGetsBetterFurtherOut(GameTestHelper helper) {
+    public static void placeLootGetsBetterWithDanger(GameTestHelper helper) {
         List<ResourceKey<LootTable>> tables = List.of("near", "mid", "far").stream()
                 .map(t -> ResourceKey.create(Registries.LOOT_TABLE, Bobquest.id("chests/place_" + t))).toList();
         PlaceLoot places = new PlaceLoot(TagKey.create(Registries.STRUCTURE, Bobquest.id("dungeons")), 1, tables);
-        helper.assertValueEqual(places.tableAt(1.0), tables.get(0), "table at spawn");
-        helper.assertValueEqual(places.tableAt(1.99), tables.get(0), "table short of the first step");
-        helper.assertValueEqual(places.tableAt(2.0), tables.get(1), "table one step out");
-        helper.assertValueEqual(places.tableAt(4.0), tables.get(2), "table past the last step");
+        helper.assertValueEqual(places.tableAt(1), tables.get(0), "table at danger 1");
+        helper.assertValueEqual(places.tableAt(2), tables.get(1), "table at danger 2");
+        helper.assertValueEqual(places.tableAt(4), tables.get(2), "table past the last one");
 
         ServerPlayer player = player(helper);
         DiscoveryTests.inStructure(helper, player, BuiltinStructures.DESERT_PYRAMID, () -> {
@@ -111,7 +110,7 @@ public class GearTests {
             for (int step = 0; step < tables.size(); step++) {
                 List<ItemStack> found = new ArrayList<>();
                 for (int i = 0; i < 200; i++) {
-                    places.roll(context, player.blockPosition(), step + 1.0, found);
+                    places.roll(context, player.blockPosition(), step + 1, found);
                 }
                 helper.assertValueEqual(found.size(), 200, "finds in 200 chests at step " + step);
                 helper.assertValueEqual(found.stream().anyMatch(s -> s.is(Items.DIAMOND_SWORD)), step == 2, "diamond swords at step " + step);

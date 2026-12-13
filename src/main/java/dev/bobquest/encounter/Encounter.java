@@ -23,7 +23,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 /**
  * Who guards a kind of structure and what they guard, from {@code data/<namespace>/encounter/<name>.json}.
  * Structures are plain ids, so one from a mod that isn't installed simply never comes up.
- * {@code loot} lists loot tables from near to far: the second is used 1x the distance step out, and so on.
+ * {@code loot} lists loot tables from safe to dangerous: the first is for danger level 1, the second for 2, and so on.
  * {@code uniques} are the ones most likely to be found here. {@code artifact}, if any, is one the leader may carry.
  */
 public record Encounter(List<ResourceLocation> structures, List<Fighter> guards, int minGuards, int maxGuards,
@@ -53,9 +53,9 @@ public record Encounter(List<ResourceLocation> structures, List<Fighter> guards,
             Artifact.CODEC.optionalFieldOf("artifact").forGetter(Encounter::artifact)
     ).apply(instance, Encounter::new));
 
-    /** How many guards stand at a place this far out (see {@code Coins.distanceFactor}): one more per distance step. */
-    public int guardCount(double distanceFactor, RandomSource random) {
-        return minGuards + random.nextInt(Math.max(1, maxGuards - minGuards + 1)) + (int) (distanceFactor - 1);
+    /** How many guards stand at a place this dangerous (see {@code Regions.danger}): one more per level above 1. */
+    public int guardCount(int danger, RandomSource random) {
+        return minGuards + random.nextInt(Math.max(1, maxGuards - minGuards + 1)) + danger - 1;
     }
 
     public Fighter pickGuard(RandomSource random) {
@@ -69,12 +69,12 @@ public record Encounter(List<ResourceLocation> structures, List<Fighter> guards,
         return guards.getLast();
     }
 
-    public ResourceKey<LootTable> lootAt(double distanceFactor) {
-        return loot.get(lootStep(distanceFactor));
+    public ResourceKey<LootTable> lootAt(int danger) {
+        return loot.get(lootStep(danger));
     }
 
-    /** Which loot table is used this far out, 0 being the nearest. */
-    public int lootStep(double distanceFactor) {
-        return Math.clamp((int) (distanceFactor - 1), 0, loot.size() - 1);
+    /** Which loot table is used at this danger level, 0 being the first. */
+    public int lootStep(int danger) {
+        return Math.clamp(danger - 1, 0, loot.size() - 1);
     }
 }

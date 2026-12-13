@@ -3,14 +3,11 @@ package dev.bobquest.economy;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
-import dev.bobquest.Config;
 
 /** Counting, paying and handing out coins. All amounts are in copper. */
 public final class Coins {
@@ -84,16 +81,6 @@ public final class Coins {
             }
         }
         return stacks;
-    }
-
-    /**
-     * How much richer loot is at a spot: 1 at world spawn, rising by 1 every
-     * {@code coinDistanceStep} blocks out, up to {@code coinDistanceMax}.
-     */
-    public static double distanceFactor(ServerLevel level, BlockPos pos) {
-        BlockPos spawn = level.getSharedSpawnPos();
-        double distance = Math.sqrt(Math.pow(pos.getX() - spawn.getX(), 2) + Math.pow(pos.getZ() - spawn.getZ(), 2));
-        return Math.min(Config.COIN_DISTANCE_MAX.get(), 1.0 + distance / Config.COIN_DISTANCE_STEP.get());
     }
 
     /** Copper as gold, silver and copper coins, e.g. "2g 6s 3c". */

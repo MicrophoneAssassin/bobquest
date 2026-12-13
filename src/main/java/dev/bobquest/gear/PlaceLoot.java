@@ -18,7 +18,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
  * Extra loot for chests in one kind of place (a structure tag such as {@code #bobquest:dungeons}), whichever mod the
- * place is from. {@code loot} lists loot tables from near to far, one per distance step, like an encounter's.
+ * place is from. {@code loot} lists loot tables from safe to dangerous, one per danger level, like an encounter's.
  */
 public record PlaceLoot(TagKey<Structure> structures, double chance, List<ResourceKey<LootTable>> loot) {
     public static final Codec<PlaceLoot> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -29,18 +29,18 @@ public record PlaceLoot(TagKey<Structure> structures, double chance, List<Resour
 
     /** Adds this loot to {@code out} if the chest stands in such a place and is lucky. */
     @SuppressWarnings("deprecation") // the raw roll skips the loot modifiers, which already run on the chest's own loot
-    public void roll(LootContext context, BlockPos chest, double distanceFactor, List<ItemStack> out) {
+    public void roll(LootContext context, BlockPos chest, int danger, List<ItemStack> out) {
         ServerLevel level = context.getLevel();
         if (context.getRandom().nextDouble() >= chance
                 || !level.structureManager().getStructureWithPieceAt(chest, structures).isValid()) {
             return;
         }
-        level.getServer().reloadableRegistries().getLootTable(tableAt(distanceFactor))
+        level.getServer().reloadableRegistries().getLootTable(tableAt(danger))
                 .getRandomItemsRaw(context, LootTable.createStackSplitter(level, out::add));
     }
 
-    /** The loot table used this far out (see {@code Coins.distanceFactor}). */
-    public ResourceKey<LootTable> tableAt(double distanceFactor) {
-        return loot.get(Math.clamp((int) (distanceFactor - 1), 0, loot.size() - 1));
+    /** The loot table used at this danger level (see {@code Regions.danger}). */
+    public ResourceKey<LootTable> tableAt(int danger) {
+        return loot.get(Math.clamp(danger - 1, 0, loot.size() - 1));
     }
 }

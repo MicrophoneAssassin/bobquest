@@ -1,0 +1,7 @@
+{
+  "values": {
+    "minecraft:overworld": 1,
+    "minecraft:the_nether": 2,
+    "minecraft:the_end": 3
+  }
+}

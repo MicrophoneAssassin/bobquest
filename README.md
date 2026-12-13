@@ -195,7 +195,7 @@ There are three coins: **copper**, **silver** (9 copper) and **gold** (9 silver)
 
 - **Chests:** every generated chest holds 4 to 16 copper.
 - **Mobs:** hostile mobs you kill have a 30% chance to drop 1 or 2 copper. Mobs from spawners drop none.
-- **Distance:** both grow by 1x for every 1000 blocks from world spawn, up to 4x.
+- **Danger:** both are multiplied by the [danger level](#regions-and-danger), from 1x to 4x.
 - **Coin exchange:** crafted from 2 gold ingots, an emerald and 3 planks. Right-click it with emeralds to sell them for 3 copper each, up to 16 emeralds per player per day (32 once the castle's Treasury is restored); right-click with a coin to buy an emerald for 9 copper (sneak to buy up to a stack). Right-click empty-handed to see the rates and what you can still sell today.
 
 All of these numbers are in `bobquest-common.toml`. The coin art is placeholder.
@@ -205,6 +205,23 @@ All of these numbers are in `bobquest-common.toml`. The coin art is placeholder.
 The first time you step inside a structure, its name appears on screen with a chime ("Plains Village", "Discovered"). Each structure counts once per player, and two villages are two places. Discoveries go in your journal and on your maps (see below).
 
 The structures that count are in the `bobquest:discoverable` structure tag: villages, outposts, temples, the witch hut, igloos, shipwrecks, ocean ruins and monuments, mansions, strongholds, ancient cities, trail ruins, trial chambers, fortresses, bastions and end cities. Mineshafts, ruined portals, buried treasure and nether fossils don't count. With [YUNG's Better Dungeons](https://modrinth.com/mod/yungs-better-dungeons), [Structory](https://modrinth.com/mod/structory), [Structory: Towers](https://modrinth.com/mod/structory-towers), [Dungeons and Taverns](https://modrinth.com/datapack/dungeons-and-taverns), [Towns and Towers](https://modrinth.com/mod/towns-and-towers) or [Friends&Foes](https://modrinth.com/mod/friends-and-foes-forge) installed, their places count too (all six are optional; the full list is in [docs/STRUCTURES.md](docs/STRUCTURES.md)). Names come from `place.<namespace>.<path>` lang keys, or from the structure's id in title case if there is none.
+
+## Regions and danger
+
+The world is divided into named regions, about 800 blocks across, such as "Thistle Fen". The name suits the land in the middle of the region. Each region has a **danger level** from 1 to 4. Walking into one shows its name and danger above the hotbar, and `/bobquest region` shows them again. Names and borders come from the world's seed, so existing worlds have them too.
+
+| Where | Danger |
+| --- | --- |
+| Overworld | 1 around spawn, one more for every 1000 blocks between spawn and the middle of the region |
+| Nether | The same, but starting at 2 |
+| End | The same, but starting at 3 |
+| Dark forests, ice spikes | At least 2 |
+| Soul sand valleys, basalt deltas | At least 3 |
+| The deep dark | 4 |
+
+More danger means more coins, stronger guards and better loot in guarded places, better extra finds and gear in chests, and better odds of a unique item. Ordinary mobs are no stronger in dangerous regions yet.
+
+The blocks per level and the highest level are `dangerDistanceStep` and `dangerMax` in `config/bobquest-common.toml`; they replace `coinDistanceStep` and `coinDistanceMax`, so set them again if you had changed those. Data packs can change the dimensions (`data/bobquest/data_maps/dimension_type/danger.json`) and biomes (`data/bobquest/data_maps/worldgen/biome/danger.json`). Dimensions from other mods have no regions until they're added there.
 
 ## Journal and travel
 
@@ -283,9 +300,9 @@ Worlds made before the castle don't get one by themselves: an operator can run `
 
 Some places hold a fight. The first time anyone comes near one, guards take up posts inside, with a named leader beside a sealed **stash**. Kill the leader and the stash opens, the place's name shows with "Cleared", and everyone's journal marks it cleared. Each player finds their own share of loot in the stash, once, and can come back later for what they left. Guards don't respawn.
 
-Farther from spawn there are more guards (one per 1000 blocks), they have more health (+35%) and hit harder (+20%), and the stash is richer, up to 3000 blocks out. The distances follow the coin settings in the config.
+For every [danger level](#regions-and-danger) above 1 there is one more guard, and they all have more health (+35%) and hit harder (+20%). The stash gets richer too.
 
-**Bandit camps** are our own guarded places: a log palisade with a gate (and sometimes a gap in one side), a smoky campfire, tents, a low lookout, and barrels of supplies. No two are laid out alike. Five to seven pillagers and vindicators hold each one, more farther out, and the stash is in the leader's striped tent at the back. They stand on fairly level ground in plains, meadows, savanna, light forest, taiga, snowy plains and desert, away from villages. `/locate structure bobquest:bandit_camp` finds one; `/bobquest generate bandit_camp` builds an empty one to look at.
+**Bandit camps** are our own guarded places: a log palisade with a gate (and sometimes a gap in one side), a smoky campfire, tents, a low lookout, and barrels of supplies. No two are laid out alike. Five to seven pillagers and vindicators hold each one, more in dangerous regions, and the stash is in the leader's striped tent at the back. They stand on fairly level ground in plains, meadows, savanna, light forest, taiga, snowy plains and desert, away from villages. `/locate structure bobquest:bandit_camp` finds one; `/bobquest generate bandit_camp` builds an empty one to look at.
 
 Also guarded, when the mod is installed: Structory's graveyard (undead) and abandoned camp (bandits), and Structory: Towers' pillager lookout. Nothing is placed on peaceful. Data packs can guard any structure with a file in `data/<namespace>/encounter/`; the format is in [encounter/CLAUDE.md](src/main/java/dev/bobquest/encounter/CLAUDE.md).
 
@@ -308,7 +325,7 @@ A guarded place is cleared when its leader dies, and one of YUNG's big dungeons 
 
 Chests in some kinds of places can hold one extra find, whichever mod the place is from: a quarter of the chests in dungeons (temples, strongholds, trial chambers, and the dungeons of the mods above), and 15% of those in towers and outposts and in ocean ruins, wrecks and monuments. Villages and taverns get none, and neither do guarded stashes, which have their own loot.
 
-The find is ingots, emeralds, a golden apple, an enchanted book, a wand or a piece of gear, usually enchanted, which can be Fine or Superior. It gets better with distance from spawn: iron gear at first, stronger enchantments and some diamonds from 1000 blocks out, and diamond gear from 2000. The chances are under `places` in `data/bobquest/loot_modifiers/found_gear.json`, and the finds are the loot tables `chests/place_near`, `place_mid` and `place_far`.
+The find is ingots, emeralds, a golden apple, an enchanted book, a wand or a piece of gear, usually enchanted, which can be Fine or Superior. It gets better with the [danger level](#regions-and-danger): iron gear at 1, stronger enchantments and some diamonds at 2, and diamond gear from 3. The chances are under `places` in `data/bobquest/loot_modifiers/found_gear.json`, and the finds are the loot tables `chests/place_near`, `place_mid` and `place_far`.
 
 ## Found gear
 
@@ -330,7 +347,7 @@ Weapons, armor, shields, digging tools, wands and staffs in generated chests and
 | Soft Landing | Boots | Fall 3 blocks farther unhurt |
 | Deep Breath | Helmets | More air under water |
 
-A quarter of the gear in chests is Fine. Near spawn 8% is Superior, rising with distance to 32% at 3000 blocks; the stash of a guarded place doubles that. The chances are in `data/bobquest/loot_modifiers/found_gear.json`. Crafted gear keeps its own edge: only a smith's perks add their bonuses, and only a smith makes Legendary gear. Chests that were opened before this was added keep what they had.
+A quarter of the gear in chests is Fine. At danger level 1, 8% is Superior, rising to 32% at level 4; the stash of a guarded place doubles that. The chances are in `data/bobquest/loot_modifiers/found_gear.json`. Crafted gear keeps its own edge: only a smith's perks add their bonuses, and only a smith makes Legendary gear. Chests that were opened before this was added keep what they had.
 
 ## Unique items
 
@@ -351,7 +368,7 @@ Twelve named items can turn up in the stashes of guarded places and, with YUNG's
 | Gossamer | Boots | Cobwebs, berry bushes and powder snow don't slow you | Spider caves |
 | Long Way Down | Boots | Falling hurts enemies within 4 blocks instead of you, for up to 10 hearts | Pillager lookouts |
 
-Each player's share of a stash has a 15% chance to hold one near spawn, 30% from 1000 blocks out and 45% from 2000. In a big dungeon you get one roll with the same chances, the first time you open one of its main chests. Other players share that chest, so your unique goes straight into your inventory, with a chat message; everyone who opens a main chest gets their own roll. A place's own uniques are three times as likely as the others, but any of them can be anywhere. You only find ones you haven't found before until you have had all twelve; after that they can repeat. Shares that were already opened keep what they had.
+Each player's share of a stash has a 15% chance to hold one at [danger level](#regions-and-danger) 1, 30% at 2 and 45% from 3. In a big dungeon you get one roll with the same chances, the first time you open one of its main chests. Other players share that chest, so your unique goes straight into your inventory, with a chat message; everyone who opens a main chest gets their own roll. A place's own uniques are three times as likely as the others, but any of them can be anywhere. You only find ones you haven't found before until you have had all twelve; after that they can repeat. Shares that were already opened keep what they had.
 
 ## Leaving a dungeon
 
@@ -377,6 +394,7 @@ New worlds start with a **starter tavern** at spawn: the ground is levelled, the
 | `/bobquest reset <player>` | Operators | Wipe a player's skills |
 | `/bobquest places [player]` | Anyone (self), operators (others) | List discovered places |
 | `/bobquest places forget <player>` | Operators | Wipe a player's discovered places |
+| `/bobquest region` | Anyone | Show the region you're in and how dangerous it is |
 | `/bobquest xprate [multiplier]` | Operators | Show or change the XP multiplier live (10 = 10x faster) |
 | `/bobquest perks [player]` | Anyone (self), operators (others) | List unlocked perks and unspent points |
 | `/bobquest perk tree <skill>` | Anyone | Show a skill's perk tree; click a perk to unlock it |
@@ -422,4 +440,4 @@ Some perks change parts of vanilla that NeoForge has no hook for (anvil costs an
 
 Phases 1 to 3 are done; the latest release is 0.1.2. Phase 1 (the core framework) was playtested in co-op: the first 12 skills with XP and all their perks, the skills screen (K) and perk commands, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot), generated buildings (`/bobquest generate`) and towns (`/bobquest town`), and the starter tavern with two starter packs. Phase 2 added parties with a party screen (O), picked roles with buffs and shared kill XP (0.0.4), then shrine blessings, a Sort button on chests and operator testing commands (0.0.5); parties were playtested in co-op. Phase 3 replaces buying a house with claimable towns: a charter, protection from mobs, five levels of projects, a town chest, golems and nicknames (0.0.6, not yet playtested), and adds the journal (J) with map markers and free fast travel between waystones, the tavern and level 3 towns (0.0.6; the journal and waystones were playtested and work). Phase 4: the ruined castle, its protection, the steward's table and the Gatehouse (0.0.7), then the Great Hall, Chapel, Library, Forge and Treasury (0.0.8, seen in-game). Phase 5 (in progress): guarded places, bandit camps, the trip back to a dungeon's entrance, and support for YUNG's Better Dungeons and Structory (0.0.10, not yet seen in-game). Then the shared party everyone joins at login, the role prompt and the party compass (0.1.0, seen in-game only with stand-in players). Phase 6 (in progress) is gear: found gear with qualities and bonuses and twelve unique items, six of them armor, are built (0.1.1, not yet seen in-game). Optional support for Dungeons and Taverns and Towns and Towers and extra loot by kind of place are also built, not yet tried with the mods installed. Magic comes from Iron's Spells 'n Spellbooks, with a starting Mage's Pack and the Sorcery and Mending skills, also in 0.1.1, and so are party pings (Z); both were playtested and work well. Version 0.1.2 adds the steps from spellbook to wand to staff, with three wands, and six artifacts the whole server finds and carries home to the castle; neither has been seen in-game yet. Since 0.1.2, the server keeps a history of cleared places and announces milestones; not seen in-game yet. 282 automated GameTests pass.
 
-Still to try: milestones, artifacts, wands and staffs, towns, found gear and uniques, and the guarded places, bandit camps and dungeon trips. Later journal tabs: player pins and notes. Everything else we might add one day is in [docs/IDEAS.md](docs/IDEAS.md), and a suggested order for it is in [docs/ROADMAP.md](docs/ROADMAP.md).
+Still to try: regions and danger levels, milestones, artifacts, wands and staffs, towns, found gear and uniques, and the guarded places, bandit camps and dungeon trips. Later journal tabs: player pins and notes. Everything else we might add one day is in [docs/IDEAS.md](docs/IDEAS.md), and a suggested order for it is in [docs/ROADMAP.md](docs/ROADMAP.md).

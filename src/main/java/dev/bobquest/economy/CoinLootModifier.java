@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import dev.bobquest.blessing.Blessing;
 import dev.bobquest.blessing.Blessings;
+import dev.bobquest.region.Regions;
 import io.redspace.ironsspellbooks.IronsSpellbooks;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.BlockPos;
@@ -58,7 +59,7 @@ public class CoinLootModifier extends LootModifier {
             }
         }
         int base = minCopper + context.getRandom().nextInt(maxCopper - minCopper + 1);
-        double factor = Coins.distanceFactor(context.getLevel(), BlockPos.containing(context.getParam(LootContextParams.ORIGIN))) * (fortune ? Blessings.FORTUNE_COINS : 1.0);
+        double factor = Regions.danger(context.getLevel(), BlockPos.containing(context.getParam(LootContextParams.ORIGIN))) * (fortune ? Blessings.FORTUNE_COINS : 1.0);
         int amount = (int) Math.round(base * factor);
         loot.addAll(Coins.stacksFor(amount));
         return loot;

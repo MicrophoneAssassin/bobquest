@@ -8,7 +8,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import dev.bobquest.Bobquest;
 import dev.bobquest.economy.CoinLootModifier;
-import dev.bobquest.economy.Coins;
+import dev.bobquest.region.Regions;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -53,12 +53,12 @@ public class GearLootModifier extends LootModifier {
             return loot;
         }
         BlockPos chest = BlockPos.containing(context.getParam(LootContextParams.ORIGIN));
-        double distanceFactor = Coins.distanceFactor(context.getLevel(), chest);
+        int danger = Regions.danger(context.getLevel(), chest);
         boolean stash = isStash(context.getQueriedLootTableId());
         if (!stash) {
-            places.forEach(place -> place.roll(context, chest, distanceFactor, loot));
+            places.forEach(place -> place.roll(context, chest, danger, loot));
         }
-        double superior = superiorChance * distanceFactor * (stash ? stashFactor : 1.0);
+        double superior = superiorChance * danger * (stash ? stashFactor : 1.0);
         for (ItemStack stack : loot) {
             FoundGear.roll(stack, fineChance, superior, context.getRandom());
         }

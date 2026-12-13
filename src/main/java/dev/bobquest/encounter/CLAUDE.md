@@ -12,11 +12,11 @@ The leader's death posts `LeaderKilled` and then clears the place through `Histo
 
 ## JSON
 
-`structures` (ids), `guards` (list of `type`, optional `weight`, `health` multiplier, `equipment` by slot), `min_guards`, `max_guards`, `leader` (same shape as a guard), `leader_names` (one picked), `loot` (loot tables from near to far, one per distance step), `uniques` (optional, the unique items likeliest here; see `gear/CLAUDE.md`), `artifact` (optional, one the leader may drop; see `artifact/CLAUDE.md`). Keep loot tables under `chests/` so they get coins. Helmets given here are unbreakable and never drop: they stop the undead burning by day.
+`structures` (ids), `guards` (list of `type`, optional `weight`, `health` multiplier, `equipment` by slot), `min_guards`, `max_guards`, `leader` (same shape as a guard), `leader_names` (one picked), `loot` (loot tables from safe to dangerous, one per danger level), `uniques` (optional, the unique items likeliest here; see `gear/CLAUDE.md`), `artifact` (optional, one the leader may drop; see `artifact/CLAUDE.md`). Keep loot tables under `chests/` so they get coins. Helmets given here are unbreakable and never drop: they stop the undead burning by day.
 
 ## Numbers
 
-Distance uses `Coins.distanceFactor` (1 at spawn, +1 per `coinDistanceStep`, capped at `coinDistanceMax`). Per step: one more guard, `HEALTH_PER_STEP` 35%, `DAMAGE_PER_STEP` 20% (applied in the damage event, so arrows count).
+Strength and loot go by the danger level at the stash (`Regions.danger`, 1 to 4; see `region/CLAUDE.md`). Per level above 1: one more guard, `HEALTH_PER_STEP` 35%, `DAMAGE_PER_STEP` 20% (applied in the damage event, so arrows count).
 
 ## Quirks
 

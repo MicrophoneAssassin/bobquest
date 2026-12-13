@@ -7,12 +7,12 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.ToIntFunction;
 
 import dev.bobquest.Bobquest;
 import dev.bobquest.artifact.Artifact;
 import dev.bobquest.artifact.ArtifactHunt;
 import dev.bobquest.discovery.Place;
-import dev.bobquest.economy.Coins;
 import dev.bobquest.gear.UniqueDrops;
 import dev.bobquest.encounter.EncounterData.Site;
 import dev.bobquest.encounter.EncounterData.Status;
@@ -21,6 +21,7 @@ import dev.bobquest.history.BobquestEvent;
 import dev.bobquest.history.History;
 import dev.bobquest.journal.Journal;
 import dev.bobquest.party.PartyService;
+import dev.bobquest.region.Regions;
 import dev.bobquest.registry.ModBlocks;
 import dev.bobquest.structure.gen.GeneratedBuildingPiece;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -92,7 +93,7 @@ public final class EncounterService {
     private static final int CHECK_EVERY_TICKS = 20;
     /** Structures within this many chunks of a player are set up. */
     private static final int CHUNK_RANGE = 3;
-    /** Added to guards' health and damage per distance step from spawn (see {@link Coins#distanceFactor}). */
+    /** Added to guards' health and damage per danger level above 1 (see {@link Regions#danger}). */
     public static final double HEALTH_PER_STEP = 0.35;
     public static final double DAMAGE_PER_STEP = 0.2;
     private static final int GUARD_LEASH = 14;
@@ -158,21 +159,23 @@ public final class EncounterService {
             BlockPos stash = pieces.stream().map(p -> p instanceof GeneratedBuildingPiece building ? building.stashSpot() : null)
                     .filter(Objects::nonNull).findFirst().orElse(null);
             setUp(level, place, encounter, pieces.stream().map(StructurePiece::getBoundingBox).toList(),
-                    Coins.distanceFactor(level, starts.getFirst().getBoundingBox().getCenter()), stash);
+                    spot -> Regions.danger(level, spot), stash);
         }
     }
 
-    public static Site setUp(ServerLevel level, Place place, ResourceLocation id, Collection<BoundingBox> pieces, double distanceFactor) {
-        return setUp(level, place, id, pieces, distanceFactor, null);
+    /** For GameTests: sets a place up as if its stash stood where the danger is this high. */
+    public static Site setUp(ServerLevel level, Place place, ResourceLocation id, Collection<BoundingBox> pieces, int danger) {
+        return setUp(level, place, id, pieces, spot -> danger, null);
     }
 
     /**
      * Puts an encounter's guards, leader and stash in a structure made of these boxes. The stash goes to
-     * {@code stashSpot} if that isn't null and can be reached. Returns null when it must be tried again
+     * {@code stashSpot} if that isn't null and can be reached. The danger at the stash counts for the whole
+     * place, since a place can lie across a region's border. Returns null when it must be tried again
      * later: on peaceful, or while part of the structure isn't loaded.
      */
-    public static Site setUp(ServerLevel level, Place place, ResourceLocation id, Collection<BoundingBox> pieces, double distanceFactor,
-            BlockPos stashSpot) {
+    private static Site setUp(ServerLevel level, Place place, ResourceLocation id, Collection<BoundingBox> pieces,
+            ToIntFunction<BlockPos> dangerAt, BlockPos stashSpot) {
         Encounter encounter = Encounters.get(id);
         if (encounter == null || pieces.isEmpty() || level.getDifficulty() == Difficulty.PEACEFUL || !loaded(level, pieces)) {
             return null;
@@ -191,14 +194,15 @@ public final class EncounterService {
         site.leaderName = encounter.leaderNames().get(random.nextInt(encounter.leaderNames().size()));
         level.setBlockAndUpdate(site.stash, ModBlocks.STASH.get().defaultBlockState()
                 .setValue(StashBlock.FACING, facing(placement, site.stash)));
-        spawnLeader(level, site, encounter, distanceFactor);
+        int danger = dangerAt.applyAsInt(site.stash);
+        spawnLeader(level, site, encounter, danger);
 
         List<BlockPos> taken = new ArrayList<>(List.of(site.leaderPos, site.stash));
-        int count = encounter.guardCount(distanceFactor, random);
+        int count = encounter.guardCount(danger, random);
         for (int i = 0; i < count; i++) {
             Encounter.Fighter guard = encounter.pickGuard(random);
             BlockPos pos = guardSpot(level, placement.spots(), taken, guard.type());
-            if (pos != null && spawn(level, guard, pos, distanceFactor, GUARD_LEASH, null) != null) {
+            if (pos != null && spawn(level, guard, pos, danger, GUARD_LEASH, null) != null) {
                 taken.add(pos);
             }
         }
@@ -291,13 +295,13 @@ public final class EncounterService {
 
     // ---- The guards ----
 
-    private static void spawnLeader(ServerLevel level, Site site, Encounter encounter, double distanceFactor) {
-        Mob leader = spawn(level, encounter.leader(), site.leaderPos, distanceFactor, LEADER_LEASH, site.leaderName);
+    private static void spawnLeader(ServerLevel level, Site site, Encounter encounter, int danger) {
+        Mob leader = spawn(level, encounter.leader(), site.leaderPos, danger, LEADER_LEASH, site.leaderName);
         site.leader = leader == null ? null : leader.getUUID();
         EncounterData.get(level.getServer()).setDirty();
     }
 
-    private static Mob spawn(ServerLevel level, Encounter.Fighter fighter, BlockPos pos, double distanceFactor, int leash, String name) {
+    private static Mob spawn(ServerLevel level, Encounter.Fighter fighter, BlockPos pos, int danger, int leash, String name) {
         if (!(fighter.type().create(level) instanceof Mob mob)) {
             Bobquest.LOGGER.error("Encounter fighter {} isn't a mob", EntityType.getKey(fighter.type()));
             return null;
@@ -322,14 +326,14 @@ public final class EncounterService {
         }
         AttributeInstance health = mob.getAttribute(Attributes.MAX_HEALTH);
         if (health != null) {
-            double multiplier = fighter.health() * (1 + HEALTH_PER_STEP * (distanceFactor - 1));
+            double multiplier = fighter.health() * (1 + HEALTH_PER_STEP * (danger - 1));
             health.addOrReplacePermanentModifier(new AttributeModifier(HEALTH_ID, multiplier - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
             mob.setHealth(mob.getMaxHealth());
         }
         CompoundTag guard = new CompoundTag();
         guard.put("home", NbtUtils.writeBlockPos(pos));
         guard.putInt("leash", leash);
-        guard.putDouble("damage", 1 + DAMAGE_PER_STEP * (distanceFactor - 1));
+        guard.putDouble("damage", 1 + DAMAGE_PER_STEP * (danger - 1));
         mob.getPersistentData().put(GUARD_TAG, guard);
         return level.addFreshEntity(mob) ? mob : null;
     }
@@ -438,7 +442,7 @@ public final class EncounterService {
         } else if (site.status == Status.GUARDED && site.leader == null && level.getDifficulty() != Difficulty.PEACEFUL) {
             Encounter encounter = Encounters.get(site.encounter);
             if (encounter != null && level.isLoaded(site.leaderPos)) {
-                spawnLeader(level, site, encounter, Coins.distanceFactor(level, site.stash));
+                spawnLeader(level, site, encounter, Regions.danger(level, site.stash));
             }
         }
     }
@@ -468,9 +472,9 @@ public final class EncounterService {
                     .withParameter(LootContextParams.THIS_ENTITY, player)
                     .withLuck(player.getLuck())
                     .create(LootContextParamSets.CHEST);
-            double distance = Coins.distanceFactor(level, site.stash);
-            UniqueDrops.roll(share, player, encounter.uniques(), encounter.lootStep(distance), level.getRandom());
-            level.getServer().reloadableRegistries().getLootTable(encounter.lootAt(distance))
+            int danger = Regions.danger(level, site.stash);
+            UniqueDrops.roll(share, player, encounter.uniques(), encounter.lootStep(danger), level.getRandom());
+            level.getServer().reloadableRegistries().getLootTable(encounter.lootAt(danger))
                     .fill(share, params, level.getRandom().nextLong());
         }
         return share;

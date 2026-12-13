@@ -142,8 +142,8 @@ public class EncounterTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty_pair", batch = "encounterDistance")
-    public static void guardsAndLootGrowWithDistance(GameTestHelper helper) {
+    @GameTest(template = "empty_pair", batch = "encounterDanger")
+    public static void guardsAndLootGrowWithDanger(GameTestHelper helper) {
         Encounter encounter = Encounters.get(GRAVEYARD);
         RandomSource random = RandomSource.create(7);
         for (int i = 0; i < 50; i++) {
@@ -152,7 +152,7 @@ public class EncounterTests {
             helper.assertTrue(far >= encounter.minGuards() + 3 && far <= encounter.maxGuards() + 3, "far count " + far);
         }
         helper.assertValueEqual(encounter.lootAt(1), encounter.loot().getFirst(), "near loot");
-        helper.assertValueEqual(encounter.lootAt(2.5), encounter.loot().get(1), "middle loot");
+        helper.assertValueEqual(encounter.lootAt(2), encounter.loot().get(1), "middle loot");
         helper.assertValueEqual(encounter.lootAt(4), encounter.loot().getLast(), "far loot");
         inTower(helper, (tower, player) -> {
             float near = tower.leaderHealthAt(1), far = tower.leaderHealthAt(4);
@@ -313,9 +313,9 @@ public class EncounterTests {
             ServerHistory.get(level.getServer()).forget(place);
         }
 
-        float leaderHealthAt(double factor) {
+        float leaderHealthAt(int danger) {
             clean();
-            EncounterService.setUp(level, place, GRAVEYARD, List.of(piece.getBoundingBox()), factor);
+            EncounterService.setUp(level, place, GRAVEYARD, List.of(piece.getBoundingBox()), danger);
             return leader().getMaxHealth();
         }
     }

@@ -33,10 +33,10 @@ The mods that change the world are locked as they are for now (2026-12-13). Ther
 How both should work was decided on 2026-12-13.
 
 - [x] **Events and server history** (built 2026-12-13, not seen in-game yet). One shared signal for things like "place discovered", "place cleared", "leader killed" and "town leveled up". Quests, guilds and seasons will listen to it. The first use is announcing milestones that a party or the whole server reached together. No plaques for who cleared a place first: the server works together, it doesn't compete. A place can be cleared more than once, which refilling dungeons and quests need. A place counts as cleared when its leader dies, or when the first main chest of a big dungeon is opened. The milestones are listed in the [README](../README.md#milestones).
-- [ ] **Danger levels.** Coins and guarded places already scale with distance from spawn, using a coin setting. Replace that with named regions, made from the world's seed, which mobs, loot and quests all read. A region's danger goes up with its distance from spawn, and some biomes and dimensions set their own.
+- [x] **Danger levels** (built 2026-12-13, not seen in-game yet). Named regions, made from the world's seed, replace the old coin setting. A region's danger goes up with its distance from spawn, and some biomes and dimensions set their own; the numbers are in the [README](../README.md#regions-and-danger). Coins, loot and the guards of guarded places read it, and quests can once they exist. Ordinary mobs don't get stronger yet; that's the balancing in step 3.
 - [ ] **Regions on the map.** JourneyMap shows each region's border, name and danger (as shading). It can: the version of its plugin tools we already build with draws outlined, shaded and labeled areas.
 
-Still open: the distances, and which biomes and dimensions set their own danger.
+Still open: whether the first picks for the distances, and for which biomes and dimensions set their own danger, feel right.
 
 ### 3. Mobs and refilling dungeons
 
