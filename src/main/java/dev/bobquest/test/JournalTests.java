@@ -225,6 +225,7 @@ public class JournalTests {
         ServerLevel level = helper.getLevel();
         ServerPlayer player = ClaimTests.player(helper);
         BlockPos pos = helper.absolutePos(SPOT);
+        pos = pos.offset(inward(pos.getX()), 0, inward(pos.getZ()));
         player.teleportTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
         helper.assertTrue(Pages.addPin(player, "  Iron vein  ", PinColor.ORANGE), "pinned");
         helper.assertTrue(Pages.addPin(player, "", PinColor.BLUE), "pinned without a name");

@@ -20,7 +20,7 @@ Strength and loot go by the danger level at the stash (`Regions.danger`, 1 to 4;
 
 ## Quirks
 
-- Guards need the structure recorded in its chunk, so they appear in camps from world generation, not after `/place structure` or `/bobquest generate`.
+- Guards need the structure recorded in its chunk, so they appear in camps from world generation, not after `/place structure` or `/bobquest generate`. `/bobquest spawn` (`command/SpawnCommand`) does record it.
 - The leader vanishing without dying (peaceful, zombie to drowned) sets `leader` to null and the next check puts it back. Any death counts as clearing, not only by a player.
 - `canSeeSky` reads light, which is stale right after blocks are placed; roofs are checked with the heightmap.
 - `EncounterTests.inTower` records the tower in every chunk it touches: tests land anywhere on the chunk grid. `DungeonTests` uses it too.

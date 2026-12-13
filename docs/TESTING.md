@@ -21,7 +21,7 @@ After those, gear, towns, artifacts, wands and staffs from earlier versions are 
 - [ ] Make a **new** world with **Allow Commands** on: new places only show up in new land, and the castle and tavern are built when a world is made
 - [ ] Play in survival: skills earn no XP in creative
 
-Handy commands: `/bobquest kit test` (nearly everything at once: iron gear, spellbook, and named shulker boxes of uniques, magic, town things and coins, meals and crafting supplies; start with an empty inventory), `/bobquest kit artifacts` (all six; carrying one stops fast travel), `/bobquest kit iron @a` (gear for everyone), `/bobquest skill set <player> all 50`, `/bobquest xprate 10` (put it back with `/bobquest xprate 1`). `/locate structure` gives coordinates you can click to teleport.
+Handy commands: `/bobquest kit test` (nearly everything at once: iron gear, spellbook, and named shulker boxes of uniques, magic, town things and coins, meals and crafting supplies; start with an empty inventory), `/bobquest kit artifacts` (all six; carrying one stops fast travel), `/bobquest kit iron @a` (gear for everyone), `/bobquest skill set <player> all 50`, `/bobquest xprate 10` (put it back with `/bobquest xprate 1`). `/bobquest spawn all` builds one of each of our places near you (camp with its guards, hamlet, homestead, watchtower, shrine) and gives links to them; `/bobquest spawn <structure>` builds one, also from other mods. It builds over whatever stands there, so use a test world. To judge how places sit on the land, use generated ones: `/locate structure` gives coordinates you can click to teleport.
 
 ## 1. Quick check (10 minutes, one player)
 
