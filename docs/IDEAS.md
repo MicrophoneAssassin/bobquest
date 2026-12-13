@@ -23,13 +23,25 @@ Difficulty here is for building it ourselves. Done: ✅ built (it may still need
 | ⬜ | **Bobquest: Bob's Best Friend** | Pet expansion | Medium | Leveling and perks for vanilla pets are manageable; new kinds of pet need models and AI |
 | ⬜ | **Bobquest: Bobbywarez** | Mini games | Medium | Each game is its own small project, so it can grow one at a time |
 | ⬜ | **Bobquest: Handy Horsies, and Carts Too!** | Animal expansion | Medium to hard | Horse upgrades are the easy part; carts that are pulled smoothly in multiplayer are the hard part |
-| 🚧 | **Bobquest: Top Gear** | Gear system, loot, uniques | Medium | Builds on the Smithing quality tiers and chest loot; most of the work is balance and item art |
+| ✅ | **Bobquest: Top Gear** | Gear system, loot, uniques | Medium | Builds on the Smithing quality tiers and chest loot; most of the work is balance and item art |
 | ⬜ | **Bobquest: Macaroni Time** | Cosmetics, hats | Easy to medium | Simple code; each hat needs a model and texture |
 | ⬜ | **Bobquest: Lads on the Town** | Villager expansion for the town system | Medium to hard | Claimable towns are there to build on; villagers with jobs and routines need new AI |
 | ⬜ | **Bobquest: Re-questing Bobs** | Quest system | Medium to hard | Tracking, rewards and a journal tab are medium; hand-written quests add a lot of writing |
 | ⬜ | **Bobquest: Getting Railed** | Minecarts and trains | Medium to hard | Faster carts, better rails and stations are medium; coupled trains that stay together smoothly in multiplayer are the hard part |
 | ✅ | **Bobquest: Over Der** | More world structures | Easy to medium | The world generation tools are already there, so places can be added one at a time; the work is designing each one |
 | ⬜ | **Bobquest: Livin' Large** | Furniture | Medium | Simple blocks, but each piece needs a model and texture; seats and storage need a little code |
+
+### Progress
+
+The expansions that have been started, as of 2026-12-13.
+
+| Expansion | Built | Still to build | Still to try in-game |
+| --- | --- | --- | --- |
+| 🚧 **Might and Magic** | Spells (from Iron's Spells 'n Spellbooks), the Sorcery and Mending skills, the steps from spellbook to wand to staff | Mobs of our own; the enemy wizards and bosses come from Iron's Spells | Wands and staffs |
+| ✅ **Top Gear** | Found gear with qualities and bonuses, twelve uniques, six artifacts with castle statues | Nothing | All of it |
+| ✅ **Over Der** | Homesteads, hamlets, wayside shrines, bandit camps and the starter tavern, plus support for five structure mods | Nothing | Bandit camps, and the places from Dungeons and Taverns and Towns and Towers |
+
+Lads on the Town has its groundwork, claimable towns, but nothing for the villagers themselves yet.
 
 ### Using other mods instead
 
