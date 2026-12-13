@@ -1,6 +1,6 @@
 # Notes for `gear/`
 
-Gear found in generated chests and stashes, and the unique items in stashes and big dungeons. Phase 6: artifacts come next.
+Gear found in generated chests and stashes, and the unique items in stashes and big dungeons. Artifacts are separate: see `artifact/` and `castle/CLAUDE.md`.
 
 - `GearLootModifier`: global loot modifier over everything `CoinLootModifier.fillsChest` counts. NeoForge doesn't keep the order of loot modifiers, so loot that should get a quality has to be added in this one. Chances are in `data/bobquest/loot_modifiers/found_gear.json`: `superior_chance` times `Coins.distanceFactor`, times `stash_factor` for `chests/stash_*`; `fine_chance` is flat. Kits (`kits/`) stay plain.
 - `PlaceLoot`: extra loot by kind of place (the structure tags `dungeons`, `towers`, `ocean_structures`; settlements and taverns have none on purpose), the `places` list in the same JSON. It needs no code for another mod's places, only the tag. The tables `chests/place_near`, `place_mid` and `place_far` go one per distance step, like an encounter's, and give one find each. Rolled "raw", or the loot modifiers would run twice. Stashes are left out. No uniques here: trial chamber vaults roll their table every second for the item they display.

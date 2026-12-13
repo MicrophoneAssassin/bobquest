@@ -25,6 +25,8 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.event.entity.player.AnvilRepairEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import dev.bobquest.Bobquest;
+import dev.bobquest.artifact.Artifact;
+import dev.bobquest.artifact.PedestalBlock;
 import dev.bobquest.castle.Castle;
 import dev.bobquest.castle.CastleBuilds;
 import dev.bobquest.castle.CastleDecor;
@@ -32,6 +34,7 @@ import dev.bobquest.castle.CastleGoal;
 import dev.bobquest.castle.CastleProtection;
 import dev.bobquest.castle.CastleService;
 import dev.bobquest.castle.CastleSite;
+import dev.bobquest.castle.CastleStatues;
 import dev.bobquest.castle.CastleUpkeep;
 import dev.bobquest.castle.CastleWing;
 import dev.bobquest.economy.Coins;
@@ -608,6 +611,105 @@ public class CastleTests {
     private static Castle load(Castle castle, GameTestHelper helper) {
         var registries = helper.getLevel().registryAccess();
         return Castle.load(castle.save(new CompoundTag(), registries), registries);
+    }
+
+    /** An artifact set on its own pedestal raises its statue for good; anything else only gets an answer. */
+    @GameTest(template = "empty", batch = "castle_artifacts", timeoutTicks = 400)
+    public static void artifactsRaiseTheirStatues(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        MinecraftServer server = level.getServer();
+        // Facing east, so statues have to turn with the castle.
+        Castle castle = build(helper, Direction.EAST);
+        for (Artifact artifact : Artifact.values()) {
+            BlockState pedestal = level.getBlockState(castle.world(CastleStatues.spot(artifact)));
+            helper.assertTrue(pedestal.is(ModBlocks.ARTIFACT_PEDESTAL.get()) && pedestal.getValue(PedestalBlock.ARTIFACT) == artifact,
+                    "a pedestal for " + artifact.id());
+            assertStatue(helper, castle, artifact, false);
+        }
+
+        ServerPlayer player = ClaimTests.player(helper);
+        BlockPos bell = castle.world(CastleStatues.spot(Artifact.DROWNED_BELL));
+        BlockPos crown = castle.world(CastleStatues.spot(Artifact.BANDIT_KINGS_CROWN));
+        usePedestal(player, crown, new ItemStack(Artifact.DROWNED_BELL.item()));
+        helper.assertValueEqual(player.getMainHandItem().getCount(), 1, "artifacts kept at the wrong pedestal");
+        helper.assertValueEqual(castle.artifactCount(), 0, "artifacts placed at the wrong pedestal");
+        usePedestal(player, bell, player.getMainHandItem());
+        helper.assertTrue(player.getMainHandItem().isEmpty(), "the artifact is taken");
+        helper.assertTrue(castle.has(Artifact.DROWNED_BELL), "the castle remembers it");
+        helper.assertValueEqual(castle.brought(Artifact.DROWNED_BELL).by(), player.getGameProfile().getName(), "who brought it");
+        assertStatue(helper, castle, Artifact.DROWNED_BELL, true);
+        usePedestal(player, bell, new ItemStack(Artifact.DROWNED_BELL.item()));
+        helper.assertValueEqual(player.getMainHandItem().getCount(), 1, "a second bell kept");
+
+        for (Artifact artifact : Artifact.values()) {
+            CastleService.setArtifact(server, artifact, "Bob", List.of("Ann", "Cy"));
+        }
+        // Rebuilding the grounds, as when the last wing is restored, leaves the statues standing.
+        for (CastleWing wing : CastleWing.values()) {
+            CastleService.setStage(server, wing, wing.stages().size());
+        }
+        helper.assertTrue(castle.whole(), "the castle is whole");
+        for (Artifact artifact : Artifact.values()) {
+            assertStatue(helper, castle, artifact, true);
+        }
+
+        Castle loaded = Castle.load(castle.save(new CompoundTag(), level.registryAccess()), level.registryAccess());
+        for (Artifact artifact : Artifact.values()) {
+            helper.assertTrue(castle.brought(artifact).equals(loaded.brought(artifact)), artifact.id() + " is saved");
+        }
+
+        CastleService.setArtifact(server, Artifact.HOLLOW_STAR, null, List.of());
+        helper.assertFalse(castle.has(Artifact.HOLLOW_STAR), "taken off again");
+        assertStatue(helper, castle, Artifact.HOLLOW_STAR, false);
+        for (CastleWing wing : CastleWing.values()) {
+            CastleService.setStage(server, wing, 0);
+        }
+        player.discard();
+        done(helper);
+    }
+
+    /** A castle saved before there were artifacts gets its pedestals once, and nothing else changes. */
+    @GameTest(template = "empty", batch = "castle_pedestals", timeoutTicks = 400)
+    public static void olderCastlesGetPedestals(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Castle built = build(helper, Direction.NORTH);
+        CompoundTag tag = built.save(new CompoundTag(), level.registryAccess());
+        tag.remove("pedestals");
+        tag.remove("artifacts");
+        Castle old = Castle.load(tag, level.registryAccess());
+        for (Artifact artifact : Artifact.values()) {
+            BlockPos p = CastleStatues.spot(artifact);
+            fill(level, old.world(p.offset(-1, 0, -1)), old.world(p.offset(1, 0, 1)), Blocks.AIR.defaultBlockState());
+        }
+        BlockPos steward = old.world(CastleBuilds.STEWARD);
+        CastleService.addPedestals(level, old);
+        for (Artifact artifact : Artifact.values()) {
+            helper.assertTrue(level.getBlockState(old.world(CastleStatues.spot(artifact))).is(ModBlocks.ARTIFACT_PEDESTAL.get()),
+                    "a pedestal for " + artifact.id());
+        }
+        helper.assertTrue(level.getBlockState(steward).is(ModBlocks.STEWARD_TABLE.get()), "the steward's table is still there");
+        level.setBlock(old.world(CastleStatues.spot(Artifact.HOLLOW_STAR)), Blocks.AIR.defaultBlockState(), 2);
+        CastleService.addPedestals(level, old);
+        helper.assertTrue(level.getBlockState(old.world(CastleStatues.spot(Artifact.HOLLOW_STAR))).isAir(), "only once");
+        done(helper);
+    }
+
+    private static void usePedestal(ServerPlayer player, BlockPos pos, ItemStack stack) {
+        player.teleportTo(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 2.5);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        player.gameMode.useItemOn(player, player.serverLevel(), stack, InteractionHand.MAIN_HAND,
+                new BlockHitResult(pos.getCenter(), Direction.UP, pos, false));
+    }
+
+    /** The space over a pedestal holds exactly its statue, or nothing. */
+    private static void assertStatue(GameTestHelper helper, Castle castle, Artifact artifact, boolean there) {
+        BlockPos spot = CastleStatues.spot(artifact);
+        CastleStatues.statue(artifact, there).blocks().forEach((p, state) -> {
+            BlockState found = helper.getLevel().getBlockState(castle.world(p));
+            helper.assertTrue(found.is(state.getBlock()), artifact.id() + " has " + state + " at " + p.subtract(spot).toShortString() + ", not " + found);
+            helper.assertTrue(Math.abs(p.getX() - spot.getX()) <= 1 && Math.abs(p.getZ() - spot.getZ()) <= 1
+                    && p.getY() > spot.getY() && p.getY() <= spot.getY() + CastleStatues.HEIGHT, artifact.id() + " keeps to its space");
+        });
     }
 
     private static Castle build(GameTestHelper helper, Direction front) {

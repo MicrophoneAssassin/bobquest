@@ -43,7 +43,7 @@ Start with the first kind and work down. Tell the repo's owner what you're takin
 2. **Tune.** Change a number that feels off: coins, XP, how often good gear turns up.
 3. **Build an Easy idea** from the [ideas page](docs/IDEAS.md), in small pieces. Skill books are a good first one: start with just one book that gives one skill level, and add finding them in chests later.
 
-Leave Medium and Hard ideas until a few pull requests have gone in. Artifacts are on hold, so skip those.
+Leave Medium and Hard ideas until a few pull requests have gone in. Artifacts are being built already, so skip those.
 
 ## 4. Build it
 

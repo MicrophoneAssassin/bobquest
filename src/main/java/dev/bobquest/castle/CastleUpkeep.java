@@ -77,6 +77,7 @@ public final class CastleUpkeep {
         inside.clear();
         ServerLevel level = event.getServer().overworld();
         Castle castle = Castle.get(event.getServer());
+        CastleService.addPedestals(level, castle);
         if (!castle.pending) {
             return;
         }

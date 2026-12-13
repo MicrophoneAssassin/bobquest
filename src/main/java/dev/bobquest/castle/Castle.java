@@ -3,6 +3,7 @@ package dev.bobquest.castle;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -28,6 +29,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.saveddata.SavedData;
 
+import dev.bobquest.artifact.Artifact;
 import dev.bobquest.structure.gen.BuildingPlacer;
 
 /**
@@ -56,12 +58,20 @@ public final class Castle extends SavedData {
     private final Map<CastleWing, Progress> wings = new EnumMap<>(CastleWing.class);
     final Map<CastleDecor, Set<String>> owned = new EnumMap<>(CastleDecor.class);
     final Map<CastleDecor, Integer> chosen = new EnumMap<>(CastleDecor.class);
+    /** The artifacts that stand on their pedestals. */
+    private final Map<Artifact, Brought> artifacts = new EnumMap<>(Artifact.class);
+    /** Whether the courtyard has its pedestals; castles from before there were artifacts get them at server start. */
+    boolean pedestals;
     private BoundingBox area;
     /** The treasury's vault, shared by everyone. */
     private final SimpleContainer vault = new SimpleContainer(VAULT_SIZE);
 
     public Castle() {
         vault.addListener(v -> setDirty());
+    }
+
+    /** Who set an artifact on its pedestal, who else was at the castle, and on which day of the world. */
+    public record Brought(String by, List<String> with, long day) {
     }
 
     static final class Progress {
@@ -145,6 +155,8 @@ public final class Castle extends SavedData {
         wings.clear();
         owned.clear();
         chosen.clear();
+        artifacts.clear();
+        pedestals = false;
         vault.clearContent();
     }
 
@@ -212,6 +224,32 @@ public final class Castle extends SavedData {
         return chosen.getOrDefault(slot, 0);
     }
 
+    // ---- Artifacts ----
+
+    /** Who brought an artifact, or null while its pedestal is empty. */
+    public Brought brought(Artifact artifact) {
+        return artifacts.get(artifact);
+    }
+
+    /** Whether an artifact stands in the courtyard, which is what its bonus for everyone will depend on. */
+    public boolean has(Artifact artifact) {
+        return artifacts.containsKey(artifact);
+    }
+
+    public int artifactCount() {
+        return artifacts.size();
+    }
+
+    /** Remembers an artifact as brought, or as missing again if {@code brought} is null. */
+    void setArtifact(Artifact artifact, Brought brought) {
+        if (brought == null) {
+            artifacts.remove(artifact);
+        } else {
+            artifacts.put(artifact, brought);
+        }
+        setDirty();
+    }
+
     // ---- Saving ----
 
     public static Castle load(CompoundTag tag, HolderLookup.Provider registries) {
@@ -254,6 +292,15 @@ public final class Castle extends SavedData {
                 c.chosen.put(slot, slot.indexOf(d.getString("chosen")));
             }
         }
+        c.pedestals = tag.getBoolean("pedestals");
+        CompoundTag artifacts = tag.getCompound("artifacts");
+        for (Artifact artifact : Artifact.values()) {
+            if (artifacts.contains(artifact.id())) {
+                CompoundTag a = artifacts.getCompound(artifact.id());
+                List<String> with = a.getList("with", Tag.TAG_STRING).stream().map(Tag::getAsString).toList();
+                c.artifacts.put(artifact, new Brought(a.getString("by"), with, a.getLong("day")));
+            }
+        }
         return c;
     }
 
@@ -288,6 +335,18 @@ public final class Castle extends SavedData {
             d.put(slot.id(), t);
         }
         tag.put("decor", d);
+        tag.putBoolean("pedestals", pedestals);
+        CompoundTag placed = new CompoundTag();
+        artifacts.forEach((artifact, brought) -> {
+            CompoundTag a = new CompoundTag();
+            ListTag with = new ListTag();
+            brought.with().forEach(name -> with.add(StringTag.valueOf(name)));
+            a.putString("by", brought.by());
+            a.put("with", with);
+            a.putLong("day", brought.day());
+            placed.put(artifact.id(), a);
+        });
+        tag.put("artifacts", placed);
         NonNullList<ItemStack> items = NonNullList.withSize(VAULT_SIZE, ItemStack.EMPTY);
         for (int i = 0; i < VAULT_SIZE; i++) {
             items.set(i, vault.getItem(i));

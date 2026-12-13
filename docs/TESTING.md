@@ -110,6 +110,9 @@ Wands and staffs (`/bobquest kit wands`, and `/give @s irons_spellbooks:graybear
 - [ ] The steward's table is clear about what's needed
 - [ ] The master's anvil, the vault and the Chapel's altars work
 - [ ] Changing furniture looks right
+- [ ] Artifacts: an older world gets six pedestals in front of the Great Hall, and using one shows its riddle
+- [ ] `/give @s bobquest:drowned_bell`, then use it on its pedestal (the one with green prismarine set into it): the statue rises and everyone is told
+- [ ] `/bobquest castle artifact <name>` for the rest: each statue looks like what it is, and they suit the courtyard
 
 ## 8. Together on the server
 

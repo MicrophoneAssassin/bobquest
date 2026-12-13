@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import dev.bobquest.Bobquest;
+import dev.bobquest.artifact.Artifact;
 import dev.bobquest.discovery.Discovery;
 import dev.bobquest.discovery.Place;
 import dev.bobquest.economy.Coins;
@@ -76,6 +77,7 @@ public final class CastleService {
         Castle castle = Castle.get(level.getServer());
         castle.clear();
         castle.moveTo(gate, front);
+        castle.pedestals = true;
         CastleSite.level(level, gate, front);
         place(level, castle, CastleBuilds.grounds(false));
         for (CastleWing wing : CastleWing.values()) {
@@ -345,6 +347,81 @@ public final class CastleService {
         player.level().playSound(null, player.blockPosition(), SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.0f, 1.0f);
         changed(player.server);
         return true;
+    }
+
+    // ---- Artifacts ----
+
+    /** Puts the pedestals in the courtyard of a castle from before there were any. */
+    public static void addPedestals(ServerLevel level, Castle castle) {
+        if (castle.exists() && !castle.pedestals) {
+            place(level, castle, CastleStatues.pedestals());
+            castle.pedestals = true;
+            castle.setDirty();
+            clearOut(level, castle);
+        }
+    }
+
+    /** Whether this is the castle's own pedestal for the artifact. */
+    private static boolean isPedestal(ServerPlayer player, Castle castle, BlockPos pos, Artifact artifact) {
+        return castle.contains(player.level(), pos) && pos.equals(castle.world(CastleStatues.spot(artifact)));
+    }
+
+    /**
+     * A player uses a pedestal with an artifact in hand: the right one is taken and its statue
+     * rises for good. Returns whether it did.
+     */
+    public static boolean offerArtifact(ServerPlayer player, BlockPos pos, Artifact wanted, ItemStack stack) {
+        Castle castle = Castle.get(player.server);
+        Artifact offered = Artifact.of(stack);
+        if (offered == null || !isPedestal(player, castle, pos, wanted)) {
+            return false;
+        }
+        if (castle.has(wanted)) {
+            readPedestal(player, pos, wanted);
+            return false;
+        }
+        if (offered != wanted) {
+            player.displayClientMessage(Component.translatable("bobquest.artifact.wrong_pedestal", offered.displayName()), true);
+            return false;
+        }
+        List<String> with = player.serverLevel().players().stream()
+                .filter(p -> p != player && !p.isSpectator() && castle.contains(p.level(), p.blockPosition()))
+                .map(p -> p.getGameProfile().getName()).sorted().toList();
+        stack.shrink(1);
+        setArtifact(player.server, wanted, player.getGameProfile().getName(), with);
+        broadcast(player.server, Component.translatable("bobquest.artifact.placed", player.getDisplayName(), wanted.displayName(),
+                castle.artifactCount(), Artifact.values().length).withStyle(ChatFormatting.YELLOW));
+        ServerLevel level = player.serverLevel();
+        level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.0f, 0.9f);
+        level.playSound(null, pos, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 1.0f, 1.0f);
+        level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, pos.getX() + 0.5, pos.getY() + 2.5, pos.getZ() + 0.5, 80, 0.8, 1.2, 0.8, 0.3);
+        return true;
+    }
+
+    /** Raises an artifact's statue and remembers who brought it, or takes it down again if {@code by} is null. */
+    public static void setArtifact(MinecraftServer server, Artifact artifact, String by, List<String> with) {
+        Castle castle = Castle.get(server);
+        ServerLevel level = server.overworld();
+        castle.setArtifact(artifact, by == null ? null : new Castle.Brought(by, List.copyOf(with), level.getDayTime() / 24000 + 1));
+        place(level, castle, CastleStatues.statue(artifact, by != null));
+        clearOut(level, castle);
+    }
+
+    /** Tells a player the riddle on an empty pedestal, or who brought the artifact on a full one. */
+    public static void readPedestal(ServerPlayer player, BlockPos pos, Artifact artifact) {
+        Castle castle = Castle.get(player.server);
+        if (!isPedestal(player, castle, pos, artifact)) {
+            return;
+        }
+        Castle.Brought brought = castle.brought(artifact);
+        if (brought == null) {
+            player.sendSystemMessage(Component.translatable("bobquest.artifact.empty", artifact.riddle()));
+        } else if (brought.with().isEmpty()) {
+            player.sendSystemMessage(Component.translatable("bobquest.artifact.plaque", artifact.displayName(), brought.by(), brought.day()));
+        } else {
+            player.sendSystemMessage(Component.translatable("bobquest.artifact.plaque_with", artifact.displayName(), brought.by(),
+                    brought.day(), String.join(", ", brought.with())));
+        }
     }
 
     // ---- Telling players ----

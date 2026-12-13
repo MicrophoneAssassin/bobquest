@@ -1,6 +1,7 @@
 package dev.bobquest.command;
 
 import java.util.Arrays;
+import java.util.List;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -12,6 +13,7 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 
 import dev.bobquest.Bobquest;
+import dev.bobquest.artifact.Artifact;
 import dev.bobquest.castle.Castle;
 import dev.bobquest.castle.CastleBuilds;
 import dev.bobquest.castle.CastleService;
@@ -40,6 +42,7 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
  * /bobquest castle stage [wing] [stage]     put a wing at a stage (0 is the ruin)
  * /bobquest castle map [player]             hand out another copy of the map
  * /bobquest castle tp                       go to its courtyard
+ * /bobquest castle artifact <id> [remove]  put an artifact on its pedestal, or take it off again
  * /bobquest castle forget                   stop treating it as the castle (the blocks stay), so another can be placed
  */
 @EventBusSubscriber(modid = Bobquest.MODID)
@@ -52,6 +55,9 @@ public final class CastleCommand {
             wing -> Component.translatable("bobquest.command.castle.not_open", wing));
     private static final DynamicCommandExceptionType DONE = new DynamicCommandExceptionType(
             wing -> Component.translatable("bobquest.command.castle.done", wing));
+
+    private static final DynamicCommandExceptionType NO_ARTIFACT = new DynamicCommandExceptionType(
+            artifact -> Component.translatable("bobquest.command.castle.no_artifact", artifact));
 
     private CastleCommand() {
     }
@@ -85,6 +91,12 @@ public final class CastleCommand {
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .executes(ctx -> map(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))))
                         .then(Commands.literal("tp").executes(ctx -> tp(ctx.getSource())))
+                        .then(Commands.literal("artifact")
+                                .then(Commands.argument("artifact", StringArgumentType.word())
+                                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
+                                                Arrays.stream(Artifact.values()).map(Artifact::id), builder))
+                                        .executes(ctx -> artifact(ctx, true))
+                                        .then(Commands.literal("remove").executes(ctx -> artifact(ctx, false)))))
                         .then(Commands.literal("forget").executes(ctx -> forget(ctx.getSource())))));
     }
 
@@ -181,6 +193,20 @@ public final class CastleCommand {
         BlockPos to = castle(source).world(CastleBuilds.COURTYARD);
         ServerPlayer player = source.getPlayerOrException();
         player.teleportTo(source.getServer().overworld(), to.getX() + 0.5, to.getY(), to.getZ() + 0.5, player.getYRot(), 0);
+        return 1;
+    }
+
+    private static int artifact(CommandContext<CommandSourceStack> ctx, boolean there) throws CommandSyntaxException {
+        CommandSourceStack source = ctx.getSource();
+        castle(source);
+        String id = StringArgumentType.getString(ctx, "artifact");
+        Artifact artifact = Artifact.byId(id);
+        if (artifact == null) {
+            throw NO_ARTIFACT.create(id);
+        }
+        CastleService.setArtifact(source.getServer(), artifact, there ? source.getTextName() : null, List.of());
+        source.sendSuccess(() -> Component.translatable(there ? "bobquest.command.castle.artifact" : "bobquest.command.castle.artifact_removed",
+                artifact.displayName()), true);
         return 1;
     }
 

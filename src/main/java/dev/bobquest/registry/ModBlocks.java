@@ -5,6 +5,8 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 import dev.bobquest.Bobquest;
+import dev.bobquest.artifact.Artifact;
+import dev.bobquest.artifact.ArtifactItem;
 import dev.bobquest.blessing.ShrineBlock;
 import dev.bobquest.cooking.CookingPotBlock;
 import dev.bobquest.cooking.CookingPotBlockEntity;
@@ -123,6 +125,14 @@ public final class ModBlocks {
                     .noLootTable()
                     .sound(SoundType.METAL)));
 
+    /** An artifact's pedestal in the castle courtyard. Comes with the castle; unbreakable and without an item. */
+    public static final DeferredBlock<dev.bobquest.artifact.PedestalBlock> ARTIFACT_PEDESTAL = BLOCKS.register("artifact_pedestal",
+            () -> new dev.bobquest.artifact.PedestalBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .strength(-1.0f, 3600000.0f)
+                    .noLootTable()
+                    .sound(SoundType.STONE)));
+
     static {
         for (Coin coin : Coin.values()) {
             DeferredItem<Item> item = ITEMS.registerSimpleItem(coin.id(), new Item.Properties());
@@ -133,6 +143,12 @@ public final class ModBlocks {
     static {
         for (Unique unique : Unique.values()) {
             unique.bind(ITEMS.register(unique.id(), unique::create));
+        }
+    }
+
+    static {
+        for (Artifact artifact : Artifact.values()) {
+            artifact.bind(ITEMS.register(artifact.id(), () -> new ArtifactItem(artifact)));
         }
     }
 
@@ -170,6 +186,9 @@ public final class ModBlocks {
         } else if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             for (Coin coin : Coin.values()) {
                 event.accept(coin.item(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            }
+            for (Artifact artifact : Artifact.values()) {
+                event.accept(artifact.item(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             }
         } else if (event.getTabKey() == CreativeModeTabs.COMBAT || event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             for (Unique unique : Unique.values()) {

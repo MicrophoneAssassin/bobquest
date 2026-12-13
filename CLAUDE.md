@@ -11,6 +11,7 @@ Minecraft 1.21.1, NeoForge 21.1.268 (ModDevGradle), Java 21. Mod id `bobquest`, 
 python tools/perks.py              # regenerate PerkList.java, perk lang entries and docs/PERKS.md
 python tools/uniques.py            # redraw the unique items' textures and models
 python tools/wands.py              # redraw the wands' textures and models
+python tools/artifacts.py          # redraw the artifacts' textures, models and pedestals
 python tools/structures.py         # regenerate worldgen JSON, place names and docs/STRUCTURES.md
 python tools/modpack.py            # after build: the .mrpack modpack in build/modpack; its mod list is in the script
 ```
@@ -32,8 +33,9 @@ Folders are under `src/main/java/dev/bobquest/`, apart from `tools/`. Folders wi
 - `blessing/`: shrine blessings. `Blessing` (8, each a `BlessingEffect` mob effect with no cures, registered in `registry/ModEffects`; attribute ones carry their modifiers there), `Blessings` (bless/current, the numbers, Hunt damage; Fortune is read in `CoinDrops`/`CoinLootModifier`, Learning in `SkillService.grant`), `ShrineBlock` (blockstate `blessing`, unbreakable, use = pray). Shrine builds are `structure/gen/Shrines` (`BuildingType.SHRINE`, town role `SHRINE`); `Shrines.seed` re-picks near the world centre so rare blessings only generate 1000+ blocks out. `StarterTavern.buildShrines` puts Stone, Ward and Hearth in front of the tavern.
 - `town/`: claimed towns that belong to everyone: charter, levels, border, protection, upkeep. Details in `town/CLAUDE.md`.
 - `castle/`: the one restorable castle (overworld only): its design in code, wings, goals, protection, vault, master anvil and steward's table. Details in `castle/CLAUDE.md`.
+- `artifact/`: the six artifacts the whole server brings to the castle (`Artifact`, `ArtifactItem`, `PedestalBlock`). Their statues, saving and placing are in `castle/`. Finding them and their bonuses aren't built yet.
 - `encounter/`: guarded places, also in other mods' structures: guards, a named leader, a per-player stash. Details in `encounter/CLAUDE.md`.
-- `gear/`: found gear (qualities and one bonus on gear in chests and stashes), extra chest loot by kind of place (`PlaceLoot`) and unique items (weapons, tools, armor), later artifacts. Details in `gear/CLAUDE.md`.
+- `gear/`: found gear (qualities and one bonus on gear in chests and stashes), extra chest loot by kind of place (`PlaceLoot`) and unique items (weapons, tools, armor). Details in `gear/CLAUDE.md`.
 - `dungeon/`: the trip back to the entrance of YUNG's big dungeons: each player's way in, main chests (also each player's roll for a unique), `/bobquest leave`. Details in `dungeon/CLAUDE.md`.
 - `economy/`: coins (`Coin`, worth 1/9/81 copper; `Coins` counts, pays with change and hands out), chest coins (`CoinLootModifier`; `isChest` says which loot tables count, other mods' included, and `fillsChest` leaves out pots and dispensers using one), mob coins (`CoinDrops`), and the coin exchange block with its per-player daily emerald cap (`ModAttachments.EXCHANGE`). Tunable numbers are in `Config`. `SneakUse` lets sneaking players use the exchange and the master anvil with an item in hand, which vanilla skips.
 - `structure/`: structure processors used by generated structures: `BiomePaletteProcessor` (word swaps per biome, via `BlockSwaps`), `WeatheringProcessor` (random aging per piece) and `ChestLootProcessor` (fills empty chests). Registered in `registry/ModProcessors`. `StarterTavern` builds `starter_tavern.nbt` at spawn in new worlds (once, flagged in saved data) and moves first-time players and bedless respawns to its `spawn` data marker.

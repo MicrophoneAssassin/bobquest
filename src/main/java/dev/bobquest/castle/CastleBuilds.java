@@ -91,7 +91,7 @@ public final class CastleBuilds {
     // ---- What gets placed ----
 
     /**
-     * The courtyard, the side and back walls and the steward's canopy. The walls are ruins until
+     * The courtyard with the artifacts' pedestals, the side and back walls and the steward's canopy. The walls are ruins until
      * every wing is restored ({@code whole}); either way they replace all of the other.
      */
     public static Blueprint grounds(boolean whole) {
@@ -113,6 +113,7 @@ public final class CastleBuilds {
         path(b, 33, 22, 53, 24);
         well(b, 32, 22);
         canopy(b, 39, 16);
+        CastleStatues.pedestals(b);
         b.set(STEWARD, ModBlocks.STEWARD_TABLE.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.SOUTH));
         for (int[] p : LAMP_POSTS) {
             b.fill(p[0], 1, p[1], p[0], 2, p[1], whole ? FENCE : AIR);

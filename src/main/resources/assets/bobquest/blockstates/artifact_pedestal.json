@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "artifact=drowned_bell": {
+      "model": "bobquest:block/artifact_pedestal_drowned_bell"
+    },
+    "artifact=wayfarers_boot": {
+      "model": "bobquest:block/artifact_pedestal_wayfarers_boot"
+    },
+    "artifact=cinder_heart": {
+      "model": "bobquest:block/artifact_pedestal_cinder_heart"
+    },
+    "artifact=gravekeepers_lantern": {
+      "model": "bobquest:block/artifact_pedestal_gravekeepers_lantern"
+    },
+    "artifact=bandit_kings_crown": {
+      "model": "bobquest:block/artifact_pedestal_bandit_kings_crown"
+    },
+    "artifact=hollow_star": {
+      "model": "bobquest:block/artifact_pedestal_hollow_star"
+    }
+  }
+}
