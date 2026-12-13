@@ -19,27 +19,16 @@ import net.minecraft.world.item.ItemStack;
  * {@code tools/artifacts.py}.
  */
 public enum Artifact implements StringRepresentable {
-    DROWNED_BELL(false),
-    WAYFARERS_BOOT(false),
-    CINDER_HEART(false),
-    GRAVEKEEPERS_LANTERN(true),
-    BANDIT_KINGS_CROWN(true),
-    HOLLOW_STAR(false);
+    DROWNED_BELL,
+    WAYFARERS_BOOT,
+    CINDER_HEART,
+    GRAVEKEEPERS_LANTERN,
+    BANDIT_KINGS_CROWN,
+    HOLLOW_STAR;
 
     public static final Codec<Artifact> CODEC = StringRepresentable.fromEnum(Artifact::values);
 
-    private final boolean hidden;
-
     private Supplier<? extends Item> item;
-
-    Artifact(boolean hidden) {
-        this.hidden = hidden;
-    }
-
-    /** Whether it's hidden in the world and does something on its pedestal. The others aren't built yet. */
-    public boolean hidden() {
-        return hidden;
-    }
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);
@@ -67,7 +56,7 @@ public enum Artifact implements StringRepresentable {
         return Component.translatable("bobquest.artifact.riddle." + id()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
     }
 
-    /** What it does for everyone on its pedestal ({@link ArtifactPerks}). Only for {@link #hidden} ones. */
+    /** What it does for everyone on its pedestal ({@link ArtifactPerks}). */
     public MutableComponent bonus() {
         return Component.translatable("bobquest.artifact.bonus." + id()).withStyle(ChatFormatting.AQUA);
     }

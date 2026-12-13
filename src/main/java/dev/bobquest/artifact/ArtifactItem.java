@@ -32,8 +32,6 @@ public class ArtifactItem extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("item.bobquest." + artifact.id() + ".desc").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         tooltip.add(Component.translatable("bobquest.artifact.belongs").withStyle(ChatFormatting.GRAY));
-        if (artifact.hidden()) {
-            tooltip.add(artifact.bonus());
-        }
+        tooltip.add(artifact.bonus());
     }
 }

@@ -1,0 +1,11 @@
+{
+  "values": [
+    "minecraft:ocean_ruin_cold",
+    "minecraft:ocean_ruin_warm",
+    "minecraft:monument",
+    {
+      "id": "nova_structures:conduit_ruin",
+      "required": false
+    }
+  ]
+}

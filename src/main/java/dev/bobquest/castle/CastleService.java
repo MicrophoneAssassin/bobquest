@@ -392,9 +392,7 @@ public final class CastleService {
         setArtifact(player.server, wanted, player.getGameProfile().getName(), with);
         broadcast(player.server, Component.translatable("bobquest.artifact.placed", player.getDisplayName(), wanted.displayName(),
                 castle.artifactCount(), Artifact.values().length).withStyle(ChatFormatting.YELLOW));
-        if (wanted.hidden()) {
-            broadcast(player.server, wanted.bonus());
-        }
+        broadcast(player.server, wanted.bonus());
         ServerLevel level = player.serverLevel();
         level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.0f, 0.9f);
         level.playSound(null, pos, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 1.0f, 1.0f);
@@ -429,9 +427,7 @@ public final class CastleService {
             player.sendSystemMessage(Component.translatable("bobquest.artifact.plaque_with", artifact.displayName(), brought.by(),
                     brought.day(), String.join(", ", brought.with())));
         }
-        if (artifact.hidden()) {
-            player.sendSystemMessage(artifact.bonus());
-        }
+        player.sendSystemMessage(artifact.bonus());
     }
 
     // ---- Telling players ----

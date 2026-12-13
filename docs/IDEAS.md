@@ -69,7 +69,7 @@ The original brainstorm list. "Fits with" is an expansion above that could inclu
 | Regions with danger levels | Each region has a level range and identity | Easy | |
 | Journal pins and notes | Two more journal tabs: your own map pins, and notes | Easy | |
 | Learning by breaking down items | Take apart enchanted gear to learn its enchantment | Easy to medium | Top Gear |
-| Artifacts for everyone | Six artifacts the whole server searches for and brings to the castle, each raising a statue that helps everyone. Two can be found so far | Medium | Top Gear |
+| Artifacts for everyone | Six artifacts the whole server searches for and brings to the castle, each raising a statue that helps everyone. All six are built | Medium | Top Gear |
 | Server events | Boss attacks on towns, sieges, a wandering merchant caravan | Medium | Lads on the Town |
 | Player shops and bounties | Market stalls; bounties on mobs, items or (opt-in) players | Medium | Lads on the Town |
 | Curses with upsides | A rare transformation that is stronger at night, shunned by guards, curable by quest | Medium | Might and Magic |

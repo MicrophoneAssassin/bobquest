@@ -22,6 +22,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 
@@ -84,7 +87,7 @@ public final class ArtifactHunt extends SavedData {
         Castle castle = Castle.get(server);
         ArtifactHunt hunt = get(server);
         Trail trail = hunt.trail(artifact);
-        if (!artifact.hidden() || !castle.exists() || castle.has(artifact) || trail.foundAt != null || !trail.searched.add(place)) {
+        if (!castle.exists() || castle.has(artifact) || trail.foundAt != null || !trail.searched.add(place)) {
             return false;
         }
         hunt.setDirty();
@@ -97,6 +100,15 @@ public final class ArtifactHunt extends SavedData {
                 place.name().copy().withStyle(ChatFormatting.GOLD)).withStyle(ChatFormatting.YELLOW), false);
         server.getPlayerList().broadcastSystemMessage(Component.translatable("bobquest.artifact.bring").withStyle(ChatFormatting.GRAY), false);
         return true;
+    }
+
+    /** The same for a place where a mob may carry it: if this one did, it now lies where the mob fell. */
+    public static void searchBody(ServerLevel level, Artifact artifact, Place place, Entity body) {
+        if (search(level, artifact, place)) {
+            ItemEntity item = new ItemEntity(level, body.getX(), body.getY() + 0.5, body.getZ(), new ItemStack(artifact.item()));
+            item.setDefaultPickUpDelay();
+            level.addFreshEntity(item);
+        }
     }
 
     /** For testing: the next new place surely holds it. */
@@ -163,9 +175,6 @@ public final class ArtifactHunt extends SavedData {
 
     /** What an empty pedestal says: where its artifact is if it was found, or the riddle and how the search goes. */
     public Component inscription(Artifact artifact) {
-        if (!artifact.hidden()) {
-            return Component.translatable("bobquest.artifact.worn");
-        }
         Trail trail = trail(artifact);
         if (trail.foundAt == null) {
             Component riddle = Component.translatable("bobquest.artifact.empty", artifact.riddle());

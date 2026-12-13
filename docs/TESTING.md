@@ -115,8 +115,10 @@ Wands and staffs (`/bobquest kit wands`, and `/give @s irons_spellbooks:graybear
 - [ ] `/bobquest castle artifact bandit_kings_crown next`, then kill a bandit camp's leader (`/locate structure bobquest:bandit_camp`): they drop the crown, and it glows on the ground
 - [ ] Carry it home: waystones refuse you. Drop it, then use its pedestal: it says where it lies
 - [ ] The same with `gravekeepers_lantern` and a main chest in a YUNG's dungeon
+- [ ] The same with `drowned_bell` (a chest in an ocean ruin, or an elder guardian), `wayfarers_boot` (a chest in a tower 1000+ blocks from spawn), `cinder_heart` (a chest in a nether fortress) and `hollow_star` (a chest in an end city)
+- [ ] With the boot's statue up you're faster on paths, also while jumping, and stepping on and off them doesn't make the view jump too much
 - [ ] With the lantern's statue up, die with a blessing: you still have it. With the crown's, mobs drop more coins
-- [ ] `/bobquest castle artifact <name>` for the rest: each statue looks like what it is, and they suit the courtyard
+- [ ] `/bobquest castle artifact <name>` for all six: each statue looks like what it is, and they suit the courtyard
 
 ## 8. Together on the server
 

@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:end_city",
+    {
+      "id": "nova_structures:end_castle",
+      "required": false
+    }
+  ]
+}

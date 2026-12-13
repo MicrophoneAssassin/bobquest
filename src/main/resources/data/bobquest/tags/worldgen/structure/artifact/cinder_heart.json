@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:fortress",
+    {
+      "id": "nova_structures:nether_keep",
+      "required": false
+    }
+  ]
+}

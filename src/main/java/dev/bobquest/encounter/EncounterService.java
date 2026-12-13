@@ -52,7 +52,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.Unbreakable;
@@ -370,10 +369,8 @@ public final class EncounterService {
     private static void dropArtifact(ServerLevel level, Site site, Entity leader) {
         Encounter encounter = Encounters.get(site.encounter);
         Artifact artifact = encounter == null ? null : encounter.artifact().orElse(null);
-        if (artifact != null && ArtifactHunt.search(level, artifact, site.place)) {
-            ItemEntity item = new ItemEntity(level, leader.getX(), leader.getY() + 0.5, leader.getZ(), new ItemStack(artifact.item()));
-            item.setDefaultPickUpDelay();
-            level.addFreshEntity(item);
+        if (artifact != null) {
+            ArtifactHunt.searchBody(level, artifact, site.place, leader);
         }
     }
 

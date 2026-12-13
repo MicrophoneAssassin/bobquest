@@ -58,8 +58,8 @@ public final class CastleCommand {
     private static final DynamicCommandExceptionType DONE = new DynamicCommandExceptionType(
             wing -> Component.translatable("bobquest.command.castle.done", wing));
 
-    private static final DynamicCommandExceptionType NOT_HIDDEN = new DynamicCommandExceptionType(
-            artifact -> Component.translatable("bobquest.command.castle.artifact_not_hidden", artifact));
+    private static final DynamicCommandExceptionType ALREADY_HOME = new DynamicCommandExceptionType(
+            artifact -> Component.translatable("bobquest.command.castle.artifact_already_home", artifact));
     private static final DynamicCommandExceptionType NO_ARTIFACT = new DynamicCommandExceptionType(
             artifact -> Component.translatable("bobquest.command.castle.no_artifact", artifact));
 
@@ -214,8 +214,8 @@ public final class CastleCommand {
         CommandSourceStack source = ctx.getSource();
         Castle castle = castle(source);
         Artifact artifact = artifact(ctx);
-        if (!artifact.hidden() || castle.has(artifact)) {
-            throw NOT_HIDDEN.create(artifact.displayName());
+        if (castle.has(artifact)) {
+            throw ALREADY_HOME.create(artifact.displayName());
         }
         ArtifactHunt.get(source.getServer()).makeSure(artifact);
         source.sendSuccess(() -> Component.translatable("bobquest.command.castle.artifact_next", artifact.displayName()), true);
