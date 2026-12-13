@@ -13,23 +13,23 @@ Difficulty is a quick guess at the work to build a first version:
 
 Big themed updates, each of which could be built in smaller pieces.
 
-Difficulty here is for building it ourselves.
+Difficulty here is for building it ourselves. Done: ✅ built (it may still need testing), 🚧 partly built, ⬜ not started.
 
-| Name | Idea | Difficulty | Why |
-| --- | --- | --- | --- |
-| **Bobquest: Might and Magic. Demons and Wizards. Fire and Ice.** | Mobs, magic, elements | Hard | Spells and elemental damage are medium; new mobs each need a model, animations and AI |
-| **Bobquest: Maximum Piracy** | Boat and water structures | Medium | Structures can reuse the world generation tools, but those only build on dry land today. Large ships that sail would make it very hard |
-| **Bobquest: Bobs in Space** | Steampunk space adventure | Very hard | New dimensions, a way to travel there, low gravity, and a full set of blocks, mobs and art |
-| **Bobquest: Bob's Best Friend** | Pet expansion | Medium | Leveling and perks for vanilla pets are manageable; new kinds of pet need models and AI |
-| **Bobquest: Bobbywarez** | Mini games | Medium | Each game is its own small project, so it can grow one at a time |
-| **Bobquest: Handy Horsies, and Carts Too!** | Animal expansion | Medium to hard | Horse upgrades are the easy part; carts that are pulled smoothly in multiplayer are the hard part |
-| **Bobquest: Top Gear** | Gear system, loot, uniques | Medium | Builds on the Smithing quality tiers and chest loot; most of the work is balance and item art |
-| **Bobquest: Macaroni Time** | Cosmetics, hats | Easy to medium | Simple code; each hat needs a model and texture |
-| **Bobquest: Lads on the Town** | Villager expansion for the town system | Medium to hard | Claimable towns are there to build on; villagers with jobs and routines need new AI |
-| **Bobquest: Re-questing Bobs** | Quest system | Medium to hard | Tracking, rewards and a journal tab are medium; hand-written quests add a lot of writing |
-| **Bobquest: Getting Railed** | Minecarts and trains | Medium to hard | Faster carts, better rails and stations are medium; coupled trains that stay together smoothly in multiplayer are the hard part |
-| **Bobquest: Over Der** | More world structures | Easy to medium | The world generation tools are already there, so places can be added one at a time; the work is designing each one |
-| **Bobquest: Livin' Large** | Furniture | Medium | Simple blocks, but each piece needs a model and texture; seats and storage need a little code |
+| Done | Name | Idea | Difficulty | Why |
+| :---: | --- | --- | --- | --- |
+| 🚧 | **Bobquest: Might and Magic. Demons and Wizards. Fire and Ice.** | Mobs, magic, elements | Hard | Spells and elemental damage are medium; new mobs each need a model, animations and AI |
+| ⬜ | **Bobquest: Maximum Piracy** | Boat and water structures | Medium | Structures can reuse the world generation tools, but those only build on dry land today. Large ships that sail would make it very hard |
+| ⬜ | **Bobquest: Bobs in Space** | Steampunk space adventure | Very hard | New dimensions, a way to travel there, low gravity, and a full set of blocks, mobs and art |
+| ⬜ | **Bobquest: Bob's Best Friend** | Pet expansion | Medium | Leveling and perks for vanilla pets are manageable; new kinds of pet need models and AI |
+| ⬜ | **Bobquest: Bobbywarez** | Mini games | Medium | Each game is its own small project, so it can grow one at a time |
+| ⬜ | **Bobquest: Handy Horsies, and Carts Too!** | Animal expansion | Medium to hard | Horse upgrades are the easy part; carts that are pulled smoothly in multiplayer are the hard part |
+| 🚧 | **Bobquest: Top Gear** | Gear system, loot, uniques | Medium | Builds on the Smithing quality tiers and chest loot; most of the work is balance and item art |
+| ⬜ | **Bobquest: Macaroni Time** | Cosmetics, hats | Easy to medium | Simple code; each hat needs a model and texture |
+| ⬜ | **Bobquest: Lads on the Town** | Villager expansion for the town system | Medium to hard | Claimable towns are there to build on; villagers with jobs and routines need new AI |
+| ⬜ | **Bobquest: Re-questing Bobs** | Quest system | Medium to hard | Tracking, rewards and a journal tab are medium; hand-written quests add a lot of writing |
+| ⬜ | **Bobquest: Getting Railed** | Minecarts and trains | Medium to hard | Faster carts, better rails and stations are medium; coupled trains that stay together smoothly in multiplayer are the hard part |
+| ✅ | **Bobquest: Over Der** | More world structures | Easy to medium | The world generation tools are already there, so places can be added one at a time; the work is designing each one |
+| ⬜ | **Bobquest: Livin' Large** | Furniture | Medium | Simple blocks, but each piece needs a model and texture; seats and storage need a little code |
 
 ### Using other mods instead
 
