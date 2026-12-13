@@ -223,7 +223,7 @@
   "bobquest.screen.status.no_points": "No perk points left. You earn one for every 10 levels in any skill.",
   "bobquest.screen.status.inactive": "Not working yet",
   "bobquest.screen.requires_root": "The first perk in the tree; needs no level",
-  "bobquest.command.unknown_building": "Unknown building type: %s",
+  {"bobquest.skill_book.max_level": "%s is already at max level!","item.bobquest.mining_skill_book": "Book of Mining"},
   "bobquest.command.generated": "Built a %1$s from seed %2$s. Build it again: %3$s",
   "bobquest.command.town": "Built a town from seed %1$s: %2$s. Build it again: %3$s",
   "bobquest.command.town_no_site": "The ground here is too steep or wet for a town; try somewhere flatter.",

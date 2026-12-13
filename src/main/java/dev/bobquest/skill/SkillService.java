@@ -71,6 +71,23 @@ public final class SkillService {
         }
         return added;
     }
+public static boolean grantLevel(ServerPlayer player, Skill skill) {
+        SkillData data = data(player);
+        
+        if (data.level(skill) >= SkillCurve.MAX_LEVEL) {
+            return false;
+        }
+        
+        long currentXp = data.xp(skill);
+        long newXp = currentXp + SkillCurve.costOfNextLevel(data.level(skill));
+        data.setXp(skill, newXp);
+        
+        changed(player);
+        announceLevelUp(player, skill, data.level(skill), 1, data.perkPointsEarned());
+        CastleService.record(player.server, CastleGoal.Type.LEVEL, 1);
+        
+        return true;
+    }
 
     private static void showProgress(ServerPlayer player, Skill skill, SkillData data, long added) {
         int level = data.level(skill);

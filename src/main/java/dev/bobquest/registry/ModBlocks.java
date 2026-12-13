@@ -1,5 +1,8 @@
 package dev.bobquest.registry;
 
+import dev.bobquest.skill.Skill;
+import dev.bobquest.skill.SkillBookItem;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -47,6 +50,8 @@ public final class ModBlocks {
     @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<CookingPotBlockEntity>> COOKING_POT_ENTITY = BLOCK_ENTITIES.register("cooking_pot",
             () -> BlockEntityType.Builder.of(CookingPotBlockEntity::new, COOKING_POT.get()).build(null));
+    public static final DeferredItem<SkillBookItem> MINING_SKILL_BOOK = ITEMS.register("mining_skill_book", () -> new SkillBookItem(Skill.MINING, new Item.Properties().stacksTo(16)));
+
 
     /** Coin exchange: emeralds for coins and back. */
     public static final DeferredBlock<ExchangeBlock> EXCHANGE = BLOCKS.register("coin_exchange",
@@ -165,6 +170,8 @@ public final class ModBlocks {
         } else if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             for (Coin coin : Coin.values()) {
                 event.accept(coin.item(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            event.accept(MINING_SKILL_BOOK, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+
             }
         } else if (event.getTabKey() == CreativeModeTabs.COMBAT || event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             for (Unique unique : Unique.values()) {
