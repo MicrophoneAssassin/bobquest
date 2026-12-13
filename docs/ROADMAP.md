@@ -21,7 +21,6 @@ How the order was picked:
 ### 1. Modpack and world
 
 - [ ] Start the whole modpack together, and work through the [testing checklist](TESTING.md) for gear, uniques and towns.
-- [ ] **Decide on Create.** It's the biggest mod on the list: it brings trains (*Getting Railed*) and one of the ways into space (*Bobs in Space*), but its machines could upset our economy. Try it now, then keep it or drop it for good.
 - [ ] **Pick the structure mods**, such as Tidal Towns, When Dungeons Arise and Moog's Voyager Structures, and add their places to our lists.
 - [ ] **Decide on roads between towns.** They're hard to build and would only appear in new land. Suggestion: leave them out of this world.
 - [ ] Start the long-term world once these are settled.
@@ -68,7 +67,7 @@ In any order, once what they need is built.
 | Pets (*Bob's Best Friend*) | Danger levels; after followers if we build our own |
 | Raids | Danger levels, mobs |
 | World bosses | Danger levels, events |
-| Space (*Bobs in Space*) | The Create decision, danger levels that work in other dimensions |
+| Space (*Bobs in Space*) | Danger levels that work in other dimensions |
 | Seasons | Events, and enough of the rest to fill a season |
 
 ## Any time
@@ -85,6 +84,7 @@ Nothing else waits for these.
 - [ ] Shouts
 - [ ] Lockpicking and sneaking (before crime and guards, if we want both)
 - [ ] Legendary resets (after danger levels, since permanent bonuses change the balance)
+- [ ] Steam trains (*Getting Railed*): a locomotive look, smoke and a whistle for the furnace minecart, once Modern Minecarts is in the pack
 
 **Mostly adding a mod**
 
@@ -93,8 +93,10 @@ Nothing else waits for these.
 - [ ] Card games (*Bobbywarez*)
 - [ ] Carts and horses (*Handy Horsies, and Carts Too!*)
 - [ ] Ships that sail (*Maximum Piracy*)
+- [ ] Chained minecarts and faster rails (*Getting Railed*), from [Modern Minecarts](https://modrinth.com/mod/modern-minecarts)
 
 ## Not planned
 
+- **Create**, and Steam 'n' Rails, which needs it: great trains, but too complex and heavy for this pack. Modern Minecarts was picked instead (2026-12-13).
 - **Ars Nouveau:** a second spell system, while our magic skills are built around Iron's Spells.
 - **Apotheosis:** its random loot bonuses overlap with our own found gear.
