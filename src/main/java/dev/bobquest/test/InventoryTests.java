@@ -13,7 +13,10 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
+import dev.bobquest.artifact.Artifact;
+import dev.bobquest.gear.Unique;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -79,6 +82,33 @@ public class InventoryTests {
         player.getInventory().clearContent();
         helper.assertTrue(TestingCommand.giveKit(player, "crafter") == 27, "crafter fills a chest exactly");
         helper.assertTrue(player.getInventory().countItem(Items.BREWING_STAND) == 1, "brewing stand");
+        player.getInventory().clearContent();
+        helper.succeed();
+    }
+
+    /** Every box holds what it should, and the whole kit fits in an empty inventory. */
+    @GameTest(template = "empty")
+    public static void testKitFitsTheInventory(GameTestHelper helper) {
+        ServerPlayer player = MockPlayers.join(helper);
+        player.getInventory().clearContent();
+        TestingCommand.giveKit(player, "test");
+        int boxed = 0;
+        int boxes = 0;
+        for (ItemStack stack : player.getInventory().items) {
+            var contents = stack.get(DataComponents.CONTAINER);
+            if (contents != null && contents.nonEmptyItems().iterator().hasNext()) {
+                boxes++;
+                boxed += (int) contents.nonEmptyStream().filter(inside -> Unique.of(inside) != null).count();
+            }
+        }
+        helper.assertValueEqual(boxes, 5, "filled boxes");
+        helper.assertValueEqual(boxed, Unique.values().length, "uniques in boxes");
+        helper.assertTrue(player.getInventory().getFreeSlot() >= 0, "room to spare");
+        player.getInventory().clearContent();
+        TestingCommand.giveKit(player, "artifacts");
+        for (Artifact artifact : Artifact.values()) {
+            helper.assertValueEqual(player.getInventory().countItem(artifact.item()), 1, artifact.id());
+        }
         player.getInventory().clearContent();
         helper.succeed();
     }

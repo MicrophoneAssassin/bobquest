@@ -51,7 +51,8 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * Shortcuts for testing, all for operators:
  * /bobquest perk points <player> <amount>     give (or take, if negative) perk points
  * /bobquest perk grant <player> <perk|all>    unlock perks for free, ignoring level and order
- * /bobquest kit <kit> [players]               hand out a kit: adventurer or crafter (the tavern chests), iron, mage or wands; @a for everyone
+ * /bobquest kit <kit> [players]               hand out a kit: adventurer or crafter (the tavern chests), iron, mage, wands,
+ *                                             artifacts, or test (nearly everything, in shulker boxes: TestKit); @a for everyone
  * /bobquest bonus <bonus>                     make the plain gear in your hand Superior, with that bonus
  * /bobquest unique <unique|all> [players]     hand out a unique item, without counting it as found
  * /bobquest coins <player> <amount>           give coins, worth that many copper
@@ -60,7 +61,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  */
 @EventBusSubscriber(modid = Bobquest.MODID)
 public final class TestingCommand {
-    public static final List<String> KITS = List.of("adventurer", "crafter", "iron", "mage", "wands");
+    public static final List<String> KITS = List.of("adventurer", "crafter", "iron", "mage", "wands", "artifacts", TestKit.NAME);
     private static final DynamicCommandExceptionType UNKNOWN_PERK = new DynamicCommandExceptionType(
             id -> Component.translatable("bobquest.command.unknown_perk", id));
     private static final DynamicCommandExceptionType UNKNOWN_KIT = new DynamicCommandExceptionType(
@@ -201,17 +202,11 @@ public final class TestingCommand {
     }
 
     /**
-     * Rolls the kit's loot table for the player and returns the stacks given. Armor, shields and spellbooks go on if
+     * Gives the player a kit and returns how many stacks it was. Armor, shields and spellbooks go on if
      * that slot is free; everything else goes in the inventory, and what doesn't fit is dropped.
      */
     public static int giveKit(ServerPlayer player, String kit) {
-        ResourceKey<LootTable> key = ResourceKey.create(Registries.LOOT_TABLE, Bobquest.id("kits/" + kit));
-        LootTable table = player.server.reloadableRegistries().getLootTable(key);
-        LootParams params = new LootParams.Builder(player.serverLevel())
-                .withParameter(LootContextParams.ORIGIN, player.position())
-                .withParameter(LootContextParams.THIS_ENTITY, player)
-                .create(LootContextParamSets.CHEST);
-        List<ItemStack> stacks = table.getRandomItems(params);
+        List<ItemStack> stacks = kit.equals(TestKit.NAME) ? TestKit.stacks(player) : rollKit(player, kit);
         for (ItemStack stack : stacks) {
             if (stack.getItem() instanceof SpellBook && Utils.getPlayerSpellbookStack(player) == null) {
                 Utils.setPlayerSpellbookStack(player, stack);
@@ -225,6 +220,17 @@ public final class TestingCommand {
             }
         }
         return stacks.size();
+    }
+
+    /** What's in a kit, from its loot table. */
+    static List<ItemStack> rollKit(ServerPlayer player, String kit) {
+        ResourceKey<LootTable> key = ResourceKey.create(Registries.LOOT_TABLE, Bobquest.id("kits/" + kit));
+        LootTable table = player.server.reloadableRegistries().getLootTable(key);
+        LootParams params = new LootParams.Builder(player.serverLevel())
+                .withParameter(LootContextParams.ORIGIN, player.position())
+                .withParameter(LootContextParams.THIS_ENTITY, player)
+                .create(LootContextParamSets.CHEST);
+        return table.getRandomItems(params);
     }
 
     private static int bless(CommandContext<CommandSourceStack> ctx, ServerPlayer player) throws CommandSyntaxException {
