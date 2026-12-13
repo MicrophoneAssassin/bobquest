@@ -39,7 +39,7 @@ It should end with `BUILD SUCCESSFUL`.
 
 Start with the first kind and work down. Tell the repo's owner what you're taking before you start, so you don't both build the same thing. A [GitHub issue](https://github.com/MicrophoneAssassin/bobquest/issues) is a good place.
 
-1. **Play and fix.** Most of 0.1.1 has never been seen in-game. Run `.\gradlew.bat runClient`, work through a section of the [testing checklist](docs/TESTING.md), and fix one thing that's wrong. This helps the most and teaches you the mod.
+1. **Play and fix.** Most of 0.1.2 has never been seen in-game. Run `.\gradlew.bat runClient`, work through a section of the [testing checklist](docs/TESTING.md), and fix one thing that's wrong. This helps the most and teaches you the mod.
 2. **Tune.** Change a number that feels off: coins, XP, how often good gear turns up.
 3. **Build an Easy idea** from the [ideas page](docs/IDEAS.md), in small pieces. Skill books are a good first one: start with just one book that gives one skill level, and add finding them in chests later.
 
