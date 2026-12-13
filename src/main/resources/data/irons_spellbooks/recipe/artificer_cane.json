@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "AC",
+    "CW",
+    "CI"
+  ],
+  "key": {
+    "A": {
+      "tag": "c:gems/amethyst"
+    },
+    "C": {
+      "item": "minecraft:crimson_planks"
+    },
+    "W": {
+      "tag": "bobquest:wands"
+    },
+    "I": {
+      "item": "irons_spellbooks:arcane_ingot"
+    }
+  },
+  "result": {
+    "id": "irons_spellbooks:artificer_cane",
+    "count": 1
+  }
+}

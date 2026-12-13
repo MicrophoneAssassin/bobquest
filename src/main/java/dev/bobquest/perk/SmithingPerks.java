@@ -6,7 +6,7 @@ import java.util.List;
 import dev.bobquest.Bobquest;
 import dev.bobquest.castle.CastlePerks;
 import dev.bobquest.gear.Unique;
-import dev.bobquest.magic.Wands;
+import dev.bobquest.magic.Focuses;
 import dev.bobquest.skill.SkillService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -36,20 +36,23 @@ import net.minecraft.world.item.component.ItemLore;
  */
 public final class SmithingPerks {
     public enum Quality {
-        NONE(1.0, 0, 0, ChatFormatting.WHITE),
-        FINE(1.10, 0.5, 0.5, ChatFormatting.GREEN),
-        SUPERIOR(1.25, 1.0, 1.5, ChatFormatting.AQUA),
-        LEGENDARY(1.50, 2.0, 3.0, ChatFormatting.GOLD);
+        NONE(1.0, 0, 0, 0, ChatFormatting.WHITE),
+        FINE(1.10, 0.5, 0.5, 0.05, ChatFormatting.GREEN),
+        SUPERIOR(1.25, 1.0, 1.5, 0.10, ChatFormatting.AQUA),
+        LEGENDARY(1.50, 2.0, 3.0, 0.15, ChatFormatting.GOLD);
 
         final double durability;
         final double armor;
         final double damage;
+        /** Added to a wand's or staff's spell power. */
+        final double spellPower;
         final ChatFormatting color;
 
-        Quality(double durability, double armor, double damage, ChatFormatting color) {
+        Quality(double durability, double armor, double damage, double spellPower, ChatFormatting color) {
             this.durability = durability;
             this.armor = armor;
             this.damage = damage;
+            this.spellPower = spellPower;
             this.color = color;
         }
 
@@ -121,7 +124,7 @@ public final class SmithingPerks {
             return Quality.LEGENDARY;
         }
         boolean masterwork = isArmor(stack) && SkillService.hasPerk(player, PerkList.SMITHING_MASTERWORK_ARMOR)
-                || (isWeapon(stack) || Wands.isWand(stack)) && SkillService.hasPerk(player, PerkList.SMITHING_MASTERWORK_WEAPONS);
+                || (isWeapon(stack) || Focuses.isFocus(stack)) && SkillService.hasPerk(player, PerkList.SMITHING_MASTERWORK_WEAPONS);
         if (masterwork && PerkSupport.roll(random, SUPERIOR_CHANCE * luck)) {
             return Quality.SUPERIOR;
         }
@@ -238,6 +241,9 @@ public final class SmithingPerks {
                 modifiers = modifiers.withModifierAdded(Attributes.ATTACK_SPEED, new AttributeModifier(
                         Bobquest.id("smith_speed"), speedBonus, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL), EquipmentSlotGroup.MAINHAND);
             }
+        } else if (Focuses.isFocus(stack) && quality.spellPower > 0) {
+            modifiers = modifiers.withModifierAdded(Focuses.power(stack), new AttributeModifier(
+                    Bobquest.id("smith_spell_power"), quality.spellPower, AttributeModifier.Operation.ADD_MULTIPLIED_BASE), EquipmentSlotGroup.MAINHAND);
         }
         stack.set(DataComponents.ATTRIBUTE_MODIFIERS, modifiers);
         if (stack.isDamageableItem() && durability > 1.0) {

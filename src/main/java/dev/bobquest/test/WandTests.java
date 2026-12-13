@@ -7,6 +7,7 @@ import dev.bobquest.Config;
 import dev.bobquest.command.TestingCommand;
 import dev.bobquest.gear.FoundGear;
 import dev.bobquest.gear.GearBonus;
+import dev.bobquest.magic.Focuses;
 import dev.bobquest.magic.WandItem;
 import dev.bobquest.magic.Wands;
 import dev.bobquest.perk.PerkList;
@@ -16,13 +17,13 @@ import dev.bobquest.perk.SmithingPerks.Quality;
 import dev.bobquest.skill.Skill;
 import dev.bobquest.skill.SkillService;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
-import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
+import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
-import io.redspace.ironsspellbooks.api.spells.ISpellContainer;
 import io.redspace.ironsspellbooks.api.util.Utils;
+import io.redspace.ironsspellbooks.compat.Curios;
 import io.redspace.ironsspellbooks.entity.spells.AbstractMagicProjectile;
-import io.redspace.ironsspellbooks.registries.ComponentRegistry;
+import io.redspace.ironsspellbooks.gui.overlays.SpellSelection;
 import io.redspace.ironsspellbooks.registries.ItemRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -52,78 +53,118 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** Wands: what they cast, what it costs, and where they come from. */
+/** Wands and staffs: what they cast, what it costs, and where they come from. */
 @GameTestHolder(Bobquest.MODID)
 @PrefixGameTestTemplate(false)
 public class WandTests {
     /** New players can't be hurt for 60 ticks. */
     private static final int VULNERABLE = 61;
+    /** Where the starting spellbook's spells are. */
+    private static final int FIREBOLT = 0;
+    private static final int ICICLE = 1;
+    private static final int HEAL = 2;
 
     // ---- Casting ----
 
     @GameTest(template = "empty")
     public static void healingWandHealsForManaAndMendingXp(GameTestHelper helper) {
         ServerPlayer player = mage(helper);
-        ItemStack wand = hold(player, "healing_wand");
+        ItemStack wand = hold(player, wand("healing_wand"));
+        pick(player, HEAL);
         player.getFoodData().setFoodLevel(10); // no healing by itself
         player.setHealth(5);
-        helper.assertTrue(use(player, InteractionHand.MAIN_HAND), "cast with no spellbook");
+        helper.assertTrue(use(player), "cast");
         helper.runAfterDelay(3, () -> {
-            near(helper, player.getHealth(), 5 + 5 * 0.8, "health after the weaker Heal");
+            near(helper, player.getHealth(), 5 + 5 * 1.2, "health after the stronger Heal");
             float mana = MagicData.getPlayerMagicData(player).getMana();
             helper.assertTrue(mana >= 70 && mana < 75, "30 mana spent, left: " + mana);
             helper.assertValueEqual(wand.getDamageValue(), 1, "wear");
-            helper.assertValueEqual(SkillService.data(player).xp(Skill.MENDING), Math.round(4 * 9 * Config.SKILL_XP_MULTIPLIER.get()), "Mending XP");
-            near(helper, player.getAttributeValue(AttributeRegistry.SPELL_POWER), 1, "spell power after the cast");
-            helper.assertTrue(player.getCooldowns().isOnCooldown(wand.getItem()), "the wand shows the cooldown");
-            helper.assertFalse(use(player, InteractionHand.MAIN_HAND), "cast again while cooling down");
+            helper.assertValueEqual(SkillService.data(player).xp(Skill.MENDING), Math.round(6 * 9 * Config.SKILL_XP_MULTIPLIER.get()), "Mending XP");
+            helper.assertFalse(use(player), "cast again while cooling down");
             helper.succeed();
         });
     }
 
-    /** Iron's staffs cast what is picked on the spell wheel, here Firebolt, the first spell of the book. */
     @GameTest(template = "empty")
-    public static void wandsCastTheirOwnSpellInEitherHand(GameTestHelper helper) {
+    public static void wandsOnlyCastTheirElement(GameTestHelper helper) {
         ServerPlayer player = mage(helper);
-        TestingCommand.giveKit(player, "mage");
-        for (InteractionHand hand : InteractionHand.values()) {
-            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
-            player.setItemInHand(hand, wand("ice_wand"));
-            helper.assertTrue(use(player, hand), "cast from the " + hand);
-            MagicData magic = MagicData.getPlayerMagicData(player);
-            helper.assertValueEqual(magic.getCastingSpellId(), "irons_spellbooks:icicle", "spell from the " + hand);
-            finish(player, spell("ice_wand"));
-            magic.getPlayerCooldowns().clearCooldowns();
-        }
+        hold(player, wand("ice_wand"));
+        pick(player, FIREBOLT);
+        helper.assertFalse(use(player), "an Ice Wand cast Firebolt");
+        pick(player, ICICLE);
+        helper.assertTrue(use(player), "an Ice Wand casts Icicle");
+        helper.assertValueEqual(MagicData.getPlayerMagicData(player).getCastingSpellId(), "irons_spellbooks:icicle", "spell");
+
+        ServerPlayer bookless = mage(helper);
+        Utils.setPlayerSpellbookStack(bookless, ItemStack.EMPTY);
+        hold(bookless, wand("fire_wand"));
+        helper.assertFalse(use(bookless), "cast without a spellbook");
         helper.succeed();
     }
 
     @GameTest(template = "empty")
     public static void wandsNeedMana(GameTestHelper helper) {
         ServerPlayer player = mage(helper);
-        ItemStack wand = hold(player, "fire_wand");
+        ItemStack wand = hold(player, wand("fire_wand"));
         MagicData.getPlayerMagicData(player).setMana(5);
-        helper.assertFalse(use(player, InteractionHand.MAIN_HAND), "cast with too little mana");
+        helper.assertFalse(use(player), "cast with too little mana");
         helper.assertValueEqual(wand.getDamageValue(), 0, "wear without a cast");
         helper.succeed();
     }
 
+    /** The whole idea: book, then wand, then staff. Firebolt does 6 from a book. */
     @GameTest(template = "empty_large")
-    public static void qualityMakesWandsStronger(GameTestHelper helper) {
+    public static void bookThenWandThenStaff(GameTestHelper helper) {
         ServerPlayer player = mage(helper);
         stand(helper, player, 2.5, 1.5);
+        near(helper, shootFromBook(helper, player), 6, "from the book");
+        ItemStack ice = hold(player, wand("ice_wand"));
+        near(helper, shootFromBook(helper, player), 6, "with a wand of another element");
+        helper.assertValueEqual(ice.getDamageValue(), 0, "its wear");
         for (Quality quality : Quality.values()) {
-            ItemStack wand = hold(player, "fire_wand");
+            ItemStack wand = wand("fire_wand");
             SmithingPerks.applyQuality(wand, quality);
-            near(helper, shoot(helper, player), 6 * List.of(0.8, 0.9, 1.0, 1.1).get(quality.ordinal()), quality + " Firebolt damage");
+            hold(player, wand);
+            near(helper, shoot(helper, player), 6 * (1.2 + 0.05 * quality.ordinal()), "from a wand, " + quality);
+            ItemStack staff = new ItemStack(ItemRegistry.GRAYBEARD_STAFF.get());
+            SmithingPerks.applyQuality(staff, quality);
+            hold(player, staff);
+            near(helper, shootFromBook(helper, player), 6 * (1.4 + 0.05 * quality.ordinal()), "with a staff, " + quality);
         }
-        // A book's spells are as strong as ever with a wand in hand.
-        helper.runAfterDelay(2, () -> {
-            AbstractSpell spell = spell("fire_wand");
-            ItemStack wand = hold(player, "fire_wand");
-            spell.attemptInitiateCast(ItemStack.EMPTY, 1, player.level(), player, CastSource.SPELLBOOK, true, "spellbook");
-            near(helper, finishShot(helper, player), 6, "Firebolt damage from a book");
-            helper.assertValueEqual(wand.getDamageValue(), 0, "wear from a book's spell");
+        hold(player, new ItemStack(ItemRegistry.PYRIUM_STAFF.get()));
+        near(helper, shootFromBook(helper, player), 6 * 1.4 * 1.15, "with a staff of fire");
+        hold(player, ItemStack.EMPTY);
+        near(helper, shootFromBook(helper, player), 6, "from the book again");
+        helper.succeed();
+    }
+
+    /** The cast key with a wand in hand is as good as a right-click, so it wears the wand too. */
+    @GameTest(template = "empty_large")
+    public static void everyCastWearsTheWandOrStaff(GameTestHelper helper) {
+        ServerPlayer player = mage(helper);
+        stand(helper, player, 2.5, 1.5);
+        for (ItemStack stack : List.of(wand("fire_wand"), new ItemStack(ItemRegistry.GRAYBEARD_STAFF.get()))) {
+            ItemStack held = hold(player, stack);
+            near(helper, shootFromBook(helper, player), 6 * (Wands.isWand(held) ? 1.2 : 1.4), "damage with " + held);
+            helper.assertValueEqual(held.getDamageValue(), 1, "wear of " + held);
+        }
+        helper.assertFalse(Utils.getPlayerSpellbookStack(player).isDamageableItem(), "spellbooks wear out");
+        helper.succeed();
+    }
+
+    /** Continuous spells take effect every half second, but count as one cast. */
+    @GameTest(template = "empty_large", timeoutTicks = 200)
+    public static void continuousSpellsWearOnce(GameTestHelper helper) {
+        ServerPlayer player = mage(helper);
+        stand(helper, player, 2.5, 1.5);
+        ItemStack wand = hold(player, wand("fire_wand"));
+        AbstractSpell breath = SpellRegistry.FIRE_BREATH_SPELL.get();
+        helper.assertTrue(breath.attemptInitiateCast(ItemStack.EMPTY, 1, player.level(), player, CastSource.SPELLBOOK, true, "spellbook"), "cast");
+        helper.runAfterDelay(35, () -> {
+            helper.assertTrue(MagicData.getPlayerMagicData(player).isCasting(), "still breathing fire");
+            helper.assertValueEqual(wand.getDamageValue(), 0, "wear halfway");
+            Utils.serverSideCancelCast(player);
+            helper.assertValueEqual(wand.getDamageValue(), 1, "wear after it stops");
             helper.succeed();
         });
     }
@@ -133,39 +174,41 @@ public class WandTests {
         ServerPlayer player = mage(helper);
         stand(helper, player, 2.5, 1.5);
         MagicData magic = MagicData.getPlayerMagicData(player);
-        FoundGear.makeSuperior(hold(player, "fire_wand"), GearBonus.THRIFT);
-        castNow(player, "fire_wand");
-        near(helper, magic.getMana(), 100 - 8, "mana after a thrifty Firebolt");
-        helper.assertValueEqual(cooldown(magic), 20, "normal cooldown");
-        magic.getPlayerCooldowns().clearCooldowns();
-        magic.setMana(100);
-        FoundGear.makeSuperior(hold(player, "fire_wand"), GearBonus.QUICKENING);
-        castNow(player, "fire_wand");
-        near(helper, magic.getMana(), 100 - 10, "mana after a quick Firebolt");
-        helper.assertValueEqual(cooldown(magic), 15, "quickened cooldown");
+        for (ItemStack plain : List.of(wand("fire_wand"), new ItemStack(ItemRegistry.GRAYBEARD_STAFF.get()))) {
+            for (GearBonus bonus : List.of(GearBonus.THRIFT, GearBonus.QUICKENING)) {
+                ItemStack stack = plain.copy();
+                FoundGear.makeSuperior(stack, bonus);
+                hold(player, stack);
+                magic.setMana(100);
+                magic.getPlayerCooldowns().clearCooldowns();
+                castFromBook(player);
+                boolean thrift = bonus == GearBonus.THRIFT;
+                near(helper, magic.getMana(), 100 - (thrift ? 8 : 10), "mana after Firebolt with " + bonus);
+                helper.assertValueEqual(cooldown(magic), thrift ? 20 : 15, "cooldown with " + bonus);
+            }
+        }
         helper.succeed();
     }
 
     @GameTest(template = "empty_large")
-    public static void wandsWearOutAndCanBeMended(GameTestHelper helper) {
+    public static void wandsAndStaffsWearOutAndCanBeMended(GameTestHelper helper) {
         ServerPlayer player = mage(helper);
         stand(helper, player, 2.5, 1.5);
-        ItemStack wand = hold(player, "fire_wand");
-        helper.assertTrue(wand.getItem().isValidRepairItem(wand, new ItemStack(ItemRegistry.ARCANE_ESSENCE.get())), "Arcane Essence mends it");
-        wand.setDamageValue(WandItem.USES - 1);
-        near(helper, shoot(helper, player), 4.8, "damage of its last cast");
-        helper.assertTrue(player.getMainHandItem().isEmpty(), "worn out");
-        helper.succeed();
-    }
-
-    /** Wands are no staffs, and nobody can take out or swap the spell. */
-    @GameTest(template = "empty")
-    public static void wandsKeepTheirSpell(GameTestHelper helper) {
-        for (String id : Wands.ALL.keySet()) {
-            ItemStack wand = wand(id);
-            helper.assertFalse(wand.has(ComponentRegistry.CASTING_IMPLEMENT), id + " is a staff");
-            helper.assertFalse(ISpellContainer.isSpellContainer(wand) || Utils.canImbue(wand), id + " can take another spell");
-            helper.assertTrue(Utils.handleShriving(wand).isEmpty(), id + " can lose its spell");
+        ItemStack essence = new ItemStack(ItemRegistry.ARCANE_ESSENCE.get());
+        ItemStack ingot = new ItemStack(ItemRegistry.ARCANE_INGOT.get());
+        ItemStack wand = wand("fire_wand");
+        ItemStack staff = new ItemStack(ItemRegistry.GRAYBEARD_STAFF.get());
+        helper.assertTrue(wand.getItem().isValidRepairItem(wand, essence), "Arcane Essence mends a wand");
+        helper.assertTrue(staff.getItem().isValidRepairItem(staff, ingot), "an Arcane Ingot mends a staff");
+        helper.assertFalse(staff.getItem().isValidRepairItem(staff, essence), "Arcane Essence mends a staff");
+        helper.assertValueEqual(wand.getMaxDamage(), WandItem.USES, "casts of a wand");
+        helper.assertValueEqual(staff.getMaxDamage(), Focuses.STAFF_USES, "casts of a plain staff");
+        helper.assertValueEqual(new ItemStack(ItemRegistry.ICE_STAFF.get()).getMaxDamage(), Focuses.ELEMENT_STAFF_USES, "casts of an ice staff");
+        for (ItemStack stack : List.of(wand, staff)) {
+            double power = Wands.isWand(stack) ? 1.2 : 1.4;
+            hold(player, stack).setDamageValue(stack.getMaxDamage() - 1);
+            near(helper, shootFromBook(helper, player), 6 * power, "damage of the last cast");
+            helper.assertTrue(player.getMainHandItem().isEmpty(), "worn out");
         }
         helper.succeed();
     }
@@ -189,7 +232,7 @@ public class WandTests {
         ServerPlayer friend = PartyTests.player(helper);
         ServerPlayer stranger = PartyTests.player(helper);
         PartyTests.party(caster, friend);
-        hold(caster, "fire_wand");
+        hold(caster, wand("fire_wand"));
         helper.runAfterDelay(VULNERABLE, () -> {
             // One at a time in front of the caster, who looks along z.
             stand(helper, caster, 2.5, 1.0);
@@ -221,16 +264,32 @@ public class WandTests {
 
     @GameTest(template = "empty")
     public static void wandsCanBeCrafted(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
         for (var theme : java.util.Map.of("fire_wand", Items.BLAZE_POWDER, "ice_wand", Items.PACKED_ICE, "healing_wand", Items.GLISTERING_MELON_SLICE).entrySet()) {
             ItemStack no = ItemStack.EMPTY;
             ItemStack gold = new ItemStack(Items.GOLD_INGOT);
             CraftingInput grid = CraftingInput.of(3, 3, List.of(no, gold, new ItemStack(theme.getValue()),
                     no, new ItemStack(ItemRegistry.ARCANE_ESSENCE.get()), gold, new ItemStack(Items.STICK), no, no));
-            ItemStack made = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, level)
-                    .map(recipe -> recipe.value().assemble(grid, level.registryAccess())).orElse(no);
+            ItemStack made = craft(helper, grid);
             helper.assertTrue(made.is(Wands.ALL.get(theme.getKey()).get()), theme.getKey() + " recipe made " + made);
         }
+        helper.succeed();
+    }
+
+    /** Iron's own recipe made a staff from a shovel and some iron. */
+    @GameTest(template = "empty")
+    public static void staffsAreMadeFromWands(GameTestHelper helper) {
+        ItemStack no = ItemStack.EMPTY;
+        ItemStack essence = new ItemStack(ItemRegistry.ARCANE_ESSENCE.get());
+        ItemStack ingot = new ItemStack(ItemRegistry.ARCANE_INGOT.get());
+        ItemStack planks = new ItemStack(Items.CRIMSON_PLANKS);
+        for (String id : Wands.ALL.keySet()) {
+            helper.assertTrue(craft(helper, CraftingInput.of(3, 3, List.of(no, essence, ingot, essence, wand(id), essence,
+                    new ItemStack(Items.DIAMOND), essence, no))).is(ItemRegistry.GRAYBEARD_STAFF.get()), "a staff from the " + id);
+            helper.assertTrue(craft(helper, CraftingInput.of(2, 3, List.of(new ItemStack(Items.AMETHYST_SHARD), planks, planks, wand(id),
+                    planks, ingot))).is(ItemRegistry.ARTIFICER_STAFF.get()), "a cane from the " + id);
+        }
+        helper.assertTrue(craft(helper, CraftingInput.of(1, 3, List.of(essence, new ItemStack(Items.WOODEN_SHOVEL), new ItemStack(Items.IRON_INGOT)))).isEmpty(),
+                "the old recipe is gone");
         helper.succeed();
     }
 
@@ -271,68 +330,89 @@ public class WandTests {
 
     // ---- Helpers ----
 
-    /** A survival player with full mana. Iron's takes isCreative() at its word, so these say no. */
+    /** A survival player with full mana and the starting spellbook. Iron's takes isCreative() at its word, so these say no. */
     private static ServerPlayer mage(GameTestHelper helper) {
         ServerPlayer player = MockPlayers.join(helper, false);
         player.setGameMode(GameType.SURVIVAL);
+        TestingCommand.giveKit(player, "mage");
         player.getInventory().clearContent();
         SkillService.data(player).reset();
         MagicData.getPlayerMagicData(player).setMana(100);
+        pick(player, FIREBOLT);
         return player;
+    }
+
+    /** Picks a spell of the starting spellbook on the wheel. */
+    private static void pick(ServerPlayer player, int index) {
+        MagicData.getPlayerMagicData(player).getSyncedData().setSpellSelection(new SpellSelection(Curios.SPELLBOOK_SLOT, index));
+    }
+
+    private static ItemStack craft(GameTestHelper helper, CraftingInput grid) {
+        ServerLevel level = helper.getLevel();
+        return level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, level)
+                .map(recipe -> recipe.value().assemble(grid, level.registryAccess())).orElse(ItemStack.EMPTY);
     }
 
     private static ItemStack wand(String id) {
         return new ItemStack(Wands.ALL.get(id).get());
     }
 
-    private static AbstractSpell spell(String id) {
-        return Wands.ALL.get(id).get().spell();
-    }
-
-    private static ItemStack hold(ServerPlayer player, String id) {
-        player.setItemInHand(InteractionHand.MAIN_HAND, wand(id));
+    private static ItemStack hold(ServerPlayer player, ItemStack stack) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        player.doTick(); // its attributes start to count
         return player.getMainHandItem();
     }
 
     /** Right-clicks. Returns whether that started a cast, which Iron's finishes in its own tick. */
-    private static boolean use(ServerPlayer player, InteractionHand hand) {
-        return player.getItemInHand(hand).use(player.level(), player, hand).getResult().consumesAction();
+    private static boolean use(ServerPlayer player) {
+        return player.getMainHandItem().use(player.level(), player, InteractionHand.MAIN_HAND).getResult().consumesAction();
     }
 
     /** What Iron's does in the tick after an instant spell is started. */
-    private static void finish(ServerPlayer player, AbstractSpell spell) {
+    private static void finish(ServerPlayer player) {
+        AbstractSpell spell = SpellRegistry.FIREBOLT_SPELL.get();
         MagicData magic = MagicData.getPlayerMagicData(player);
         spell.castSpell(player.level(), 1, player, magic.getCastSource(), true);
         spell.onServerCastComplete(player.level(), 1, player, magic, false);
     }
 
-    private static void castNow(ServerPlayer player, String id) {
-        if (!use(player, InteractionHand.MAIN_HAND)) {
-            throw new IllegalStateException(id + " didn't cast");
+    /** Casts Firebolt with the cast key. */
+    private static void castFromBook(ServerPlayer player) {
+        if (!Utils.serverSideInitiateCast(player)) {
+            throw new IllegalStateException("the book didn't cast");
         }
-        finish(player, spell(id));
+        finish(player);
     }
 
-    /** Casts Firebolt without waiting for the last one's cooldown. */
+    /** Casts Firebolt by right-clicking with the wand, without waiting for the last one's cooldown. */
     private static void castAgain(ServerPlayer player) {
         MagicData.getPlayerMagicData(player).getPlayerCooldowns().clearCooldowns();
-        castNow(player, "fire_wand");
+        if (!use(player)) {
+            throw new IllegalStateException("the wand didn't cast");
+        }
+        finish(player);
     }
 
-    /** Casts Firebolt from the held wand and returns the bolt's damage. */
+    /** Right-clicks with the held wand and returns the Firebolt's damage. */
     private static float shoot(GameTestHelper helper, ServerPlayer player) {
-        helper.assertTrue(use(player, InteractionHand.MAIN_HAND), "cast");
-        return finishShot(helper, player);
+        castAgain(player);
+        return takeBolt(helper, player);
     }
 
-    private static float finishShot(GameTestHelper helper, ServerPlayer player) {
-        finish(player, spell("fire_wand"));
+    /** Casts Firebolt with the cast key and returns its damage. */
+    private static float shootFromBook(GameTestHelper helper, ServerPlayer player) {
+        castFromBook(player);
+        return takeBolt(helper, player);
+    }
+
+    private static float takeBolt(GameTestHelper helper, ServerPlayer player) {
         AbstractMagicProjectile bolt = helper.getLevel().getEntitiesOfClass(AbstractMagicProjectile.class,
                 player.getBoundingBox().inflate(3), e -> e.getOwner() == player).getFirst();
         float damage = bolt.getDamage();
         bolt.discard();
         MagicData.getPlayerMagicData(player).getPlayerCooldowns().clearCooldowns();
         MagicData.getPlayerMagicData(player).setMana(100);
+        player.doTick(); // what broke stops counting
         return damage;
     }
 

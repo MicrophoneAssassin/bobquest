@@ -27,6 +27,7 @@ public class Bobquest {
     public Bobquest(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::commonSetup);
         modEventBus.addListener(ModDataMaps::register);
+        modEventBus.addListener(dev.bobquest.magic.Focuses::changeStaffs);
         modEventBus.addListener(dev.bobquest.network.UnlockPerkPayload::register);
         modEventBus.addListener(dev.bobquest.network.PartyActionPayload::register);
         modEventBus.addListener(dev.bobquest.network.SortContainerPayload::register);

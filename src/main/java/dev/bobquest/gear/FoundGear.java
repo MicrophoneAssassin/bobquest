@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import dev.bobquest.Bobquest;
-import dev.bobquest.magic.Wands;
+import dev.bobquest.magic.Focuses;
 import dev.bobquest.perk.SmithingPerks;
 import dev.bobquest.perk.SmithingPerks.Quality;
 import net.minecraft.ChatFormatting;
@@ -27,11 +27,11 @@ public final class FoundGear {
     private FoundGear() {
     }
 
-    /** Weapons, armor, shields, digging tools and wands. Shears, rods and the like stay plain, and so do uniques. */
+    /** Weapons, armor, shields, digging tools, wands and staffs. Shears, rods and the like stay plain, and so do uniques. */
     public static boolean isGear(ItemStack stack) {
         return Unique.of(stack) == null && (SmithingPerks.isArmor(stack) || SmithingPerks.isWeapon(stack)
                 || GearBonus.isRanged(stack) || GearBonus.isTool(stack) || stack.getItem() instanceof ShieldItem
-                || Wands.isWand(stack));
+                || Focuses.isFocus(stack));
     }
 
     /** Rolls a find's quality. Leaves anything that isn't gear, or already has a quality, alone. */

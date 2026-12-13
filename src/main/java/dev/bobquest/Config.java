@@ -47,7 +47,7 @@ public class Config {
             .define("autoJoinParty", true);
 
     public static final ModConfigSpec.BooleanValue STARTER_MAGIC = BUILDER
-            .comment("Give every player a Mage's Pack (a staff and a spellbook with three spells) once, the first time they log in.")
+            .comment("Give every player a Mage's Pack (a spellbook with three spells and a Fire Wand) once, the first time they log in.")
             .define("starterMagic", true);
 
     static final ModConfigSpec SPEC = BUILDER.build();

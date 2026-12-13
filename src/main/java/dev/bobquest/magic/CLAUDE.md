@@ -1,6 +1,6 @@
 # Notes for `magic/`
 
-Spells come from Iron's Spells 'n Spellbooks (`irons_spellbooks`), a required mod (the user's choice, 2026-12-12). Bobquest adds the fit: party safety, places, loot, the Sorcery and Mending skills, and wands. Its license allows add-ons but no use of its art. Versions are in `gradle.properties`, and the same ones are linked in `docs/INSTALL.md`: change both together.
+Spells come from Iron's Spells 'n Spellbooks (`irons_spellbooks`), a required mod (the user's choice, 2026-12-12). Bobquest adds the fit: party safety, places, loot, the Sorcery and Mending skills, wands, and the steps from book to wand to staff. Its license allows add-ons but no use of its art. Versions are in `gradle.properties`, and the same ones are linked in `docs/INSTALL.md`: change both together.
 
 - `Spells.isSpell`: whether damage is from a spell. Many spells name the caster as the direct attacker, so anything that looks for a weapon (`SkillEvents.attacker`, `ArcheryPerks`, `GearEvents.weapon`) asks this first; otherwise casting with a sword in hand would train Blades.
 - Party members' harmful spells pass each other by: `mixin/magic/DamageSourcesMixin` (the question most spells ask before they aim, push or curse), `AoeEntityMixin` (clouds and quakes), `AcidOrbMixin` (the splash asks nobody), and `Spells.onIncomingDamage` for the rest. Healing needs nothing: Iron's heals other players already. Vanilla weapons still hurt party members.
@@ -21,17 +21,20 @@ XP is in `skill/SkillEvents`, perks in `perk/SorceryPerks` and `perk/MendingPerk
 - **Bursts (Volatile)** reuse the killing spell's damage source at the end of the tick, so they give Sorcery XP and spare the party, but set off no damage perks or further bursts.
 - **Summons:** `SetSummonOwnerEvent` can fire twice for one creature (in its constructor and when it is set up).
 
-## Wands
+## Book, wand, staff
 
-`WandItem` casts, `Wands` lists them and has the events, tests are in `WandTests`. Decided by the user (2026-12-13): Firebolt, Icicle and Heal (yourself) first; 20% weaker than a book at the same mana and cooldown; 250 casts, mended with Arcane Essence; from loot and crafting, with qualities and one bonus on Superior finds.
+Decided by the user (2026-12-13), replacing wands that were weaker than a book: the book never wears out; a wand casts any spell of its element picked from the book and is stronger; Iron's staffs help every spell, are the strongest, and wear out. New players get the book and a Fire Wand. Claude chose the numbers: power 120% and 140%, 250/500/1000 casts, +5% per quality, the staff recipes.
 
-- **No Iron's components on purpose.** `casting_implement` makes right-click cast the spell selected on the wheel (shared kill XP also takes it to mean a staff). `ISpellContainer` would let the arcane anvil swap the spell. The spell belongs to the item instead.
-- **Casts use `CastSource.SPELLBOOK`:** scrolls are free, and whether `SWORD` costs mana is a server setting. A wand's cast is told from a book's by `MagicData.getPlayerCastingItem()`, which is empty for a book.
-- **Power** is a `SPELL_POWER` modifier added in `SpellOnCastEvent` and removed at the end of the tick. On the item it would change a book's spells too. So it only suits spells that settle their damage when cast: check before adding a continuous, recast or held (`CastType.LONG`) one. A held spell also needs a use duration, or Iron's finishes it at once.
+`WandItem` casts, `Wands` lists them, `Focuses` has what wands and staffs share (wear, Thrift, Quickening) and changes Iron's staffs. Tests are in `WandTests`.
+
+- **Power is an attribute in the main hand**, as on Iron's staffs: the element's spell power on a wand, all spell power on a staff. So it also counts for the cast key, and for held, continuous and recast spells. Quality adds `smith_spell_power` (`SmithingPerks.apply`).
+- **Staffs** get durability and power through `ModifyDefaultComponentsEvent`, for every `StaffItem`, so staffs people already have change too. `StaffItemMixin` lets an anvil mend them.
+- **Wear** is in `SpellCooldownAddedEvent.Pre`, which comes once per spell; `SpellOnCastEvent` comes every half second for continuous ones. A cancelled charge has no cooldown, so no wear.
 - **Thrift** lowers what is taken, but Iron's still asks for the full cost before starting.
-- Each wand also shows its spell's cooldown as a vanilla item cooldown (`SpellCooldownAddedEvent.Post`).
-- Tests that check mana or cooldowns need `MockPlayers.join(helper, false)`: Iron's goes by `isCreative()`, where casting is free.
-- A new wand needs: a line in `Wands.register`, a grid in `tools/wands.py` (draws textures, writes models), a name, a recipe, the `bobquest:wands` item tag (loot and enchanting read it) and `kits/wands`.
+- **No `casting_implement` on wands:** Iron's would then cast spells of other elements too, and show the wrong spell in the tooltip. `WandItem.use` does the same as Iron's handler, after checking the element. In the off hand a wand does nothing.
+- `data/irons_spellbooks/recipe/` replaces Iron's recipes for the two plain staffs, which needed no wand. Ours win because the mod loads after Iron's.
+- Tests that check mana or cooldowns need `MockPlayers.join(helper, false)`: Iron's goes by `isCreative()`, where casting is free. Held items only count after `player.doTick()`.
+- A new wand needs: a line in `Wands.register`, a grid in `tools/wands.py` (draws textures, writes models), a name, a recipe, the `bobquest:wands` item tag (loot, enchanting and the staff recipes read it) and `kits/wands`.
 
 Also good to know:
 

@@ -51,7 +51,7 @@ The original brainstorm list. "Fits with" is an expansion above that could inclu
 | Guilds and factions | Join a guild, rise through ranks, unlock its perks | Medium | Re-questing Bobs |
 | Radiant quests | Generated jobs that send players to structures already in the world | Medium | Re-questing Bobs |
 | Shouts or spells | Cooldown abilities found at hidden shrines | Medium | Might and Magic |
-| More wands | Other spells (lightning, shield, healing a friend), and rare wands as uniques; fire, ice and healing wands are built | Easy | Might and Magic |
+| More wands | Other elements (lightning, nature, blood, ender, evocation), and rare wands as uniques; fire, ice and healing (holy) wands are built | Easy | Might and Magic |
 | Lockpicking and sneaking | Locked chests and a sneak skill that affects mob detection | Medium | |
 | Raids | Large dungeons built for 4 to 8 players, with coordination mechanics | Medium to hard | |
 | Roads between towns | Paths that generate between towns | Hard | Handy Horsies |

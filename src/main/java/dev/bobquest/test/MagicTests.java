@@ -9,6 +9,7 @@ import dev.bobquest.discovery.Place;
 import dev.bobquest.economy.Coins;
 import dev.bobquest.magic.Spells;
 import dev.bobquest.magic.StarterMagic;
+import dev.bobquest.magic.Wands;
 import dev.bobquest.perk.SmithingPerks;
 import dev.bobquest.skill.Skill;
 import dev.bobquest.skill.SkillService;
@@ -72,7 +73,8 @@ public class MagicTests {
         List<String> spells = ISpellContainer.get(book).getActiveSpells().stream()
                 .map(slot -> slot.getSpell().getSpellResource().getPath() + " " + slot.getLevel()).toList();
         helper.assertValueEqual(spells, List.of("firebolt 1", "icicle 1", "heal 1"), "spells in the book");
-        helper.assertValueEqual(player.getInventory().countItem(ItemRegistry.GRAYBEARD_STAFF.get()), 1, "staffs");
+        helper.assertValueEqual(player.getInventory().countItem(Wands.ALL.get("fire_wand").get()), 1, "wands");
+        helper.assertValueEqual(player.getInventory().countItem(ItemRegistry.GRAYBEARD_STAFF.get()), 0, "staffs are for later");
         helper.assertFalse(StarterMagic.welcome(player), "only once");
         TestingCommand.giveKit(player, StarterMagic.KIT);
         helper.assertValueEqual(player.getInventory().countItem(ItemRegistry.COPPER_SPELL_BOOK.get()), 1, "a second book goes in the inventory");

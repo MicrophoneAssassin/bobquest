@@ -1,6 +1,6 @@
 # Testing checklist
 
-For version 0.1.1 (`bobquest-0.1.1.jar`). Nothing here has been seen in-game yet unless it's ticked or says so. Wands are newer than 0.1.1. The automated tests cover the rules; what's needed from you is how things look and feel.
+For version 0.1.1 (`bobquest-0.1.1.jar`). Nothing here has been seen in-game yet unless it's ticked or says so. Wands and the changes to staffs are newer than 0.1.1. The automated tests cover the rules; what's needed from you is how things look and feel.
 
 When something is off, note what you did, what happened and what you expected. A screenshot helps with anything about looks. If the game crashes, keep the newest file in `.minecraft/crash-reports`.
 
@@ -16,13 +16,13 @@ Handy commands: `/bobquest kit iron @a` (gear for everyone), `/bobquest skill se
 ## 1. Quick check (10 minutes, one player)
 
 - [ ] The game starts and the world loads
-- [ ] You start in the tavern with a staff in your pack and a spellbook already worn
+- [ ] You start in the tavern with a Fire Wand in your pack and a spellbook already worn
 - [ ] The chat message about magic names the right keys
 - [ ] K, O and J each open their screen, and the text is easy to read
 - [ ] The skills screen fits all 14 skills, also at a large GUI Scale
-- [ ] Hold R to pick Firebolt, then cast it with V, and by right-clicking with the staff
+- [ ] Hold R to pick Firebolt, then cast it with V, and by right-clicking with the wand
 - [ ] Press Z while looking at a block: a bell, and a diamond with the block's name
-- [ ] Log out and back in: no second staff or spellbook
+- [ ] Log out and back in: no second wand or spellbook
 
 ## 2. Pings (Z)
 
@@ -46,7 +46,7 @@ With someone else:
 
 ## 3. Magic
 
-Tried on 2026-12-13: magic works great. Wands, below, are newer.
+Tried on 2026-12-13: magic works great. Wands and the changes to staffs, below, are newer.
 
 - [x] Firebolt, Icicle and Heal all work
 - [ ] Damage spells raise Sorcery, and healing raises Mending
@@ -59,13 +59,15 @@ With someone else:
 - [ ] Your attack spells don't hurt or push party members
 - [ ] Your healing circles heal them
 
-Wands (`/bobquest kit wands`):
+Wands and staffs (`/bobquest kit wands`, and `/give @s irons_spellbooks:graybeard_staff`):
 
-- [ ] They look good in the hand and in the inventory, and the tooltip is clear
-- [ ] Each casts its own spell on right-click, in either hand, also with no spellbook worn
-- [ ] The cooldown shows on the wand, and the mana bar goes down
-- [ ] Are they weak enough next to the staff, and still worth carrying?
-- [ ] Crafting one works, and an anvil mends it with Arcane Essence
+- [ ] Wands look good in the hand and in the inventory, and the tooltips are clear
+- [ ] Each wand casts the spells of its element on right-click, and says so when another kind is picked
+- [ ] Spells you hold or charge work from a wand too (Fire Breath, Fireball)
+- [ ] Wands and staffs wear by one per spell, with right-click and with V
+- [ ] Book, then wand, then staff: does each step feel worth it? Are staffs too strong?
+- [ ] Crafting a wand, and a staff from it, works. Is the staff too cheap or too dear?
+- [ ] An anvil mends a wand with Arcane Essence and a staff with an Arcane Ingot
 - [ ] Wands turn up in stashes and dungeon chests. Too often, or too rarely?
 - [ ] Superior ones with a bonus: hold one and use `/bobquest bonus thrift` or `quickening`
 

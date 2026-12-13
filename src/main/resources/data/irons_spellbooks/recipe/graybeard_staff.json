@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " EI",
+    "EWE",
+    "DE "
+  ],
+  "key": {
+    "E": {
+      "item": "irons_spellbooks:arcane_essence"
+    },
+    "I": {
+      "item": "irons_spellbooks:arcane_ingot"
+    },
+    "W": {
+      "tag": "bobquest:wands"
+    },
+    "D": {
+      "tag": "c:gems/diamond"
+    }
+  },
+  "result": {
+    "id": "irons_spellbooks:graybeard_staff",
+    "count": 1
+  }
+}

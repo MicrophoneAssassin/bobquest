@@ -84,9 +84,9 @@ Some vanilla foods give smaller buffs too: mushroom stew, beetroot soup, rabbit 
 
 ## Magic
 
-Spells come from [Iron's Spells 'n Spellbooks](https://modrinth.com/mod/irons-spells-n-spellbooks), which Bobquest needs (see the [install guide](docs/INSTALL.md)). Find scrolls, put them in a spellbook at an inscription table, pick a spell with the wheel (**R**) and cast it with **V** or by right-clicking with a staff. Spells use mana, which comes back by itself.
+Spells come from [Iron's Spells 'n Spellbooks](https://modrinth.com/mod/irons-spells-n-spellbooks), which Bobquest needs (see the [install guide](docs/INSTALL.md)). Find scrolls, put them in a spellbook at an inscription table, pick a spell with the wheel (**R**) and cast it with **V**, or by right-clicking with a wand or staff. Spells use mana, which comes back by itself.
 
-Everyone starts with a **Mage's Pack**: a staff, and a spellbook (already worn) with Firebolt, Icicle and Heal in it and room for two more spells. Each player gets one the first time they log in, also in worlds from before this; the `starterMagic` config option turns it off.
+Everyone starts with a **Mage's Pack**: a spellbook (already worn) with Firebolt, Icicle and Heal in it and room for two more spells, and a Fire Wand. Each player gets one the first time they log in, also in worlds from before this; the `starterMagic` config option turns it off.
 
 What Bobquest changes:
 
@@ -97,17 +97,32 @@ What Bobquest changes:
 - Digging spells can't change the castle, and give no Mining XP or perks, whatever you hold.
 - Fighting a creature that a player summoned gives no XP.
 
-### Wands
+### Spellbook, wand, staff
 
-A wand casts its one spell when you right-click with it, in either hand, with no spellbook or spell wheel.
+Your spellbook holds your spells. Better magic comes from what you hold in your main hand while casting them:
 
-| Wand | Casts | Made with |
+| | Power | Helps | Lasts |
+| --- | --- | --- | --- |
+| Spellbook | 100% | Every spell in it | Forever |
+| Wand | 120% | Spells of its element | 250 casts |
+| Staff | 140% | Every spell | 500 casts, or 1000 for the ice, pyrium and blood staffs and the lightning rod |
+
+A wand or staff counts whether you cast by right-clicking or with **V**, and each spell it helps wears it by one. A wand does nothing for spells of other elements, and right-clicking only casts its own. Fine ones have 5% more power, Superior 10% and Legendary 15%, and they last longer. Staffs with an element give their own spells another 15%.
+
+| Wand | Element | Made with |
 | --- | --- | --- |
-| Fire Wand | Firebolt | Blaze powder |
-| Ice Wand | Icicle | Packed ice |
-| Healing Wand | Heal, on yourself | Glistering melon slice |
+| Fire Wand | Fire | Blaze powder |
+| Ice Wand | Ice | Packed ice |
+| Healing Wand | Holy | Glistering melon slice |
 
-Craft one from a stick (bottom left), Arcane Essence (middle), that item (top right) and two gold ingots (top middle and middle right), or find one in a stash or as the extra find in a dangerous place's chest. Spells cost their usual mana and share their cooldown with the same spell in your book. A plain wand has 80% of a spellbook's power, a Fine one 90%, Superior 100% and Legendary 110%, the same as the starting staff. Wands last 250 casts (more with better quality, the Reinforced perk or Unbreaking) and are mended on an anvil with Arcane Essence. They have their own found bonuses, Thrift and Quickening ([found gear](#found-gear)).
+Craft a wand from a stick (bottom left), Arcane Essence (middle), that item (top right) and two gold ingots (top middle and middle right), or find one in a stash or as the extra find in a dangerous place's chest. Mend it on an anvil with Arcane Essence.
+
+The two plain staffs are made from a wand, any kind:
+
+- **Graybeard's staff:** the wand in the middle, Arcane Essence on its four sides, an Arcane Ingot top right and a diamond bottom left.
+- **Artificer's cane:** amethyst and crimson planks on top, crimson planks and the wand in the middle, crimson planks and an Arcane Ingot at the bottom.
+
+The other staffs are made or found the way Iron's Spells has it. Mend staffs with Arcane Ingots. Unbreaking and the Reinforced perk make wands and staffs last longer, and both have their own found bonuses, Thrift and Quickening ([found gear](#found-gear)).
 
 ## Parties
 
@@ -269,15 +284,15 @@ The find is ingots, emeralds, a golden apple, an enchanted book, a wand or a pie
 
 ## Found gear
 
-Weapons, armor, shields, digging tools and wands in generated chests and stashes can be better than plain. **Fine** finds last longer and hit or protect a little more. **Superior** finds improve on that and carry one special bonus, shown in the tooltip:
+Weapons, armor, shields, digging tools, wands and staffs in generated chests and stashes can be better than plain. **Fine** finds last longer and hit or protect a little more. **Superior** finds improve on that and carry one special bonus, shown in the tooltip:
 
 | Bonus | On | What it does |
 | --- | --- | --- |
 | Embers | Melee weapons, bows, crossbows | Sets what you hit on fire for 3 seconds |
 | Frost | Melee weapons, bows, crossbows | Slows what you hit for 2 seconds |
 | Leeching | Melee weapons, bows, crossbows | A kill heals one heart |
-| Thrift | Wands | Casting costs 25% less mana (you still need the full amount to start) |
-| Quickening | Wands | 25% shorter cooldown |
+| Thrift | Wands, staffs | Casting costs 25% less mana (you still need the full amount to start) |
+| Quickening | Wands, staffs | 25% shorter cooldown |
 | Reach | Melee weapons | Hit from half a block farther away |
 | Haste | Pickaxes, shovels, hoes | Dig 10% faster |
 | Long Arm | Pickaxes, shovels, hoes | Reach blocks one block farther away |
@@ -342,7 +357,7 @@ New worlds start with a **starter tavern** at spawn: the ground is levelled, the
 | `/bobquest perk reset [player]` | Operators | Refund all of a player's perk points |
 | `/bobquest perk points <player> <amount>` | Operators | Give perk points on top of those from levels (negative takes them back) |
 | `/bobquest perk grant <player> <perk\|all>` | Operators | Unlock a perk, or every perk, for free, ignoring level and order |
-| `/bobquest kit <adventurer\|crafter\|iron\|mage\|wands> [players]` | Operators | Hand out a kit: a starter pack, the same as the tavern chests, or `iron` (iron armor, weapons and tools, shield, bow, 128 arrows, food), `mage` (the starting staff and spellbook) or `wands` (one of each). Armor goes on if the slot is free. `/bobquest kit iron @a` equips everyone online |
+| `/bobquest kit <adventurer\|crafter\|iron\|mage\|wands> [players]` | Operators | Hand out a kit: a starter pack, the same as the tavern chests, or `iron` (iron armor, weapons and tools, shield, bow, 128 arrows, food), `mage` (the starting spellbook and Fire Wand) or `wands` (one of each). Armor goes on if the slot is free. `/bobquest kit iron @a` equips everyone online |
 | `/bobquest coins <player> <amount>` | Operators | Give coins worth that many copper |
 | `/bobquest bless <blessing> [player]` | Operators | Give a shrine blessing, replacing the current one |
 | `/bobquest spawnshrines` | Operators | Build the three starter tavern shrines in a world made before them |
@@ -375,6 +390,6 @@ Some perks change parts of vanilla that NeoForge has no hook for (anvil costs an
 
 ## Status
 
-Phases 1 to 3 are done; the latest release is 0.1.1. Phase 1 (the core framework) was playtested in co-op: the first 12 skills with XP and all their perks, the skills screen (K) and perk commands, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot), generated buildings (`/bobquest generate`) and towns (`/bobquest town`), and the starter tavern with two starter packs. Phase 2 added parties with a party screen (O), picked roles with buffs and shared kill XP (0.0.4), then shrine blessings, a Sort button on chests and operator testing commands (0.0.5); parties were playtested in co-op. Phase 3 replaces buying a house with claimable towns: a charter, protection from mobs, five levels of projects, a town chest, golems and nicknames (0.0.6, not yet playtested), and adds the journal (J) with map markers and free fast travel between waystones, the tavern and level 3 towns (0.0.6; the journal and waystones were playtested and work). Phase 4: the ruined castle, its protection, the steward's table and the Gatehouse (0.0.7), then the Great Hall, Chapel, Library, Forge and Treasury (0.0.8, seen in-game). Phase 5 (in progress): guarded places, bandit camps, the trip back to a dungeon's entrance, and support for YUNG's Better Dungeons and Structory (0.0.10, not yet seen in-game). Then the shared party everyone joins at login, the role prompt and the party compass (0.1.0, seen in-game only with stand-in players). Phase 6 (in progress) is gear: found gear with qualities and bonuses and twelve unique items, six of them armor, are built (0.1.1, not yet seen in-game). Optional support for Dungeons and Taverns and Towns and Towers and extra loot by kind of place are also built, not yet tried with the mods installed. Magic comes from Iron's Spells 'n Spellbooks, with a starting Mage's Pack and the Sorcery and Mending skills, also in 0.1.1, and so are party pings (Z); both were playtested and work well. Since then: three wands, not yet tried in-game. 263 automated GameTests pass.
+Phases 1 to 3 are done; the latest release is 0.1.1. Phase 1 (the core framework) was playtested in co-op: the first 12 skills with XP and all their perks, the skills screen (K) and perk commands, ingredient alchemy, the cooking pot and meal buffs, coins and the coin exchange, discovery popups, the structure pipeline (biome palettes, weathering, chest loot), generated buildings (`/bobquest generate`) and towns (`/bobquest town`), and the starter tavern with two starter packs. Phase 2 added parties with a party screen (O), picked roles with buffs and shared kill XP (0.0.4), then shrine blessings, a Sort button on chests and operator testing commands (0.0.5); parties were playtested in co-op. Phase 3 replaces buying a house with claimable towns: a charter, protection from mobs, five levels of projects, a town chest, golems and nicknames (0.0.6, not yet playtested), and adds the journal (J) with map markers and free fast travel between waystones, the tavern and level 3 towns (0.0.6; the journal and waystones were playtested and work). Phase 4: the ruined castle, its protection, the steward's table and the Gatehouse (0.0.7), then the Great Hall, Chapel, Library, Forge and Treasury (0.0.8, seen in-game). Phase 5 (in progress): guarded places, bandit camps, the trip back to a dungeon's entrance, and support for YUNG's Better Dungeons and Structory (0.0.10, not yet seen in-game). Then the shared party everyone joins at login, the role prompt and the party compass (0.1.0, seen in-game only with stand-in players). Phase 6 (in progress) is gear: found gear with qualities and bonuses and twelve unique items, six of them armor, are built (0.1.1, not yet seen in-game). Optional support for Dungeons and Taverns and Towns and Towers and extra loot by kind of place are also built, not yet tried with the mods installed. Magic comes from Iron's Spells 'n Spellbooks, with a starting Mage's Pack and the Sorcery and Mending skills, also in 0.1.1, and so are party pings (Z); both were playtested and work well. Since then: the steps from spellbook to wand to staff, with three wands, not yet tried in-game. 265 automated GameTests pass.
 
-Next: artifacts that exist once per server. Still to try: wands, towns, found gear and uniques, and the guarded places, bandit camps and dungeon trips. Later journal tabs: player pins and notes. Everything else we might add one day is in [docs/IDEAS.md](docs/IDEAS.md).
+Next: artifacts that exist once per server. Still to try: wands and staffs, towns, found gear and uniques, and the guarded places, bandit camps and dungeon trips. Later journal tabs: player pins and notes. Everything else we might add one day is in [docs/IDEAS.md](docs/IDEAS.md).
