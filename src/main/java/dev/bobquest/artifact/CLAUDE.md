@@ -12,4 +12,4 @@ An artifact that was lost but turns up after all still works: the first one home
 
 Dying clears a player's effects before the new player is made, so `Blessings` notes them in the persisted player tag at death and gives them back at respawn.
 
-A new artifact needs: an `Artifact` entry; a way to find it (a tag and `ArtifactPlaces.IN_CHESTS`, `artifact` in an encounter's JSON, or a call to `search`); a bonus in `ArtifactPerks`; a spot and statue in `CastleStatues`; a texture and pedestal inlay in `tools/artifacts.py`; its name, `.desc`, riddle and `bobquest.artifact.bonus.*` texts; and the README table. Tests are in `ArtifactTests`, `CastleTests` and `DungeonTests`.
+A new artifact needs: an `Artifact` entry; a way to find it (a tag and `ArtifactPlaces.IN_CHESTS`, `artifact` in an encounter's JSON, or a call to `search`); a bonus in `ArtifactPerks`; a spot and statue in `CastleStatues`; a texture and pedestal inlay in `tools/artifacts.py`; its name, `.desc`, riddle and `bobquest.artifact.bonus.*` texts; and the table in `docs/guide/castle.md`. Tests are in `ArtifactTests`, `CastleTests` and `DungeonTests`.

@@ -56,7 +56,17 @@ Folders are under `src/main/java/dev/bobquest/`, apart from `tools/`. Folders wi
 - No XP from player-placed blocks; reduced XP from spawner mobs.
 - Mechanics may be Skyrim-inspired, but no Skyrim names, lore or art.
 - Commit messages end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
-- Update README (XP table, status) and the docs after each skill.
+- Docs: see "Keeping usage low" below.
+
+## Keeping usage low
+
+Agreed with the user on 2026-12-13, after measuring where the usage went. These apply to every chat.
+
+- **Read little at a time.** Search first (`grep -n`), then read only the lines needed. Keep each command's output under about 8,000 characters; don't print whole files over 200 lines or several files at once. From Gradle, read only errors and result lines.
+- **Docs per feature:** only the folder's `CLAUDE.md`, `docs/TESTING.md` and the tick in `docs/ROADMAP.md`. The README's status and the player guide (`docs/guide/`, one page per topic) wait for the release: update them then, from the commit messages since the last tag, opening only the pages that changed.
+- **Few tests:** cover saving, rewards, XP and multiplayer rules, usually 1 to 4 tests per piece. Skip cosmetic details, texts and tuning numbers. Never drop a test to get a pass.
+- **One piece per chat.** At about 150,000 tokens, finish the step, commit, and give the user a prompt for the next chat. Don't start another piece or a release in a chat that is already big.
+- **Model:** when suggesting the next chat, say which model fits: Sonnet for releases, docs, tuning, commands and features that copy an existing pattern; Opus for new systems and hard bugs.
 
 ## GameTest quirks
 

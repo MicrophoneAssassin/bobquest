@@ -45,7 +45,7 @@ Lads on the Town has its groundwork, claimable towns, but nothing for the villag
 
 ### Using other mods instead
 
-The same expansions, covered by other people's mods. "In our modpack" lists mods in the [modpack](INSTALL.md#the-easy-way-the-modpack) that already cover some of the idea; what Bobquest itself does is in the README. "Mods that could cover it" lists mods that aren't in the pack. Each had a NeoForge 1.21.1 version on Modrinth on 2026-12-13, but none has been tried with Bobquest in-game, and some need library mods too.
+The same expansions, covered by other people's mods. "In our modpack" lists mods in the [modpack](INSTALL.md#the-easy-way-the-modpack) that already cover some of the idea; what Bobquest itself does is in the [guide](../README.md#guide). "Mods that could cover it" lists mods that aren't in the pack. Each had a NeoForge 1.21.1 version on Modrinth on 2026-12-13, but none has been tried with Bobquest in-game, and some need library mods too.
 
 Integration is a quick guess at the work to make those mods feel like part of Bobquest:
 

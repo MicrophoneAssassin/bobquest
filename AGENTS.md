@@ -48,7 +48,7 @@ The first run downloads Minecraft and can take several minutes.
 - Never delete or weaken a test to make it pass.
 - Never say something works unless you ran it. Screens and visuals can't be covered by the tests, so say when they still need a look in-game.
 - Add a GameTest in `src/main/java/dev/bobquest/test/` for new server-side behaviour.
-- Update the README when players would notice the change.
+- Update the matching page in `docs/guide/` when players would notice the change.
 
 ## Generated files: edit the script, not the output
 
