@@ -1,6 +1,7 @@
 package dev.bobquest.encounter;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -107,6 +108,10 @@ public final class EncounterData extends SavedData {
     public boolean cleared(Place place) {
         Site site = sites.get(place);
         return site != null && site.status == Status.CLEARED;
+    }
+
+    public List<Place> clearedPlaces() {
+        return sites.values().stream().filter(site -> site.status == Status.CLEARED).map(Site::place).toList();
     }
 
     /** The place whose stash is this block, or null. */

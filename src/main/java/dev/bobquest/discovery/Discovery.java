@@ -3,6 +3,7 @@ package dev.bobquest.discovery;
 import dev.bobquest.Bobquest;
 import dev.bobquest.castle.CastleGoal;
 import dev.bobquest.castle.CastleService;
+import dev.bobquest.history.BobquestEvent;
 import dev.bobquest.registry.ModAttachments;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
@@ -75,6 +77,7 @@ public final class Discovery {
         if (!place.structure().equals(CastleService.PLACE)) {
             CastleService.record(player.server, CastleGoal.Type.DISCOVER, 1);
         }
+        NeoForge.EVENT_BUS.post(new BobquestEvent.PlaceDiscovered(player, place));
         return true;
     }
 }

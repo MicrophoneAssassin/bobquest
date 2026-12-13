@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 import dev.bobquest.network.PartyStatePayload;
 import dev.bobquest.party.Parties.Party;
@@ -68,6 +69,20 @@ public final class PartyService {
         for (ServerPlayer other : others(player)) {
             if (other.level() == player.level() && other.isAlive() && !other.isSpectator()
                     && other.distanceTo(player) <= range) {
+                out.add(other);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Who gets credit for what this player did: the player first, then online members of their party in
+     * the same dimension who were {@code there}. Someone who died there a moment ago still counts.
+     */
+    public static List<ServerPlayer> credited(ServerPlayer player, Predicate<ServerPlayer> there) {
+        List<ServerPlayer> out = new ArrayList<>(List.of(player));
+        for (ServerPlayer other : others(player)) {
+            if (other.level() == player.level() && !other.isSpectator() && there.test(other)) {
                 out.add(other);
             }
         }

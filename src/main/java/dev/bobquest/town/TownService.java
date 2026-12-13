@@ -1,10 +1,13 @@
 package dev.bobquest.town;
 
+import java.util.List;
 import java.util.UUID;
 
 import dev.bobquest.Bobquest;
 import dev.bobquest.economy.Coins;
+import dev.bobquest.history.BobquestEvent;
 import dev.bobquest.network.NicknamePayload;
+import dev.bobquest.party.PartyService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -23,6 +26,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.neoforged.neoforge.common.NeoForge;
 
 /**
  * Founding, managing and growing towns. Towns belong to everyone: any player can deliver to a
@@ -168,13 +172,13 @@ public final class TownService {
             player.level().playSound(null, town.charter, SoundEvents.VILLAGER_WORK_CARTOGRAPHER, SoundSource.BLOCKS, 1.0f, 1.0f);
         }
         if (projectDone(town)) {
-            levelUp(player.server, town);
+            levelUp(player.server, town, PartyService.credited(player, member -> at(member) == town));
         }
         return taken;
     }
 
-    /** Raises the town a level, clears the project and tells everyone. Also used by the operator command. */
-    public static void levelUp(MinecraftServer server, Town town) {
+    /** Raises the town a level, clears the project and tells everyone. {@code credited} is empty for the operator command. */
+    public static void levelUp(MinecraftServer server, Town town, List<ServerPlayer> credited) {
         if (town.level >= TownLevel.max()) {
             return;
         }
@@ -188,6 +192,7 @@ public final class TownService {
             level.playSound(null, p, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 1.0f, 0.8f);
             level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, p.getX() + 0.5, p.getY() + 1.5, p.getZ() + 0.5, 60, 0.5, 0.8, 0.5, 0.4);
         }
+        NeoForge.EVENT_BUS.post(new BobquestEvent.TownLeveledUp(server, town, credited));
     }
 
     public static void setLevel(MinecraftServer server, Town town, int level) {

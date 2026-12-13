@@ -37,7 +37,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class DungeonTests {
     private static final ResourceLocation WATCHTOWER = Bobquest.id("ruined_watchtower");
-    private static final ResourceLocation MAIN = Bobquest.id("chests/bandit_camp");
+    static final ResourceLocation MAIN = Bobquest.id("chests/bandit_camp");
     private static final ResourceLocation OTHER = ResourceLocation.withDefaultNamespace("chests/simple_dungeon");
 
     @GameTest(template = "empty_camp", batch = "dungeonWarp")
@@ -230,11 +230,11 @@ public class DungeonTests {
 
     // ---- Helpers ----
 
-    private interface DungeonTest {
+    interface DungeonTest {
         void run(Dungeon dungeon, ServerPlayer player);
     }
 
-    private record Dungeon(Tower tower) {
+    record Dungeon(Tower tower) {
         BlockPos outside() {
             return tower.door().north(4);
         }
@@ -284,7 +284,7 @@ public class DungeonTests {
         }
     }
 
-    private static void inDungeon(GameTestHelper helper, DungeonTest test) {
+    static void inDungeon(GameTestHelper helper, DungeonTest test) {
         EncounterTests.inTower(helper, (tower, player) -> {
             Dungeon dungeon = new Dungeon(tower);
             DungeonData data = DungeonData.get(tower.level().getServer());

@@ -89,6 +89,7 @@ Wands and staffs (`/bobquest kit wands`, and `/give @s irons_spellbooks:graybear
 - [ ] `/locate structure bobquest:bandit_camp`: the camp sits well on the ground, and the fight is fair
 - [ ] Killing the leader opens the stash, and the journal marks the place cleared
 - [ ] Each player gets their own loot from the stash
+- [ ] The first place anyone clears is announced to everyone as a milestone, with a bell. After a restart, clearing another place doesn't announce it again
 - [ ] With Structory: `/locate structure structory:graveyard` has undead guards
 - [ ] With YUNG's: `/locate structure betterdungeons:zombie_dungeon`. Opening a main chest gives a link back to the entrance, and the link works
 - [ ] Chests in dungeons, towers and ocean ruins sometimes hold an extra find. Is it good enough?
@@ -97,6 +98,7 @@ Wands and staffs (`/bobquest kit wands`, and `/give @s irons_spellbooks:graybear
 
 - [ ] Claim a village with a Town Charter: the name shows as you walk in and out
 - [ ] Deliver a project, or use `/bobquest townupgrade`, up to level 5
+- [ ] The first town to reach level 3, and later level 5, is announced as a milestone
 - [ ] Mobs don't spawn or break things inside the border
 - [x] Set a waystone, name it, and travel between it and the tavern (waystones and the journal work, 2026-12-13)
 - [ ] A level 3 town works as a travel point
@@ -125,6 +127,8 @@ Wands and staffs (`/bobquest kit wands`, and `/give @s irons_spellbooks:graybear
 - [ ] Everyone lands in the same party and is asked to pick a role
 - [ ] The compass points at the right people (tried before only with stand-in players)
 - [ ] Names show through walls in role colors
+- [ ] Milestones turn up for 10 places discovered between all of you, and for 5 places cleared with at least two of you there. Are there too many, or too few?
+- [ ] A world that was played before milestones existed doesn't announce what you had already done
 - [ ] No lag or disconnects over a longer session
 
 ## 9. Extra: more places

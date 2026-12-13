@@ -17,7 +17,10 @@ import dev.bobquest.gear.UniqueDrops;
 import dev.bobquest.encounter.EncounterData.Site;
 import dev.bobquest.encounter.EncounterData.Status;
 import dev.bobquest.encounter.SpotFinder.Spot;
+import dev.bobquest.history.BobquestEvent;
+import dev.bobquest.history.History;
 import dev.bobquest.journal.Journal;
+import dev.bobquest.party.PartyService;
 import dev.bobquest.registry.ModBlocks;
 import dev.bobquest.structure.gen.GeneratedBuildingPiece;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -44,6 +47,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.PathfinderMob;
@@ -69,6 +73,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
@@ -92,7 +97,8 @@ public final class EncounterService {
     public static final double DAMAGE_PER_STEP = 0.2;
     private static final int GUARD_LEASH = 14;
     private static final int LEADER_LEASH = 8;
-    private static final int CLEARED_MESSAGE_RANGE = 64;
+    /** Players this close to the stash see the place's name when it's cleared, and party members get credit. */
+    private static final int CLEARED_RANGE = 64;
 
     private static final String GUARD_TAG = Bobquest.MODID + ":guard";
     private static final ResourceLocation HEALTH_ID = Bobquest.id("encounter_health");
@@ -179,6 +185,7 @@ public final class EncounterService {
             return data.add(place, id, Status.SKIPPED);
         }
         Site site = data.add(place, id, Status.GUARDED);
+        History.ready(level.getServer(), place);
         site.stash = placement.stash();
         site.leaderPos = placement.leader();
         site.leaderName = encounter.leaderNames().get(random.nextInt(encounter.leaderNames().size()));
@@ -361,8 +368,22 @@ public final class EncounterService {
             if (site != null) {
                 clear(level, site);
                 dropArtifact(level, site, event.getEntity());
+                List<ServerPlayer> players = credited(level, site, event.getEntity());
+                NeoForge.EVENT_BUS.post(new BobquestEvent.LeaderKilled(level.getServer(), site.place, event.getEntity(), site.leaderName, players));
+                History.clear(level.getServer(), site.place, players);
             }
         }
+    }
+
+    /**
+     * Whoever killed the leader, with their party members near the stash. If no player did (a fall, or
+     * a summoned creature), the player nearest the leader stands in for the killer.
+     */
+    private static List<ServerPlayer> credited(ServerLevel level, Site site, LivingEntity leader) {
+        ServerPlayer killer = leader.getKillCredit() instanceof ServerPlayer player ? player
+                : (ServerPlayer) level.getNearestPlayer(leader.getX(), leader.getY(), leader.getZ(), CLEARED_RANGE, p -> !p.isSpectator());
+        return killer == null ? List.of()
+                : PartyService.credited(killer, member -> member.blockPosition().closerThan(site.stash, CLEARED_RANGE));
     }
 
     /** The leader may have carried an artifact, which now lies where they fell. */
@@ -396,7 +417,7 @@ public final class EncounterService {
             openBlock(level, site);
         }
         for (ServerPlayer player : level.players()) {
-            if (player.blockPosition().closerThan(site.stash, CLEARED_MESSAGE_RANGE)) {
+            if (player.blockPosition().closerThan(site.stash, CLEARED_RANGE)) {
                 player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 50, 20));
                 player.connection.send(new ClientboundSetSubtitleTextPacket(
                         Component.translatable("bobquest.encounter.cleared").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)));

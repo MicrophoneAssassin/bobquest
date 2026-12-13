@@ -2,6 +2,7 @@ package dev.bobquest.dungeon;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -78,6 +79,11 @@ public final class DungeonData extends SavedData {
     /** The dungeon's record, or null if nobody has been inside. */
     public Site site(Place place) {
         return sites.get(place);
+    }
+
+    /** Dungeons where someone has opened a main chest. */
+    public List<Place> openedPlaces() {
+        return sites.entrySet().stream().filter(e -> !e.getValue().chests.isEmpty()).map(Map.Entry::getKey).toList();
     }
 
     Site orCreate(Place place) {

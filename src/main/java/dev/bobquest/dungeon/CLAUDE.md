@@ -15,6 +15,7 @@ The quick way out of YUNG's Better Dungeons (optional mod): where each player wa
 - A chest counts only when it opens (click and `PlayerContainerEvent.Open` in the same tick). Breaking it doesn't count.
 
 - The first main chest anyone opens in a dungeon is also the server's one search for the Gravekeeper's Lantern there (`artifact/ArtifactHunt`). Carrying it doesn't block the trip to the entrance, only fast travel.
+- The first main chest with its loot still in it clears the dungeon (`History.clear`), once until `History.ready` is called for it; see `history/CLAUDE.md`.
 
 ## YUNG's main chests (read from the files on its `1.21` branch, 2026-12-11; not played)
 

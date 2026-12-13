@@ -14,6 +14,7 @@ import dev.bobquest.discovery.Place;
 import dev.bobquest.economy.Coins;
 import dev.bobquest.gear.Unique;
 import dev.bobquest.gear.UniqueDrops;
+import dev.bobquest.history.History;
 import dev.bobquest.journal.Travel;
 import dev.bobquest.party.PartyService;
 import net.minecraft.ChatFormatting;
@@ -81,7 +82,8 @@ public final class DungeonWarp {
     private record Spot(ResourceKey<Level> dimension, BlockPos pos, long time) {
     }
 
-    private record Click(Dungeon dungeon, BlockPos chest, long time) {
+    /** {@code unopened}: the chest still had its loot table, so nobody had opened it before. */
+    private record Click(Dungeon dungeon, BlockPos chest, boolean unopened, long time) {
     }
 
     /** What's remembered about a player only while they're online. */
@@ -190,10 +192,9 @@ public final class DungeonWarp {
             return;
         }
         DungeonData.Site site = DungeonData.get(player.server).site(dungeon.place);
-        boolean counts = chest.getLootTable() != null && DUNGEONS.get(dungeon.place.structure()).chests.contains(chest.getLootTable().location())
-                || site != null && site.isChest(event.getPos());
-        if (counts) {
-            memory(player).click = new Click(dungeon, event.getPos().immutable(), player.level().getGameTime());
+        boolean unopened = chest.getLootTable() != null && DUNGEONS.get(dungeon.place.structure()).chests.contains(chest.getLootTable().location());
+        if (unopened || site != null && site.isChest(event.getPos())) {
+            memory(player).click = new Click(dungeon, event.getPos().immutable(), unopened, player.level().getGameTime());
         }
     }
 
@@ -217,6 +218,10 @@ public final class DungeonWarp {
             // One search per dungeon for the whole server. It goes to whoever opened the chest.
             if (ArtifactHunt.search(player.serverLevel(), Artifact.GRAVEKEEPERS_LANTERN, click.dungeon.place)) {
                 player.getInventory().placeItemBackInInventory(new ItemStack(Artifact.GRAVEKEEPERS_LANTERN.item()));
+            }
+            if (click.unopened) {
+                History.clear(player.server, click.dungeon.place, PartyService.credited(player,
+                        member -> click.dungeon.start.getBoundingBox().isInside(member.blockPosition())));
             }
         }
     }

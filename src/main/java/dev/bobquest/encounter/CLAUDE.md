@@ -8,6 +8,8 @@ Guarded places: guards, a named leader and a sealed stash put into a structure, 
 - `EncounterData` (overworld saved data): a `Site` per `Place`, `GUARDED`, `CLEARED` or `SKIPPED` (no room). Holds stash, leader UUID and each player's share (27 slots, rolled on first opening, per player by the user's choice 2026-12-11).
 - `StashBlock` (`bobquest:stash`): unbreakable, no item, no block entity. `locked` is only the look; `EncounterData` decides.
 
+The leader's death posts `LeaderKilled` and then clears the place through `History.clear`; see `history/CLAUDE.md` for who gets credit. `EncounterData`'s `CLEARED` only says the stash is open; how often a place was cleared is in `ServerHistory`.
+
 ## JSON
 
 `structures` (ids), `guards` (list of `type`, optional `weight`, `health` multiplier, `equipment` by slot), `min_guards`, `max_guards`, `leader` (same shape as a guard), `leader_names` (one picked), `loot` (loot tables from near to far, one per distance step), `uniques` (optional, the unique items likeliest here; see `gear/CLAUDE.md`), `artifact` (optional, one the leader may drop; see `artifact/CLAUDE.md`). Keep loot tables under `chests/` so they get coins. Helmets given here are unbreakable and never drop: they stop the undead burning by day.

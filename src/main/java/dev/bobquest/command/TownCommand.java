@@ -105,7 +105,7 @@ public final class TownCommand {
         if (raised.isEmpty()) {
             throw AT_TOP.create(TownLevel.max());
         }
-        raised.forEach(town -> TownService.levelUp(source.getServer(), town));
+        raised.forEach(town -> TownService.levelUp(source.getServer(), town, List.of()));
         source.sendSuccess(() -> Component.translatable("bobquest.command.towns_upgraded", raised.size()), true);
         return raised.size();
     }

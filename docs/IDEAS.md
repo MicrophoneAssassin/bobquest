@@ -75,7 +75,7 @@ The original brainstorm list. "Fits with" is an expansion above that could inclu
 
 | Idea | What it adds | Difficulty | Fits with |
 | --- | --- | --- | --- |
-| Shared server history | Announcements of milestones a party or the whole server reached together | Easy | |
+| Shared server history | Announcements of milestones a party or the whole server reached together. Built | Easy | |
 | Skill books and trainers | Books in dungeons grant a level; NPC trainers sell levels up to a cap | Easy | Lads on the Town |
 | Legendary resets | Reset a maxed skill for a permanent bonus or cosmetic | Easy | Macaroni Time |
 | Regions with danger levels | Named regions that get more dangerous further from spawn, shown on the map | Easy | |

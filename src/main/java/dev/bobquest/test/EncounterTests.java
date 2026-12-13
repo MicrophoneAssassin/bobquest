@@ -19,6 +19,7 @@ import dev.bobquest.encounter.EncounterService;
 import dev.bobquest.encounter.Encounters;
 import dev.bobquest.encounter.SpotFinder;
 import dev.bobquest.encounter.StashBlock;
+import dev.bobquest.history.ServerHistory;
 import dev.bobquest.network.JournalStatePayload;
 import dev.bobquest.registry.ModBlocks;
 import dev.bobquest.structure.gen.BuildingPlacer;
@@ -309,6 +310,7 @@ public class EncounterTests {
                 level.setBlockAndUpdate(site().stash(), Blocks.AIR.defaultBlockState());
                 EncounterData.get(level.getServer()).forget(place);
             }
+            ServerHistory.get(level.getServer()).forget(place);
         }
 
         float leaderHealthAt(double factor) {
