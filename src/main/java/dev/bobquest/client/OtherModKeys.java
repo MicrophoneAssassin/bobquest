@@ -19,7 +19,7 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.settings.KeyModifier;
 
 /**
- * Moves keys of the modpack's horse, cart and ship mods that are already taken by Bobquest or Iron's Spells.
+ * Moves keys of other mods in the modpack that are already taken by Bobquest, Iron's Spells or each other.
  * Once per key, the first time a player joins a world with that mod, so whatever the player changes afterwards stays.
  */
 @EventBusSubscriber(modid = Bobquest.MODID, value = Dist.CLIENT)
@@ -31,7 +31,9 @@ public final class OtherModKeys {
             "key.showstats.desc", GLFW.GLFW_KEY_Y, // K, skills
             "key.astikorcartsredux.action", GLFW.GLFW_KEY_N, // R, pick a spell
             "key.astikorcartsredux.slow", GLFW.GLFW_KEY_I, // Z, ping
-            "key.smallships.ship_sail", GLFW.GLFW_KEY_X); // R, pick a spell
+            "key.smallships.ship_sail", GLFW.GLFW_KEY_X, // R, pick a spell
+            "key.corpse.death_history", GLFW.GLFW_KEY_SEMICOLON, // U, set horse
+            "key.journeymap.create_waypoint", GLFW.GLFW_KEY_APOSTROPHE); // B, open backpack
 
     private OtherModKeys() {
     }

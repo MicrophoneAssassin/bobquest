@@ -271,3 +271,16 @@ Only with Naturalist, Critters and Companions and Modern Companions (modpacks fr
 - [ ] A companion fights with a Fine or Superior weapon and wears improved armor; a mage casts from an Iron's Spells spellbook
 - [ ] Companions don't make fights too easy, and finding better ones in dangerous places feels worth it
 - [ ] A fallen companion leaves a Resurrection Scroll, which needs a Nether Star. Stars are also a rare find at danger 3 and up; is that often enough for two?
+
+## 15. Extra: handy mods
+
+Only with Jade, Comforts, Corpse, Enchantment Descriptions, Inventory Profiles Next and Sophisticated Backpacks (plus their dependencies):
+
+- [ ] The game starts with all of them in, and B can join
+- [ ] **Keys:** K, O, J, Z, R, V, U and X still work as before; `;` opens Corpse's Death History, `B` opens a worn backpack, `C` uses its deposit or restock upgrade on a chest, and `'` adds a JourneyMap waypoint
+- [ ] **Jade:** looking at blocks, chests and mobs shows the Jade tooltip; numpad keys (`KP_0`–`KP_5`) and `Shift` work without clashing
+- [ ] **Comforts:** sleep in a sleeping bag away from home and die or use a waystone: your bed respawn doesn't move; hang and use a hammock during the day
+- [ ] **Corpse:** die inside a claimed town and outside one: a corpse spawns holding your inventory (note Curios/Cosmetic Armor items follow their own mod rules), skills/perks/attachments stay intact with no extra penalty, and non-player explosions in town don't destroy it
+- [ ] **Enchantment Descriptions:** hover over an enchanted item or book to read its description
+- [ ] **Inventory Profiles Next:** sorting (`R` in a chest or the inventory) works, and holding `R` in the game only picks spells
+- [ ] **Sophisticated Backpacks:** wear and place a backpack; in a claimed town, creepers don't blow up placed backpacks. No monsters wear backpacks, none turn up in chests, and the mob catcher upgrades can't be crafted

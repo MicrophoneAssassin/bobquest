@@ -196,6 +196,8 @@ public class JournalTests {
         ServerLevel level = helper.getLevel();
         ServerPlayer player = ClaimTests.player(helper);
         BlockPos pos = helper.absolutePos(SPOT);
+        // Test areas can lie on the edge of a map, where nothing is marked.
+        pos = pos.offset(inward(pos.getX()), 0, inward(pos.getZ()));
         Waystones.Waystone w = waystone(helper, player, pos, "Beacon Hill");
         Place place = new Place(level.dimension(), ResourceLocation.withDefaultNamespace("village_plains"),
                 new ChunkPos(pos.offset(inward(pos.getX()), 0, inward(pos.getZ()))).toLong());

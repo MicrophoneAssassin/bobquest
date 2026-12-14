@@ -64,6 +64,17 @@ MODS = [
     ("Tm7MSuJT", "ModernCompanions-4.45.jar", BOTH),
     ("a2kHLUMF", "easy_npc-neoforge-1.21.1-7.22.2.jar", BOTH),  # townspeople
     ("qolm27Hq", "journeymap-neoforge-1.21.1-6.0.11.jar", CLIENT_OPTIONAL),
+    ("eYz2YBGT", "Jade-1.21.1-NeoForge-15.10.6.jar", BOTH),
+    ("3kpPjcTc", "comforts-neoforge-9.0.5+1.21.1.jar", BOTH),
+    ("SElnDbg1", "corpse-neoforge-1.21.1-1.1.22.jar", BOTH),
+    ("IktklYWh", "enchdesc-neoforge-1.21.1-21.1.11.jar", BOTH),
+    ("EE1FHDyD", "prickle-neoforge-1.21.1-21.1.11.jar", BOTH),  # Enchantment Descriptions needs it
+    ("1sdJl7J1", "bookshelf-neoforge-1.21.1-21.1.81.jar", BOTH),  # Enchantment Descriptions needs it
+    ("vjuNnHLv", "InventoryProfilesNext-neoforge-1.21.1-2.2.5.jar", CLIENT_OPTIONAL),
+    ("BGe4KMlE", "libIPN-neoforge-1.21.1-6.6.3.jar", CLIENT_OPTIONAL),  # Inventory Profiles Next needs it
+    ("9ZlVvei8", "kotlinforforge-5.13.0-all.jar", CLIENT_OPTIONAL),  # Inventory Profiles Next and libIPN need it
+    ("vhkbiwCN", "sophisticatedbackpacks-1.21.1-3.26.27.2292.jar", BOTH),
+    ("SK3rLYCp", "sophisticatedcore-1.21.1-1.5.49.2524.jar", BOTH),  # Sophisticated Backpacks needs it
 ]
 
 # Address, file name, sha256. Only mods that aren't on Modrinth and may be shared in a modpack.

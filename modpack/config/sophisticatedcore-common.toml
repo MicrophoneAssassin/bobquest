@@ -1,0 +1,4 @@
+# No mob catchers: they would pick up guards, leaders and townspeople.
+# The mod adds every item that is missing here, turned on.
+[common]
+	enabledItems = ["sophisticatedbackpacks:mob_catcher_upgrade|false", "sophisticatedbackpacks:advanced_mob_catcher_upgrade|false"]

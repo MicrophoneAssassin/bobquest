@@ -1,0 +1,4 @@
+# Backpacks are crafted, not found: these chests don't follow our danger levels.
+# The mod fills in every setting that is missing here.
+[common]
+	chestLootEnabled = false
