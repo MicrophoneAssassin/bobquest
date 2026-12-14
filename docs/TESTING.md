@@ -226,4 +226,4 @@ Only with Naturalist, Critters and Companions and Modern Companions (modpacks af
 - [ ] In a town of level 3 or higher, companions leave the iron golems alone, also when you hit one
 - [ ] A companion fights with a Fine or Superior weapon and wears improved armor; a mage casts from an Iron's Spells spellbook
 - [ ] Companions don't make fights too easy, and finding better ones in dangerous places feels worth it
-- [ ] A fallen companion leaves a Resurrection Scroll, which needs a Nether Star. Is that too hard?
+- [ ] A fallen companion leaves a Resurrection Scroll, which needs a Nether Star. Stars are also a rare find at danger 3 and up; is that often enough?
