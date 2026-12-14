@@ -62,6 +62,7 @@ MODS = [
     ("zEJAY7PW", "crittersandcompanions-neoforge-1.21.1-2.7.1.jar", BOTH),
     ("7TVdVtxF", "yet_another_config_lib_v3-3.8.2+1.21.1-neoforge.jar", BOTH),  # Critters and Companions needs it
     ("Tm7MSuJT", "ModernCompanions-4.45.jar", BOTH),
+    ("a2kHLUMF", "easy_npc-neoforge-1.21.1-7.22.2.jar", BOTH),  # townspeople
     ("qolm27Hq", "journeymap-neoforge-1.21.1-6.0.11.jar", CLIENT_OPTIONAL),
 ]
 

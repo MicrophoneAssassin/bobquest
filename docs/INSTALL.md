@@ -88,6 +88,7 @@ Versions for other Minecraft releases won't work, so use the links below: they g
 | [Critters and Companions 2.7.1](https://modrinth.com/mod/critters-and-companions/version/zEJAY7PW) | `crittersandcompanions-neoforge-1.21.1-2.7.1.jar` | Small animals, some of them pets; also needs GeckoLib 4.9.1 or newer and Architectury (under cosmetic armor below) |
 | [YetAnotherConfigLib 3.8.2](https://modrinth.com/mod/yacl/version/7TVdVtxF) | `yet_another_config_lib_v3-3.8.2+1.21.1-neoforge.jar` | Nothing by itself; Critters and Companions needs it |
 | [Modern Companions 4.45](https://modrinth.com/mod/modern-companions/version/Tm7MSuJT) | `ModernCompanions-4.45.jar` | Companions to hire, from Summon Gems in tavern chests and dangerous places. The pack's `config/modern_companions-common.toml` turns off its own money ([copy it from here](../modpack/config/modern_companions-common.toml)) |
+| [Easy NPC: Core 7.22.2](https://modrinth.com/mod/easy-npc-core/version/a2kHLUMF) | `easy_npc-neoforge-1.21.1-7.22.2.jar` | Townspeople: an innkeeper moves into claimed towns at level 2. Without it, nobody does. |
 
 **Optional: horses, carts, ships, furniture and cosmetic armor** (packs from 0.1.3 on include these, but nobody has tried them with Bobquest in-game yet; only Cosmetic Armor needs another mod, Architectury API, which the 0.1.3 pack left out by mistake)
 

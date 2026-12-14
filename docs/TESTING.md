@@ -145,6 +145,10 @@ Regions and danger (new in 0.1.3):
 - [x] Set a waystone, name it, and travel between it and the tavern (waystones and the journal work, 2026-12-13)
 - [ ] A finds a waystone B has never been to: B can travel there too while you're in the same party, and can't rename it or take it down (the same: only without operator rights)
 - [ ] A level 3 town works as a travel point for both of you
+- [ ] With Easy NPC: Core, an innkeeper moves into a level 2 town and stands by a bounty board in it, or else by the charter
+- [ ] Both talk to the innkeeper at the same time and ask about places: each gets an answer that fits what they have discovered, and the place is really there
+- [ ] Putting up another bounty board in the town moves the innkeeper to it; hitting the innkeeper does nothing
+- [ ] After a server restart the innkeeper is still there, and there is only one
 - [ ] Filled maps show your places, towns, waystones and pins
 - [ ] Pins and notes are private: B sees none of A's, also not on maps
 - [ ] Journal, Pins tab: pin a few spots with and without a name, change a color, delete one. The seven tabs and the bottom line fit at your GUI scale

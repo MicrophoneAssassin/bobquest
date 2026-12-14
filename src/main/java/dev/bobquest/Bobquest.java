@@ -47,6 +47,7 @@ public class Bobquest {
         ModProcessors.register(modEventBus);
         dev.bobquest.registry.ModStructures.register(modEventBus);
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        dev.bobquest.townspeople.Townspeople.setUp();
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {

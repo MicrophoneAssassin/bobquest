@@ -1,14 +1,20 @@
 package dev.bobquest.town;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import dev.bobquest.Bobquest;
+import dev.bobquest.townspeople.TownJob;
+import dev.bobquest.townspeople.Townsperson;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -42,6 +48,8 @@ public final class Town {
     final Map<UUID, String> nicknames = new LinkedHashMap<>();
     final Map<UUID, String> nicknamed = new LinkedHashMap<>();
     final SimpleContainer chest = new SimpleContainer(CHEST_SIZE);
+    /** Who lives here, see {@link dev.bobquest.townspeople.Townspeople}. */
+    final List<Townsperson> people = new ArrayList<>();
     /** Game time the last golem was sent; not saved. */
     long lastGolem;
 
@@ -124,6 +132,21 @@ public final class Town {
         return chest;
     }
 
+    public List<Townsperson> people() {
+        return List.copyOf(people);
+    }
+
+    /** Whoever has this job here, or null. */
+    public Townsperson person(TownJob job) {
+        return people.stream().filter(p -> p.job() == job).findFirst().orElse(null);
+    }
+
+    /** Takes someone in, or replaces whoever had their job. Call {@code Towns.setDirty} after. */
+    public void putPerson(Townsperson person) {
+        people.removeIf(p -> p.job() == person.job());
+        people.add(person);
+    }
+
     /** Whether a spot is inside the border: same dimension, within the radius sideways, any height. */
     public boolean contains(ResourceKey<Level> dim, double x, double z) {
         if (!dimension.equals(dim)) {
@@ -161,6 +184,7 @@ public final class Town {
             nicks.put(player.toString(), n);
         });
         t.put("nicknames", nicks);
+        Townsperson.CODEC.listOf().encodeStart(NbtOps.INSTANCE, people()).ifSuccess(list -> t.put("people", list));
         NonNullList<ItemStack> items = NonNullList.withSize(CHEST_SIZE, ItemStack.EMPTY);
         for (int i = 0; i < CHEST_SIZE; i++) {
             items.set(i, chest.getItem(i));
@@ -184,6 +208,11 @@ public final class Town {
             UUID player = UUID.fromString(key);
             town.nicknames.put(player, n.getString("nick"));
             town.nicknamed.put(player, n.getString("name"));
+        }
+        if (t.contains("people")) {
+            Townsperson.CODEC.listOf().parse(NbtOps.INSTANCE, t.get("people"))
+                    .resultOrPartial(error -> Bobquest.LOGGER.error("Lost some townspeople of {}: {}", town.name, error))
+                    .ifPresent(town.people::addAll);
         }
         NonNullList<ItemStack> items = NonNullList.withSize(CHEST_SIZE, ItemStack.EMPTY);
         ContainerHelper.loadAllItems(t.getCompound("chest"), items, registries);

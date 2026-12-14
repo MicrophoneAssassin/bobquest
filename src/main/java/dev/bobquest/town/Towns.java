@@ -95,7 +95,7 @@ public final class Towns extends SavedData {
         setDirty();
     }
 
-    static Towns load(CompoundTag tag, HolderLookup.Provider registries) {
+    public static Towns load(CompoundTag tag, HolderLookup.Provider registries) {
         Towns data = new Towns();
         data.nextId = Math.max(1, tag.getInt("next_id"));
         for (Tag t : tag.getList("towns", Tag.TAG_COMPOUND)) {

@@ -233,6 +233,7 @@ public final class TownService {
             return;
         }
         towns.remove(town);
+        dev.bobquest.townspeople.Townspeople.leave(level, town);
         Containers.dropContents(level, town.charter, town.chest);
         level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("bobquest.town.disbanded",
                 Component.literal(town.name).withStyle(ChatFormatting.GOLD)), false);

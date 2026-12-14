@@ -48,6 +48,11 @@ repositories {
         forRepository { maven { url "https://maven.kosmx.dev/" } }
         filter { includeGroup "dev.kosmx.player-anim" }
     }
+    // Easy NPC: Core (optional; townspeople's looks and dialogue).
+    exclusiveContent {
+        forRepository { maven { url "https://api.modrinth.com/maven" } }
+        filter { includeGroup "maven.modrinth" }
+    }
 }
 
 base {
@@ -146,6 +151,10 @@ dependencies {
     implementation "top.theillusivec4.curios:curios-neoforge:${curios_version}"
     runtimeOnly "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
     runtimeOnly "dev.kosmx.player-anim:player-animation-lib-forge:${player_animator_version}"
+
+    // Townspeople: optional, only touched by dev.bobquest.townspeople.EasyNpcBridge. Here for tests and dev runs.
+    compileOnly "maven.modrinth:easy-npc-core:${easy_npc_version}"
+    localRuntime "maven.modrinth:easy-npc-core:${easy_npc_version}"
 
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
