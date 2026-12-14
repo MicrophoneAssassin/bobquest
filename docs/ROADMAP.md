@@ -45,7 +45,7 @@ Still open: whether the first picks for the distances, and for which biomes and 
 
 ### 3. Mobs and refilling dungeons
 
-- [ ] Balance the mob mods chosen in step 1 against the danger levels.
+- [ ] Balance the mob mods chosen in step 1 against the danger levels. This waits until the modpack has been played, since it depends on how fights feel; step 5 doesn't need it.
 - [x] Dungeons that refill (built 2026-12-13, not seen in-game yet). Seven in-game days after a clear (a setting), once nobody is there, the mobs and the normal stash or main chests come back. Players who don't have that place's unique yet get another roll for it, at half the chance; players who have it don't, so uniques can't be farmed.
 
 ### 4. Quests
@@ -60,10 +60,21 @@ Built ourselves (decided 2026-12-13), because quests have to know our places, co
 
 We have no characters of our own yet, so this is the largest new system. [Easy NPC: Core](https://modrinth.com/mod/easy-npc-core) will supply the characters' looks and dialogue (decided 2026-12-13). Our code sets them up from presets, and the mod's editing screens aren't used. Everything that matters (roles, home towns, shops, trainers, quests) is saved by Bobquest, so characters of our own can replace Easy NPC later. It joins the modpack when this step starts, since it adds nothing by itself.
 
-- [ ] One basic townsperson with a job, some dialogue and a home town.
-- [ ] Trainers and shopkeepers.
-- [ ] Quest givers.
-- [ ] Guards.
+Checked on 2026-12-13: Easy NPC: Core 7.22.2 is out for NeoForge 1.21.1, under the MIT license, and needs no other mods. Going by its source code, our mod can register its own dialogue actions and conditions with it, and looks and dialogue can come from preset files in our data. It hasn't been tried with Bobquest yet.
+
+The pieces, in order, each a chat of its own:
+
+- [ ] **One basic townsperson** with a job, some dialogue and a home town. Try Easy NPC with one character first, before building anything on it: it has to spawn from our code, open its dialogue for two players at once, call our code from a button, and survive a restart.
+- [ ] **Shopkeepers**, who sell and buy for coins.
+- [ ] **Trainers**, who sell skill levels up to a cap.
+- [ ] **Quest givers**, who hand out the jobs bounty boards have now.
+- [ ] **Guards** for claimed towns.
+
+To agree on before the first piece:
+
+- Where townspeople live. Suggestion: only in claimed towns at first, arriving as the town levels up, so they're a reward for building it. Generated towns can follow.
+- Whether they can die. Suggestion: no, so nobody loses a shop to a zombie.
+- Which job comes first. Suggestion: an innkeeper in the tavern, who tells players about places nearby.
 
 ### 6. The big ideas
 

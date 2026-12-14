@@ -26,7 +26,7 @@ Difficulty here is for building it ourselves. Done: ✅ built (it may still need
 | ✅ | **Bobquest: Top Gear** | Gear system, loot, uniques | Medium | Builds on the Smithing quality tiers and chest loot; most of the work is balance and item art |
 | ⬜ | **Bobquest: Macaroni Time** | Cosmetics, hats | Easy to medium | Simple code; each hat needs a model and texture |
 | ⬜ | **Bobquest: Lads on the Town** | Villager expansion for the town system | Medium to hard | Claimable towns are there to build on; villagers with jobs and routines need new AI |
-| ⬜ | **Bobquest: Re-questing Bobs** | Quest system | Medium to hard | Tracking, rewards and a journal tab are medium; hand-written quests add a lot of writing |
+| 🚧 | **Bobquest: Re-questing Bobs** | Quest system | Medium to hard | Bounty boards with daily jobs and a journal tab are built; hand-written quests add a lot of writing |
 | ⬜ | **Bobquest: Getting Railed** | Minecarts and trains | Medium to hard | Faster carts, better rails and stations are medium; coupled trains that stay together smoothly in multiplayer are the hard part |
 | ✅ | **Bobquest: Over Der** | More world structures | Easy to medium | The world generation tools are already there, so places can be added one at a time; the work is designing each one |
 | ⬜ | **Bobquest: Livin' Large** | Furniture | Medium | Simple blocks, but each piece needs a model and texture; seats and storage need a little code |
@@ -84,13 +84,13 @@ The original brainstorm list. "Fits with" is an expansion above that could inclu
 | Learning by breaking down items | Take apart enchanted gear to learn its enchantment | Easy to medium | Top Gear |
 | Artifacts for everyone | Six artifacts the whole server searches for and brings to the castle, each raising a statue that helps everyone. All six are built | Medium | Top Gear |
 | Server events | Boss attacks on towns, sieges, a wandering merchant caravan | Medium | Lads on the Town |
-| Player shops and bounties | Market stalls; bounties on mobs, items or (opt-in) players | Medium | Lads on the Town |
+| Player shops and bounties | Market stalls; bounties on mobs and items (built) or (opt-in) players | Medium | Lads on the Town |
 | Curses with upsides | A rare transformation that is stronger at night, shunned by guards, curable by quest | Medium | Might and Magic |
-| Dungeons that refill | Mobs and loot come back some time after a clear, with another, smaller chance at a unique you missed | Medium | Top Gear |
+| Dungeons that refill | Mobs and loot come back some time after a clear, with another, smaller chance at a unique you missed (built) | Medium | Top Gear |
 | Crime and guards | Per-town bounties for stealing or attacking; pay, serve time or flee | Medium | Lads on the Town |
 | Seasons | New regions or artifacts every few months; characters carry over | Medium | |
 | Guilds and factions | Join a guild, rise through ranks, unlock its perks | Medium | Re-questing Bobs |
-| Radiant quests | Generated jobs that send players to structures already in the world | Medium | Re-questing Bobs |
+| Radiant quests | Generated jobs that send players to structures already in the world (built, as bounty jobs) | Medium | Re-questing Bobs |
 | Shouts or spells | Cooldown abilities found at hidden shrines | Medium | Might and Magic |
 | More wands | Other elements (lightning, nature, blood, ender, evocation), and rare wands as uniques; fire, ice and healing (holy) wands are built | Easy | Might and Magic |
 | Lockpicking and sneaking | Locked chests and a sneak skill that affects mob detection | Medium | |
