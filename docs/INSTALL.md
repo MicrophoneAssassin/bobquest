@@ -6,7 +6,7 @@ Version 0.1.0 doesn't need the magic mods. Already have it? Go to [Updating from
 
 ## The easy way: the modpack
 
-The modpack sets up NeoForge, Bobquest, the magic mods, all the exploration mods on this page, the mob mods, Modern Minecarts, the horse, cart, ship, furniture and cosmetic armor mods and JourneyMap for you. The 0.1.1 pack came before Dungeons and Taverns and Towns and Towers were added; they're in every pack after it. Modern Minecarts, the mob mods and the horse, cart, ship, furniture and cosmetic armor mods are in packs from 0.1.3 on.
+The modpack sets up NeoForge, Bobquest, the magic mods, all the exploration mods on this page, the mob mods, Modern Minecarts, the horse, cart, ship, furniture and cosmetic armor mods and JourneyMap for you. Packs from 0.1.4 on also have the new landscapes, food, trinkets, wildlife and hired companions. The 0.1.1 pack came before Dungeons and Taverns and Towns and Towers were added; they're in every pack after it. Modern Minecarts, the mob mods and the horse, cart, ship, furniture and cosmetic armor mods are in packs from 0.1.3 on.
 
 1. Install the [Modrinth App](https://modrinth.com/app) or [Prism Launcher](https://prismlauncher.org/), and sign in with your Minecraft account.
 2. Download `Bobquest-<version>.mrpack` from the [newest release](https://github.com/MicrophoneAssassin/bobquest/releases), under **Assets**. Don't unzip it.
@@ -53,7 +53,7 @@ Versions for other Minecraft releases won't work, so use the links below: they g
 | [Cristel Lib 3.1.7](https://modrinth.com/mod/cristel-lib/version/Sduz0AWP) | `cristellib-neoforge-1.21.1-3.1.7.jar` | Nothing by itself; Towns and Towers needs it |
 | [Cloth Config 15.0.140](https://modrinth.com/mod/cloth-config/version/izKINKFg) | `cloth-config-15.0.140-neoforge.jar` | Nothing by itself; Cristel Lib needs it |
 
-**Optional: new landscapes, food and trinkets** (packs after 0.1.3 include these, but nobody has tried them in-game yet; the first three change the world, so use a new one)
+**Optional: new landscapes, food and trinkets** (packs from 0.1.4 on include these, but nobody has tried them in-game yet; the first three change the world, so use a new one)
 
 | Download | File | Adds |
 |---|---|---|
@@ -80,7 +80,7 @@ Versions for other Minecraft releases won't work, so use the links below: they g
 | [Resourceful Lib 3.0.12](https://modrinth.com/mod/resourceful-lib/version/x99nCLTm) | `resourcefullib-neoforge-1.21-3.0.12.jar` | Nothing by itself; Variants&Ventures and Creeper Overhaul need it |
 | [Resourceful Config 3.0.11](https://modrinth.com/mod/resourceful-config/version/lSbyRD6v) | `resourcefulconfig-neoforge-1.21-3.0.11.jar` | Nothing by itself; Creeper Overhaul needs it |
 
-**Optional: wildlife and hired companions** (packs after 0.1.3 include these, but nobody has tried them in-game yet)
+**Optional: wildlife and hired companions** (packs from 0.1.4 on include these, but nobody has tried them in-game yet)
 
 | Download | File | Adds |
 |---|---|---|
@@ -181,6 +181,12 @@ On a Mac the folder is `~/Library/Application Support/minecraft`, and on Linux i
 1. Back up your world.
 2. Delete the old Bobquest jar from `mods` and put the new one in. Two versions at once will stop the game from starting.
 3. Do the same on the server and for every player.
+
+### Updating from 0.1.3
+
+Version 0.1.4 needs no new mods. If you install by hand, update GeckoLib to 4.9.6, on the server and for every player; Critters and Companions won't work with the old one.
+
+The 0.1.4 modpack adds [new landscapes, food, trinkets, wildlife and companions](#downloads), and Architectury API, which the 0.1.3 pack left out by mistake. Start a new world with it: in an old one, Terralith would only change the parts nobody has visited yet, with hard edges where they meet. To keep playing an old world, take the Terralith, Lithostitched and Bounded Not Free files out of the instance's `mods` first. On a server, add the mods marked "If the server has it" or "If the server has them" [above](#who-needs-what) before anyone joins with the new pack.
 
 ### Updating from 0.1.2
 

@@ -24,6 +24,14 @@ While another member is online, a **party compass** shows at the top of the scre
 
 Press **Z** (changeable in Controls) to **ping** the block, mob, item or player you're looking at, up to 256 blocks away. You and party members within 256 blocks hear a bell and see a diamond there for 10 seconds, through walls, with what it is, who pinged it and how far away it is; it also shows on the party compass. Pings are in the pinger's role color, or red for hostile mobs, and follow whatever was pinged. A new ping replaces your last one.
 
+## Hired companions
+
+With [Modern Companions](https://modrinth.com/mod/modern-companions) installed (it's in the modpack), you can hire companions that fight for you. They come from **Summon Gems**: use one, then feed the companion what it asks for. One gem is in the starter tavern's chest, and more turn up now and then in the chests of taverns, smithies and alchemists. From [danger level](exploring.md#regions-and-danger) 2, stashes and the extra finds in dangerous places can hold gems of better companions.
+
+Companions, tamed animals and summoned creatures never hurt their owner's party, what fights for it, or the iron golems of a claimed town. A companion that dies leaves a Resurrection Scroll, which needs a **Nether Star** to bring it back. Besides the Wither's, stars are a rare find in stashes and chests at danger 3 and up.
+
+The mod's own houses don't generate, and the pack turns off its money.
+
 ## Shrines
 
 Right-click a shrine's altar to take its blessing. You carry one blessing at a time: praying at another shrine replaces it. Once the [castle's](castle.md#the-castle) Chapel is restored everyone can carry two, and a third replaces the older. It lasts until you die, or beyond once the [Gravekeeper's Lantern](castle.md#the-castle) stands at the castle (milk and totems don't remove it) and shows as a status effect.

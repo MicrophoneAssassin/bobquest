@@ -1,24 +1,24 @@
 # Testing checklist
 
-For version 0.1.3 (`bobquest-0.1.3.jar`). Nothing here has been seen in-game yet unless it's ticked or says so. The automated tests cover the rules; what's needed from you is how things look and feel.
+For version 0.1.4 (`bobquest-0.1.4.jar`). Nothing here has been seen in-game yet unless it's ticked or says so. The automated tests cover the rules; what's needed from you is how things look and feel.
 
 When something is off, note what you did, what happened and what you expected. A screenshot helps with anything about looks. If the game crashes, keep the newest file in `.minecraft/crash-reports`.
 
-**Short on time?** These are new in 0.1.3 and matter most:
+**Short on time?** These matter most:
 
-1. The whole modpack starts (sections 9 to 12). It has never been started together, so please do this first.
-2. Regions and danger (end of section 5), also on JourneyMap.
-3. Pins and notes in the journal (section 6).
-4. Milestones (sections 5, 6 and 8).
+1. The whole 0.1.4 modpack starts (sections 9 to 14). Please do this first: it has more mods than the 0.1.3 one.
+2. The new landscapes, in two or three new worlds (section 13).
+3. Wildlife and hired companions (section 14).
+4. From 0.1.3: regions and danger (end of section 5), also on JourneyMap, pins and notes (section 6) and milestones (sections 5, 6 and 8).
 
 After those, gear, towns, artifacts, wands and staffs from earlier versions are still waiting.
 
 ## Before you start
 
-- [X] Everyone and the server have the same Bobquest jar and the five magic mods ([install guide](INSTALL.md))
-- [X] Old worlds are backed up
-- [X] With the modpack: import `Bobquest-0.1.3.mrpack` as its own instance
-- [X] Make a **new** world with **Allow Commands** on: new places only show up in new land, and the castle and tavern are built when a world is made
+- [ ] Everyone and the server have the same Bobquest jar and the five magic mods ([install guide](INSTALL.md))
+- [ ] Old worlds are backed up
+- [ ] With the modpack: import `Bobquest-0.1.4.mrpack` as its own instance
+- [ ] Make a **new** world with **Allow Commands** on: new places only show up in new land, and the castle and tavern are built when a world is made
 - [X] Play in survival: skills earn no XP in creative
 
 Handy commands: `/bobquest kit test` (nearly everything at once: iron gear, spellbook, and named shulker boxes of uniques, magic, town things and coins, meals and crafting supplies; start with an empty inventory), `/bobquest kit artifacts` (all six; carrying one stops fast travel), `/bobquest kit iron @a` (gear for everyone), `/bobquest skill set <player> all 50`, `/bobquest xprate 10` (put it back with `/bobquest xprate 1`). `/bobquest spawn all` builds one of each of our places near you (camp with its guards, hamlet, homestead, watchtower, shrine) and gives links to them; `/bobquest spawn <structure>` builds one, also from other mods. It builds over whatever stands there, so use a test world. To judge how places sit on the land, use generated ones: `/locate structure` gives coordinates you can click to teleport.
@@ -33,7 +33,7 @@ Handy commands: `/bobquest kit test` (nearly everything at once: iron gear, spel
 - [X] Hold R to pick Firebolt, then cast it with V, and by right-clicking with the wand
 - [X] Press Z while looking at a block: a bell, and a diamond with the block's name
 - [X] Log out and back in: no second wand or spellbook
-- [ ] The name and danger of the region you're in show above the hotbar for about 5 seconds once the loading screen is gone (needs a build newer than 0.1.3, where it ran out behind the loading screen)
+- [ ] The name and danger of the region you're in show above the hotbar for about 5 seconds once the loading screen is gone (fixed in 0.1.4; in 0.1.3 it ran out behind the loading screen)
 - [N/A] A world from 0.1.2 opens, with its skills, towns, waystones and castle as they were
 
 ## 2. Pings (Z)
@@ -201,7 +201,7 @@ Only with AstikorCarts Redux, Horseman, Callable Horses, Small Ships, Another Fu
 
 ## 13. Extra: new landscapes, food and trinkets
 
-Only with Terralith, Bounded Not Free, Farmer's Delight, Brewin' And Chewin' and Artifacts (modpacks after 0.1.3 include them), in separate new worlds, two or three of them:
+Only with Terralith, Bounded Not Free, Farmer's Delight, Brewin' And Chewin' and Artifacts (modpacks from 0.1.4 on include them), in separate new worlds, two or three of them:
 
 - [ ] The game starts with all of them in
 - [ ] `/worldlayout validate` has nothing to report, and `/worldlayout compat` lists Lithostitched
@@ -216,7 +216,7 @@ Only with Terralith, Bounded Not Free, Farmer's Delight, Brewin' And Chewin' and
 
 ## 14. Extra: wildlife and hired companions
 
-Only with Naturalist, Critters and Companions and Modern Companions (modpacks after 0.1.3 include them), in a new world:
+Only with Naturalist, Critters and Companions and Modern Companions (modpacks from 0.1.4 on include them), in a new world:
 
 - [ ] The game starts with all of them in
 - [ ] Wild animals turn up in their own biomes, not too many of them, and there are still enough farm animals (Naturalist takes cows, sheep, pigs and chickens out of savannas, and pigs out of forests)

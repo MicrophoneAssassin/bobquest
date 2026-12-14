@@ -4,7 +4,7 @@
 
 The first time you step inside a structure, its name appears on screen with a chime ("Plains Village", "Discovered"). Each structure counts once per player, and two villages are two places. Discoveries go in your journal and on your maps (see below).
 
-The structures that count are in the `bobquest:discoverable` structure tag: villages, outposts, temples, the witch hut, igloos, shipwrecks, ocean ruins and monuments, mansions, strongholds, ancient cities, trail ruins, trial chambers, fortresses, bastions and end cities. Mineshafts, ruined portals, buried treasure and nether fossils don't count. With [YUNG's Better Dungeons](https://modrinth.com/mod/yungs-better-dungeons), [Structory](https://modrinth.com/mod/structory), [Structory: Towers](https://modrinth.com/mod/structory-towers), [Dungeons and Taverns](https://modrinth.com/datapack/dungeons-and-taverns), [Towns and Towers](https://modrinth.com/mod/towns-and-towers) or [Friends&Foes](https://modrinth.com/mod/friends-and-foes-forge) installed, their places count too (all six are optional; the full list is in [docs/STRUCTURES.md](../STRUCTURES.md)). Names come from `place.<namespace>.<path>` lang keys, or from the structure's id in title case if there is none.
+The structures that count are in the `bobquest:discoverable` structure tag: villages, outposts, temples, the witch hut, igloos, shipwrecks, ocean ruins and monuments, mansions, strongholds, ancient cities, trail ruins, trial chambers, fortresses, bastions and end cities. Mineshafts, ruined portals, buried treasure and nether fossils don't count. With [YUNG's Better Dungeons](https://modrinth.com/mod/yungs-better-dungeons), [Structory](https://modrinth.com/mod/structory), [Structory: Towers](https://modrinth.com/mod/structory-towers), [Dungeons and Taverns](https://modrinth.com/datapack/dungeons-and-taverns), [Towns and Towers](https://modrinth.com/mod/towns-and-towers), [Friends&Foes](https://modrinth.com/mod/friends-and-foes-forge) or [Terralith](https://modrinth.com/mod/terralith) installed, their places count too (all seven are optional; the full list is in [docs/STRUCTURES.md](../STRUCTURES.md)). Names come from `place.<namespace>.<path>` lang keys, or from the structure's id in title case if there is none.
 
 ## Regions and danger
 
@@ -20,10 +20,17 @@ With [JourneyMap](#journal-and-travel) installed, its maps show the regions a fe
 | Dark forests, ice spikes | At least 2 |
 | Soul sand valleys, basalt deltas | At least 3 |
 | The deep dark | 4 |
+| Terralith's wintry forest, ashen savanna, gravel desert, basalt and frozen cliffs, caldera, and frostfire and infested caves | At least 2 |
+| Terralith's volcanic peaks, Yellowstone, warped mesa, glacial chasm and mantle caves | At least 3 |
+| Terralith's volcanic crater | 4 |
 
 More danger means more coins, stronger guards and better loot in guarded places, better extra finds and gear in chests, and better odds of a unique item. Ordinary mobs are no stronger in dangerous regions yet.
 
 The blocks per level and the highest level are `dangerDistanceStep` and `dangerMax` in `config/bobquest-common.toml`; they replace `coinDistanceStep` and `coinDistanceMax`, so set them again if you had changed those. Data packs can change the dimensions (`data/bobquest/data_maps/dimension_type/danger.json`) and biomes (`data/bobquest/data_maps/worldgen/biome/danger.json`). Dimensions from other mods have no regions until they're added there.
+
+## New landscapes
+
+The modpack adds Terralith's biomes, and Bobquest's homesteads, hamlets and bandit camps turn up in the ones that suit them. Harsh biomes stay away from the middle of the world until the regions there are that dangerous: the danger 2 ones for about 1000 blocks, the danger 3 ones for about 2000, the volcanic crater for about 3000. Their land is taiga instead. That comes from the mod Bounded Not Free and the pack's own settings for it, and only works in worlds made with them.
 
 ## Journal and travel
 

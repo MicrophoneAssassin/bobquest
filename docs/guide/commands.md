@@ -19,9 +19,11 @@
 | `/bobquest perk reset [player]` | Operators | Refund all of a player's perk points |
 | `/bobquest perk points <player> <amount>` | Operators | Give perk points on top of those from levels (negative takes them back) |
 | `/bobquest perk grant <player> <perk\|all>` | Operators | Unlock a perk, or every perk, for free, ignoring level and order |
-| `/bobquest kit <adventurer\|crafter\|iron\|mage\|wands> [players]` | Operators | Hand out a kit: a starter pack, the same as the tavern chests, or `iron` (iron armor, weapons and tools, shield, bow, 128 arrows, food), `mage` (the starting spellbook and Fire Wand) or `wands` (one of each). Armor goes on if the slot is free. `/bobquest kit iron @a` equips everyone online |
+| `/bobquest kit <adventurer\|crafter\|iron\|mage\|wands\|artifacts\|test> [players]` | Operators | Hand out a kit: a starter pack, the same as the tavern chests, or `iron` (iron armor, weapons and tools, shield, bow, 128 arrows, food), `mage` (the starting spellbook and Fire Wand) `wands` (one of each), `artifacts` (all six; carrying one stops fast travel) or `test` (iron gear, the spellbook and named shulker boxes of uniques, magic, town things and coins, meals and crafting supplies). Armor goes on if the slot is free. `/bobquest kit iron @a` equips everyone online |
 | `/bobquest coins <player> <amount>` | Operators | Give coins worth that many copper |
 | `/bobquest bless <blessing> [player]` | Operators | Give a shrine blessing, replacing the current one |
+| `/bobquest spawn all` | Operators | Build one of each of Bobquest's places on fitting ground near you, with links to them. Builds over whatever is there, so use a test world |
+| `/bobquest spawn <structure>` | Operators | Build one place, also from other mods. It can be discovered and gets its guards and stash, unlike with `/place structure` |
 | `/bobquest spawnshrines` | Operators | Build the three starter tavern shrines in a world made before them |
 | `/bobquest towns` | Anyone | List every claimed town |
 | `/bobquest townupgrade [town\|all]` | Operators | Raise the town you stand in, a town by name, or every town one level, for free. Anything already delivered towards that level is used up |

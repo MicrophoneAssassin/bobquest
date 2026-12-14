@@ -8,13 +8,13 @@ For every [danger level](exploring.md#regions-and-danger) above 1 there is one m
 
 **Bandit camps** are our own guarded places: a log palisade with a gate (and sometimes a gap in one side), a smoky campfire, tents, a low lookout, and barrels of supplies. No two are laid out alike. Five to seven pillagers and vindicators hold each one, more in dangerous regions, and the stash is in the leader's striped tent at the back. They stand on fairly level ground in plains, meadows, savanna, light forest, taiga, snowy plains and desert, away from villages. `/locate structure bobquest:bandit_camp` finds one; `/bobquest generate bandit_camp` builds an empty one to look at.
 
-Also guarded, when the mod is installed: Structory's graveyard (undead) and abandoned camp (bandits), and Structory: Towers' pillager lookout. Nothing is placed on peaceful. Data packs can guard any structure with a file in `data/<namespace>/encounter/`; the format is in [encounter/CLAUDE.md](../../src/main/java/dev/bobquest/encounter/CLAUDE.md).
+Also guarded, when the mod is installed: Structory's graveyard (undead) and abandoned camp (bandits), Structory: Towers' pillager lookout, and Terralith's mage towers (a witch and a few pillagers and vindicators) and Frozen Spire (strays and skeletons). Nothing is placed on peaceful. Data packs can guard any structure with a file in `data/<namespace>/encounter/`; the format is in [encounter/CLAUDE.md](../../src/main/java/dev/bobquest/encounter/CLAUDE.md).
 
 Chests in these mods' places, and in Dungeons and Taverns' and Towns and Towers', also get Bobquest coins and gear qualities. Pots and dispensers don't, even when they share a chest's loot. Our own ruined watchtowers no longer generate, to leave room for Structory's towers; ones already in a world stay.
 
 ## Extra loot in dangerous places
 
-Chests in some kinds of places can hold one extra find, whichever mod the place is from: a quarter of the chests in dungeons (temples, strongholds, trial chambers, and the dungeons of the mods above), and 15% of those in towers and outposts and in ocean ruins, wrecks and monuments. Villages and taverns get none, and neither do guarded stashes, which have their own loot.
+Chests in some kinds of places can hold one extra find, whichever mod the place is from: a quarter of the chests in dungeons (temples, strongholds, trial chambers, and the dungeons of the mods above), and 15% of those in towers and outposts and in ocean ruins, wrecks and monuments. At danger 3 and up it can also, rarely, be a Nether Star. Villages and taverns get none, and neither do guarded stashes, which have their own loot.
 
 The find is ingots, emeralds, a golden apple, an enchanted book, a wand or a piece of gear, usually enchanted, which can be Fine or Superior. It gets better with the [danger level](exploring.md#regions-and-danger): iron gear at 1, stronger enchantments and some diamonds at 2, and diamond gear from 3. The chances are under `places` in `data/bobquest/loot_modifiers/found_gear.json`, and the finds are the loot tables `chests/place_near`, `place_mid` and `place_far`.
 
