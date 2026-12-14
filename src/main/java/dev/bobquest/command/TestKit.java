@@ -43,7 +43,8 @@ final class TestKit {
         List<ItemStack> town = new ArrayList<>(List.of(
                 new ItemStack(ModBlocks.CHARTER_ITEM.get()),
                 new ItemStack(ModBlocks.WAYSTONE_ITEM.get(), 4),
-                new ItemStack(ModBlocks.EXCHANGE_ITEM.get())));
+                new ItemStack(ModBlocks.EXCHANGE_ITEM.get()),
+                new ItemStack(ModBlocks.BOUNTY_BOARD_ITEM.get())));
         for (Coin coin : Coin.values()) {
             town.add(new ItemStack(coin.item(), 64));
         }

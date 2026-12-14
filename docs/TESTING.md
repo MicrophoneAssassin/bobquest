@@ -143,9 +143,15 @@ Regions and danger (new in 0.1.3):
 - [ ] A level 3 town works as a travel point for both of you
 - [ ] Filled maps show your places, towns, waystones and pins
 - [ ] Pins and notes are private: B sees none of A's, also not on maps
-- [ ] Journal, Pins tab: pin a few spots with and without a name, change a color, delete one. The six tabs and the bottom line fit at your GUI scale
+- [ ] Journal, Pins tab: pin a few spots with and without a name, change a color, delete one. The seven tabs and the bottom line fit at your GUI scale
 - [ ] Journal, Notes tab: write a long note, scroll it, close the journal halfway through typing and find it saved. Typing a "j" doesn't close the journal
 - [ ] JourneyMap (M) shows the same ones
+- [ ] Bounty board: there's one in front of the starter tavern in a new world, facing the door, and one inside generated taverns. It looks like a notice board, also in your hand
+- [ ] Both open the same board: you see the same four jobs, and both can take the same one. The screen fits at your GUI scale
+- [ ] Both take a kill job, then only A kills: it counts for B too while you're close together in the party, and both get paid at a board
+- [ ] Hand in part of an item job, then the rest. The pay feels right for the work
+- [ ] Journal, Jobs tab: your progress shows, and giving up a job asks first
+- [ ] A board in a more dangerous region has other jobs that pay more, and kills near spawn don't count for them
 
 ## 7. The castle
 

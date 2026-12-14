@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "bobquest:block/bounty_board"
+    },
+    "facing=east": {
+      "model": "bobquest:block/bounty_board",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "bobquest:block/bounty_board",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "bobquest:block/bounty_board",
+      "y": 270
+    }
+  }
+}

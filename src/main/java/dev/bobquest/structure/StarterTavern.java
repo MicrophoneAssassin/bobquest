@@ -89,6 +89,7 @@ public final class StarterTavern {
         BlockPos spawn = buildAt(level, level.getSharedSpawnPos());
         buildShrines(level, spawn);
         buildWaystone(level, spawn);
+        buildBountyBoard(level, spawn);
         data.pending = false;
         data.spawn = spawn;
         data.setDirty();
@@ -201,6 +202,17 @@ public final class StarterTavern {
         level.setBlock(pos, dev.bobquest.registry.ModBlocks.WAYSTONE.get().defaultBlockState(), Block.UPDATE_ALL);
         dev.bobquest.journal.Travel.placeTavern(level, pos,
                 net.minecraft.network.chat.Component.translatable("bobquest.waystone.tavern").getString());
+        return pos;
+    }
+
+    /** Sets a bounty board in front of the tavern, between the left and middle shrines, facing its door. */
+    public static BlockPos buildBountyBoard(ServerLevel level, BlockPos spawn) {
+        BlockPos pos = spawn.subtract(SPAWN_IN_TAVERN).offset(1, 1, -2);
+        for (int i = 0; i < 6 && !level.getBlockState(pos).canBeReplaced(); i++) {
+            pos = pos.above();
+        }
+        level.setBlock(pos, dev.bobquest.registry.ModBlocks.BOUNTY_BOARD.get().defaultBlockState()
+                .setValue(dev.bobquest.bounty.BountyBoardBlock.FACING, Direction.SOUTH), Block.UPDATE_ALL);
         return pos;
     }
 

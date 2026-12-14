@@ -60,6 +60,13 @@ public final class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** Bounty board jobs a player is on. Kept on death; the client gets them in BountyStatePayload. */
+    public static final Supplier<AttachmentType<dev.bobquest.bounty.BountyData>> BOUNTIES = ATTACHMENTS.register("bounties",
+            () -> AttachmentType.builder(dev.bobquest.bounty.BountyData::new)
+                    .serialize(dev.bobquest.bounty.BountyData.CODEC)
+                    .copyOnDeath()
+                    .build());
+
     /** Places a player has discovered. Kept on death; only the server needs it until the map exists. */
     public static final Supplier<AttachmentType<DiscoveryData>> DISCOVERY = ATTACHMENTS.register("discovery",
             () -> AttachmentType.builder(DiscoveryData::new)

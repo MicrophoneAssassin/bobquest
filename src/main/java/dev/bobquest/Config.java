@@ -22,6 +22,10 @@ public class Config {
             .comment("Emeralds each player may sell at coin exchanges per in-game day.")
             .defineInRange("emeraldsPerDay", 16, 0, 10000);
 
+    public static final ModConfigSpec.IntValue BOUNTIES_PER_DAY = BUILDER
+            .comment("Bounty board jobs each player can be paid for per in-game day.")
+            .defineInRange("bountiesPerDay", 5, 0, 1000);
+
     public static final ModConfigSpec.DoubleValue MOB_COIN_CHANCE = BUILDER
             .comment("Chance that a hostile mob killed by a player drops coins. Spawner mobs never do.")
             .defineInRange("mobCoinChance", 0.3, 0.0, 1.0);

@@ -52,9 +52,9 @@ Still open: whether the first picks for the distances, and for which biomes and 
 
 Built ourselves (decided 2026-12-13), because quests have to know our places, coins, parties and towns. None of this needs characters to talk to.
 
-- [ ] Quest tracking, a journal tab and credit for the whole party.
-- [ ] A bounty board: a block that gives out jobs to kill mobs or hand in items.
-- [ ] Radiant quests: generated jobs that send players to places already in the world.
+- [x] Quest tracking, a journal tab and credit for the whole party (built 2026-12-13 for bounty jobs, not seen in-game yet).
+- [x] A bounty board: a block that gives out jobs to kill mobs or hand in items (built 2026-12-13, not seen in-game yet). Each region has four jobs a day, the same for everyone, and more danger pays better. Boards are in taverns and can be crafted.
+- [ ] Radiant quests: generated jobs that send players to places already in the world. Better after refilling dungeons, so that there's always a place to send someone.
 
 ### 5. Townspeople
 

@@ -59,6 +59,15 @@ public final class ModBlocks {
                     .sound(SoundType.WOOD)));
     public static final DeferredItem<BlockItem> EXCHANGE_ITEM = ITEMS.registerSimpleBlockItem(EXCHANGE);
 
+    /** Offers the region's jobs. */
+    public static final DeferredBlock<dev.bobquest.bounty.BountyBoardBlock> BOUNTY_BOARD = BLOCKS.register("bounty_board",
+            () -> new dev.bobquest.bounty.BountyBoardBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.WOOD)
+                    .strength(2.5f)
+                    .sound(SoundType.WOOD)
+                    .noOcclusion()));
+    public static final DeferredItem<BlockItem> BOUNTY_BOARD_ITEM = ITEMS.registerSimpleBlockItem(BOUNTY_BOARD);
+
     /** A shrine altar; its blessing is a block state property. Unbreakable outside creative. */
     public static final DeferredBlock<ShrineBlock> SHRINE = BLOCKS.register("shrine",
             () -> new ShrineBlock(BlockBehaviour.Properties.of()
@@ -181,6 +190,7 @@ public final class ModBlocks {
         if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             event.accept(COOKING_POT_ITEM, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             event.accept(EXCHANGE_ITEM, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            event.accept(BOUNTY_BOARD_ITEM, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             event.accept(CHARTER_ITEM, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             event.accept(WAYSTONE_ITEM, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
         } else if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {

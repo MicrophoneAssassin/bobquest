@@ -36,7 +36,7 @@ import java.util.Set;
 final class Furnish {
     enum Item {
         BED, CHEST, CRAFTING_TABLE, BARREL, FURNACE, BOOKSHELF,
-        ANVIL, SMITHING_TABLE, GRINDSTONE, BLAST_FURNACE, SMOKER, CAULDRON, BREWING_STAND, COOKING_POT
+        ANVIL, SMITHING_TABLE, GRINDSTONE, BLAST_FURNACE, SMOKER, CAULDRON, BREWING_STAND, COOKING_POT, BOUNTY_BOARD
     }
 
     static final Block[] RUGS = {Blocks.RED_CARPET, Blocks.BROWN_CARPET, Blocks.GREEN_CARPET, Blocks.LIGHT_GRAY_CARPET, null};
@@ -245,6 +245,8 @@ final class Furnish {
             case CAULDRON -> Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3);
             case BREWING_STAND -> Blocks.BREWING_STAND.defaultBlockState();
             case COOKING_POT -> ModBlocks.COOKING_POT.get().defaultBlockState();
+            case BOUNTY_BOARD -> ModBlocks.BOUNTY_BOARD.get().defaultBlockState()
+                    .setValue(dev.bobquest.bounty.BountyBoardBlock.FACING, facing);
             case BED -> throw new IllegalArgumentException("beds take two cells");
         };
     }

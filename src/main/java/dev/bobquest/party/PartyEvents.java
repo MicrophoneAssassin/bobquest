@@ -64,7 +64,8 @@ public final class PartyEvents {
         }
     }
 
-    static Skill sharedSkill(ServerPlayer member) {
+    /** The skill of the weapon someone holds, which their share of a kill's XP goes to. */
+    public static Skill sharedSkill(ServerPlayer member) {
         ItemStack held = member.getMainHandItem();
         if (held.is(ItemTags.SWORDS)) {
             return Skill.BLADES;

@@ -36,6 +36,7 @@ public class Bobquest {
         modEventBus.addListener(dev.bobquest.network.RegionMapPayload::register);
         modEventBus.addListener(dev.bobquest.network.RegionEnteredPayload::register);
         modEventBus.addListener(dev.bobquest.network.CastleActionPayload::register);
+        modEventBus.addListener(dev.bobquest.network.BountyActionPayload::register);
         ModAttachments.register(modEventBus);
         ModLootModifiers.register(modEventBus);
         ModPotions.register(modEventBus);

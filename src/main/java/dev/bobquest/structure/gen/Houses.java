@@ -86,12 +86,12 @@ public final class Houses {
         plan.loot = "bobquest:chests/tavern";
         plan.tables = 2 + random.nextInt(2);
         if (stories == 2) {
-            plan.rooms.add(new Furnish.Item[]{Furnish.Item.COOKING_POT, Furnish.Item.BARREL, Furnish.Item.BARREL,
+            plan.rooms.add(new Furnish.Item[]{Furnish.Item.BOUNTY_BOARD, Furnish.Item.COOKING_POT, Furnish.Item.BARREL, Furnish.Item.BARREL,
                     Furnish.Item.BARREL, Furnish.Item.CHEST, Furnish.Item.CRAFTING_TABLE});
             plan.rooms.add(new Furnish.Item[]{Furnish.Item.BED, Furnish.Item.BED, Furnish.Item.BED, Furnish.Item.CHEST,
                     Furnish.Item.BED});
         } else {
-            plan.rooms.add(new Furnish.Item[]{Furnish.Item.COOKING_POT, Furnish.Item.BARREL, Furnish.Item.BARREL,
+            plan.rooms.add(new Furnish.Item[]{Furnish.Item.BOUNTY_BOARD, Furnish.Item.COOKING_POT, Furnish.Item.BARREL, Furnish.Item.BARREL,
                     Furnish.Item.BARREL, Furnish.Item.BED, Furnish.Item.BED, Furnish.Item.CHEST});
         }
         return build(plan, random);

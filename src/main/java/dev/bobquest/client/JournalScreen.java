@@ -14,6 +14,8 @@ import dev.bobquest.journal.PinColor;
 import dev.bobquest.journal.TravelPoint;
 import dev.bobquest.journal.Waystones;
 import dev.bobquest.network.JournalActionPayload;
+import dev.bobquest.network.BountyActionPayload;
+import dev.bobquest.network.BountyStatePayload;
 import dev.bobquest.network.CastleStatePayload;
 import dev.bobquest.network.JournalEditPayload;
 import dev.bobquest.network.JournalPagesPayload;
@@ -27,13 +29,15 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * The journal (J). Tabs: Places (what you've discovered), Towns (every claimed town), Castle (its wings and goals), Travel
+ * The journal (J). Tabs: Places (what you've discovered), Towns (every claimed town), Castle (its wings and goals), Jobs (from
+ * bounty boards, with a button to give one up), Travel
  * (the travel points you know), Pins (spots you marked yourself) and Notes. Each row shows how far away it is and which way. Opened at a
  * waystone or a level 3 charter, the Travel tab has a Go button per point, and the owner of the
  * waystone can rename it. Rebuilds itself whenever the server sends a new journal, except while a
@@ -41,7 +45,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public class JournalScreen extends BobquestScreen {
     public enum Tab {
-        PLACES, TOWNS, CASTLE, TRAVEL, PINS, NOTES
+        PLACES, TOWNS, CASTLE, JOBS, TRAVEL, PINS, NOTES
     }
 
     private static final int ROW = 16;
@@ -81,6 +85,8 @@ public class JournalScreen extends BobquestScreen {
         }
     }
 
+    /** The job whose give up button was pressed once; a second press does it. */
+    private String givingUp = "";
     private JournalStatePayload state;
     private JournalPagesPayload pages;
     private Edit edit;
@@ -146,6 +152,13 @@ public class JournalScreen extends BobquestScreen {
         }
     }
 
+    /** The player's jobs changed while the journal is open. */
+    void jobsChanged() {
+        if (tab == Tab.JOBS && edit == null) {
+            rebuildWidgets();
+        }
+    }
+
     private void keep() {
         if (renameBox != null) {
             keptRename = renameBox.getValue();
@@ -174,6 +187,7 @@ public class JournalScreen extends BobquestScreen {
                         saveEdit();
                         tab = t;
                         scroll = 0;
+                        givingUp = "";
                         rebuildWidgets();
                     })
                     .bounds(left + i * (tabWidth + 4), top - 24, tabWidth, 18).build());
@@ -195,6 +209,10 @@ public class JournalScreen extends BobquestScreen {
         }
         if (tab == Tab.NOTES) {
             notes(y);
+            return;
+        }
+        if (tab == Tab.JOBS) {
+            jobs(y);
             return;
         }
         List<Row> rows = rows();
@@ -430,6 +448,36 @@ public class JournalScreen extends BobquestScreen {
         }
         addRenderableWidget(Button.builder(Component.translatable("bobquest.screen.journal.new_note"), b -> open(new Edit(true, 0, "", PinColor.YELLOW)))
                 .bounds(left + panelWidth - 76, top + panelHeight - 22, 70, 16).build()).active = notes.size() < PagesData.MAX_NOTES;
+    }
+
+    /** The Jobs tab. There are never more than fit. */
+    private void jobs(int y) {
+        List<BountyStatePayload.Active> jobs = BountyStatePayload.latest.active();
+        if (jobs.isEmpty()) {
+            for (FormattedCharSequence line : font.split(Component.translatable("bobquest.screen.journal.empty.jobs"), panelWidth - 12)) {
+                texts.add(new Text(left + 6, y + 4, line, DIM_TEXT));
+                y += 10;
+            }
+            return;
+        }
+        for (BountyStatePayload.Active active : jobs) {
+            String id = active.job().id();
+            texts.add(new Text(left + 6, y, active.job().title(), SkillsScreen.WHITE));
+            texts.add(new Text(left + 6, y + 11, active.done() ? Component.translatable("bobquest.screen.bounty.ready")
+                    : BountyScreen.progress(active), active.done() ? BountyScreen.GREEN : SkillsScreen.GRAY));
+            boolean sure = givingUp.equals(id);
+            addRenderableWidget(Button.builder(Component.translatable(sure ? "bobquest.screen.journal.sure" : "bobquest.screen.journal.give_up"), b -> {
+                        if (sure) {
+                            PacketDistributor.sendToServer(new BountyActionPayload(BountyActionPayload.Action.ABANDON, BlockPos.ZERO, id));
+                        }
+                        givingUp = sure ? "" : id;
+                        rebuildWidgets();
+                    })
+                    .bounds(left + panelWidth - 66, y + 1, 60, 16)
+                    .tooltip(Tooltip.create(Component.translatable("bobquest.screen.journal.give_up_tip")))
+                    .build());
+            y += 28;
+        }
     }
 
     /** Leaving the screen any way, also by dying, keeps what was typed. */
