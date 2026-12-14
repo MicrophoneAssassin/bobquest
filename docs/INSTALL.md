@@ -6,7 +6,7 @@ Version 0.1.0 doesn't need the magic mods. Already have it? Go to [Updating from
 
 ## The easy way: the modpack
 
-The modpack sets up NeoForge, Bobquest, the magic mods, all the exploration mods on this page, the mob mods, Modern Minecarts, the horse, cart, ship, furniture and cosmetic armor mods and JourneyMap for you. Packs from 0.1.4 on also have the new landscapes, food, trinkets, wildlife and hired companions, and packs after 0.1.5 have the handy mods. The 0.1.1 pack came before Dungeons and Taverns and Towns and Towers were added; they're in every pack after it. Modern Minecarts, the mob mods and the horse, cart, ship, furniture and cosmetic armor mods are in packs from 0.1.3 on.
+The modpack sets up NeoForge, Bobquest, the magic mods, all the exploration mods on this page, the mob mods, Modern Minecarts, the horse, cart, ship, furniture and cosmetic armor mods and JourneyMap for you. Packs from 0.1.4 on also have the new landscapes, food, trinkets, wildlife and hired companions, and packs from 0.1.6 on have the handy mods and Easy NPC: Core. The 0.1.1 pack came before Dungeons and Taverns and Towns and Towers were added; they're in every pack after it. Modern Minecarts, the mob mods and the horse, cart, ship, furniture and cosmetic armor mods are in packs from 0.1.3 on.
 
 1. Install the [Modrinth App](https://modrinth.com/app) or [Prism Launcher](https://prismlauncher.org/), and sign in with your Minecraft account.
 2. Download `Bobquest-<version>.mrpack` from the [newest release](https://github.com/MicrophoneAssassin/bobquest/releases), under **Assets**. Don't unzip it.
@@ -102,7 +102,7 @@ Versions for other Minecraft releases won't work, so use the links below: they g
 | [Cosmetic Armor Reworked Forked 0.0.4](https://modrinth.com/mod/cosmetic-armor-reworked-forked/version/U6kExSSz) | `cosmeticarmorreworkedforked-neoforge-1.21.1-0.0.4.jar` | A second set of armor slots, only for looks |
 | [Architectury API 13.0.12](https://modrinth.com/mod/architectury-api/version/xGfBrBzj) | `architectury-13.0.12-neoforge.jar` | Nothing by itself; Cosmetic Armor Reworked Forked needs it |
 
-**Optional: handy mods** (packs after 0.1.5 include these, but nobody has played with them yet)
+**Optional: handy mods** (packs from 0.1.6 on include these, but nobody has played with them yet)
 
 | Download | File | Adds |
 |---|---|---|
@@ -140,7 +140,7 @@ Versions for other Minecraft releases won't work, so use the links below: they g
 | Terralith, Lithostitched and Bounded Not Free | Optional | No | Optional |
 | Farmer's Delight, Brewin' And Chewin' and Artifacts | Optional | If the server has them | Optional |
 | AstikorCarts Redux, Horseman, Callable Horses, Small Ships, Another Furniture, Cosmetic Armor and Architectury API | Optional | If the server has them | Optional |
-| Jade, Comforts, Corpse, Enchantment Descriptions, Prickle, Bookshelf, Sophisticated Backpacks and Sophisticated Core | Optional | If the server has them | Optional |
+| Easy NPC: Core, Jade, Comforts, Corpse, Enchantment Descriptions, Prickle, Bookshelf, Sophisticated Backpacks and Sophisticated Core | Optional | If the server has them | Optional |
 | Inventory Profiles Next, libIPN and Kotlin for Forge | Optional | Optional | No |
 | JourneyMap | Optional | Optional | No |
 | squaremap | No | No | Optional |
@@ -204,6 +204,13 @@ On a Mac the folder is `~/Library/Application Support/minecraft`, and on Linux i
 1. Back up your world.
 2. Delete the old Bobquest jar from `mods` and put the new one in. Two versions at once will stop the game from starting.
 3. Do the same on the server and for every player.
+
+### Updating from 0.1.5
+
+Version 0.1.6 needs no new mods, and worlds carry over. Replace the Bobquest jar on the server and for every player, or import the new modpack.
+
+- For the innkeeper, add Easy NPC: Core. Towns that are already level 2 or higher get one too.
+- The 0.1.6 modpack adds Easy NPC: Core and the [handy mods](#downloads). On a server, add the ones marked "If the server has it" or "If the server has them" [above](#who-needs-what), and the three Sophisticated settings files, before anyone joins with the new pack.
 
 ### Updating from 0.1.4
 

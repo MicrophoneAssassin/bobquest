@@ -13,12 +13,20 @@ Right-click the charter for the town screen. Each level is a project: deliver it
 | Level | Border | Project | Unlocks |
 |---|---|---|---|
 | 1 | 48 blocks | The charter | Protection, name, nicknames |
-| 2 | 64 | 64 logs, 64 cobblestone, 16 torches, 2 silver | Town chest, faster crops |
+| 2 | 64 | 64 logs, 64 cobblestone, 16 torches, 2 silver | Town chest, faster crops, an [innkeeper](#the-innkeeper) |
 | 3 | 80 | 24 iron ingots, 32 bread, 64 stone bricks, 6 silver | Two iron golems (a lost one comes back within 30 seconds), slow healing inside, the charter becomes a travel point (see [Journal and travel](exploring.md#journal-and-travel)) |
 | 4 | 96 | 8 ender pearls, 16 gold ingots, 16 lanterns, 1 gold 6 silver | Wider border |
 | 5 | 128 | 8 diamonds, 16 emeralds, 32 hay bales, 3 gold | Two more golems as guards, Hero of the Village (better prices) inside |
 
 The founder can give any player a nickname on the charter screen. While that player is inside the town, the nickname replaces their name over their head and in chat, and shows next to it in the tab list.
+
+## The innkeeper
+
+With [Easy NPC: Core](https://modrinth.com/mod/easy-npc-core) installed (it's in the modpack), an innkeeper moves into a claimed town once it reaches level 2. They stand by the bounty board nearest the charter, or by the charter if the town has no board; put up a board and they move to it.
+
+Right-click the innkeeper and ask about places nearby. They name the nearest place you haven't discovered, within about 1,000 blocks, and say how far it is and in which direction. Each player gets their own answer. If there's nothing new, ask again the next day.
+
+Nothing can hurt the innkeeper. They leave if the charter is broken.
 
 ## Sorting chests
 

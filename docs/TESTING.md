@@ -1,6 +1,6 @@
 # Testing checklist
 
-For version 0.1.5 (`bobquest-0.1.5.jar`). Nothing here has been seen in-game yet unless it's ticked or says so. The automated tests cover the rules; what's needed from you is how things look and feel.
+For version 0.1.6 (`bobquest-0.1.6.jar`). Nothing here has been seen in-game yet unless it's ticked or says so. The automated tests cover the rules; what's needed from you is how things look and feel.
 
 **This list is for at least two people playing together.** **A** is whoever hosts, **B** is everyone else. Where a line names A or B, do it that way round, then swap if you like. Where it doesn't, do it side by side and tick it once it's right for everyone.
 
@@ -8,11 +8,12 @@ When something is off, note what you did, what happened and what you expected. A
 
 **Short on time?** These matter most:
 
-1. The whole 0.1.5 modpack starts (sections 9 to 14). Please do this first: nobody has started all of it together.
+1. The whole 0.1.6 modpack starts (sections 9 to 15). Please do this first: nobody has started all of it together.
 2. The new landscapes, in two or three new worlds (section 13).
 3. Wildlife and hired companions (section 14).
-4. From 0.1.5: bounty boards and places that refill.
-5. From 0.1.3: regions and danger (end of section 5), also on JourneyMap, pins and notes (section 6) and milestones (sections 5, 6 and 8).
+4. From 0.1.6: the innkeeper in a level 2 town, and the handy mods (section 15).
+5. From 0.1.5: bounty boards and places that refill.
+6. From 0.1.3: regions and danger (end of section 5), also on JourneyMap, pins and notes (section 6) and milestones (sections 5, 6 and 8).
 
 After those, gear, towns, artifacts, wands and staffs from earlier versions are still waiting.
 
@@ -23,7 +24,7 @@ Play on a [server](INSTALL.md#running-a-server), or, on the same home network, A
 - [ ] Everyone is in the same world at the same time, and everyone can use `/bobquest kit iron`
 - [ ] Everyone and the server have the same Bobquest jar and the five magic mods ([install guide](INSTALL.md))
 - [ ] Old worlds are backed up
-- [ ] With the modpack: import `Bobquest-0.1.5.mrpack` as its own instance
+- [ ] With the modpack: import `Bobquest-0.1.6.mrpack` as its own instance
 - [ ] Make a **new** world with **Allow Commands** on: new places only show up in new land, and the castle and tavern are built when a world is made
 - [X] Play in survival: skills earn no XP in creative
 
