@@ -1,51 +1,40 @@
 # Testing checklist
 
-For version 0.1.6 (`bobquest-0.1.6.jar`). Nothing here has been seen in-game yet unless it's ticked or says so. The automated tests cover the rules; what's needed from you is how things look and feel.
+For version 0.1.6 (`bobquest-0.1.6.jar`). Nothing here has been seen in-game yet unless it says so. The automated tests cover the rules; what's needed from you is how things look and feel.
 
-**This list is for at least two people playing together.** **A** is whoever hosts, **B** is everyone else. Where a line names A or B, do it that way round, then swap if you like. Where it doesn't, do it side by side and tick it once it's right for everyone.
+**This list is for at least two people playing together.** **A** is whoever hosts, **B** is everyone else. Where a line names A or B, do it that way round, then swap if you like. Where it doesn't, do it side by side; it's done once it's right for everyone.
 
 When something is off, note what you did, what happened and what you expected. A screenshot helps with anything about looks. If the game crashes, keep the newest file in `.minecraft/crash-reports`.
 
-**Short on time?** These matter most:
-
-1. The whole 0.1.6 modpack starts (sections 9 to 15). Please do this first: nobody has started all of it together.
-2. The new landscapes, in two or three new worlds (section 13).
-3. Wildlife and hired companions (section 14).
-4. From 0.1.6: the innkeeper in a level 2 town, and the handy mods (section 15).
-5. From 0.1.5: bounty boards and places that refill.
-6. From 0.1.3: regions and danger (end of section 5), also on JourneyMap, pins and notes (section 6) and milestones (sections 5, 6 and 8).
-
-After those, gear, towns, artifacts, wands and staffs from earlier versions are still waiting.
+**Start with section 1.** Everything after it is optional: look at a section when you happen to be playing with that part of the game. Finished checks are deleted, so the list gets shorter; git keeps the old ones.
 
 ## Before you start
 
 Play on a [server](INSTALL.md#running-a-server), or, on the same home network, A opens a world and picks **Open to LAN** with **Allow Commands: ON**. On a server, type `op <name>` in its console for every tester, so everyone can use the commands below. The handiest ones are on one page: [testing commands](TESTING-COMMANDS.md).
 
-- [ ] Everyone is in the same world at the same time, and everyone can use `/bobquest kit iron`
-- [ ] Everyone and the server have the same Bobquest jar and the five magic mods ([install guide](INSTALL.md))
-- [ ] Old worlds are backed up
-- [ ] With the modpack: import `Bobquest-0.1.6.mrpack` as its own instance
-- [ ] Make a **new** world with **Allow Commands** on: new places only show up in new land, and the castle and tavern are built when a world is made
-- [X] Play in survival: skills earn no XP in creative
+- Everyone is in the same world at the same time, and everyone can use `/bobquest kit iron`
+- Everyone and the server have the same Bobquest jar and the five magic mods ([install guide](INSTALL.md))
+- Old worlds are backed up
+- With the modpack: import `Bobquest-0.1.6.mrpack` as its own instance
+- Make a **new** world with **Allow Commands** on: new places only show up in new land, and the castle and tavern are built when a world is made
+- Play in survival: skills earn no XP in creative
 
 Handy commands, where `@a` means everyone online: `/bobquest kit test @a` (nearly everything at once: iron gear, spellbook, and named shulker boxes of uniques, magic, town things and coins, meals and crafting supplies; start with an empty inventory), `/bobquest kit artifacts` (all six, for one person only, since the castle needs each once; carrying one stops fast travel), `/bobquest kit iron @a` (gear for everyone), `/bobquest skill set @a all 50`, `/bobquest perk grant @a all`, `/bobquest coins @a 500`, `/bobquest castle tp @a`, `/bobquest xprate 10` (put it back with `/bobquest xprate 1`). `/bobquest spawn all` builds one of each of our places near you (camp with its guards, hamlet, homestead, watchtower, shrine) and gives links to them; `/bobquest spawn <structure>` builds one, also from other mods. It builds over whatever stands there, so use a test world. To bring everyone to you, use `/tp @a @s`. To judge how places sit on the land, use generated ones: `/locate structure` gives coordinates you can click to teleport.
 
-## 1. Quick check (10 minutes, everyone)
+## 1. Test these first
 
-The ticks are from one player. Everyone checks these on their own screen, B most of all: joining someone else's world is where things go wrong.
+These would spoil a play session if they went wrong. Use the whole modpack, in a new world.
 
-- [ ] B joins A's world without an error, and gets a wand and spellbook too
-- [ ] The starter chest holds two Summon Gems, one each for two players
-- [X] The game starts and the world loads
-- [X] You start in the tavern with a Fire Wand in your pack and a spellbook already worn
-- [X] The chat message about magic names the right keys
-- [X] K, O and J each open their screen, and the text is easy to read
-- [X] The skills screen fits all 14 skills, also at a large GUI Scale
-- [X] Hold R to pick Firebolt, then cast it with V, and by right-clicking with the wand
-- [X] Press Z while looking at a block: a bell, and a diamond with the block's name
-- [X] Log out and back in: no second wand or spellbook
-- [ ] The name and danger of the region you're in show above the hotbar for about 5 seconds once the loading screen is gone (fixed in 0.1.4; in 0.1.3 it ran out behind the loading screen)
-- [N/A] A world from 0.1.2 opens, with its skills, towns, waystones and castle as they were
+- [ ] **Joining:** B joins A's world without an error, and gets a wand and spellbook too
+- [ ] **Lag:** no heavy lag on reaching a new place. Seen once, at a homestead right after `/bobquest spawn all` in a new world; gone after rejoining, cause unknown (the server kept up, so look at the client). If it's back, before quitting: a screenshot with F3 open (FPS, memory, `ms ticks`), and whether a map was in hand
+- [ ] **Castle map:** in a brand-new world, hold the Old Castle Map right after joining: the game stays smooth, and the map fills in as the land loads
+- [ ] **Dying:** die inside a claimed town and outside one: a corpse holds your inventory (Curios and Cosmetic Armor items follow their own mod's rules), and you keep your skills and perks
+- [ ] **Guarded places:** kill a bandit camp's leader together (`/locate structure bobquest:bandit_camp`): the stash opens, each of you gets your own loot, also with both looking in it at once, and both journals mark the place cleared
+- [ ] **Towns:** claim a village with a Town Charter, then both deliver to the same project with the screen open at the same time: the count is right for both
+- [ ] **Town protection:** mobs don't spawn or break things inside the border
+- [ ] **Castle:** both deliver to the same stage, and both open the vault at once: nothing is lost or doubled
+- [ ] **Artifacts:** `/bobquest castle artifact bandit_kings_crown next`, then kill a bandit camp's leader: they drop the crown. Carry it home (waystones refuse you, but not your partner) and use it on its pedestal: the statue rises and everyone is told
+- [ ] **A long session:** no lag or disconnects over an evening. After a restart, skills, towns, the castle and journals are as you left them
 
 ## 2. Pings (Z)
 
@@ -57,21 +46,11 @@ One pings, the others look; then swap:
 - [ ] A hostile mob shows in red with a lower bell, and the marker follows it
 - [ ] The marker goes away when the mob dies, and otherwise after 10 seconds
 - [ ] Dropped items show their name and how many
-- [X] You can ping through a window
-- [X] Pinging the sky says there's nothing to ping
-- [X] Holding Z down pings only once
-
-Seeing each other's:
-
-- [X] You see each other's pings in the pinger's role color, with their name and the right distance
-- [X] A ping behind you shows as a diamond at the end of the compass, and you can turn to find it
-- [X] The bell isn't annoying after a while
 
 ## 3. Magic
 
 Tried on 2026-12-13: magic works great. Wands and the changes to staffs, below, are newer.
 
-- [x] Firebolt, Icicle and Heal all work
 - [ ] For both of you, damage spells raise Sorcery, and healing raises Mending
 - [ ] Both skills level at about the speed of the others
 - [ ] Spells raise no Blades, Axes or Archery, even with a sword in hand
@@ -79,15 +58,11 @@ Tried on 2026-12-13: magic works great. Wands and the changes to staffs, below, 
 
 On each other (be in the same party):
 
-- [X] Your attack spells don't hurt or push party members
 - [ ] Your healing circles heal them, and raise your Mending
 - [ ] A summons a creature: it leaves B alone, also after B hits it by accident
 
 Wands and staffs (`/bobquest kit wands @a`, and `/give @s irons_spellbooks:graybeard_staff`):
 
-- [X] Wands look good in the hand and in the inventory, and the tooltips are clear
-- [X] Each wand casts the spells of its element on right-click, and says so when another kind is picked
-- [X] Spells you hold or charge work from a wand too (Fire Breath, Fireball)
 - [ ] Wands and staffs wear by one per spell, with right-click and with V
 - [ ] Book, then wand, then staff: does each step feel worth it? Are staffs too strong?
 - [ ] Crafting a wand, and a staff from it, works. Is the staff too cheap or too dear?
@@ -113,8 +88,6 @@ Take six each, then swap. One uses the item while the other watches: it has to l
 ## 5. Guarded places and dungeons
 
 - [ ] `/locate structure bobquest:bandit_camp`: the camp sits well on the ground, and the fight is fair for two. Does it get too easy together?
-- [ ] Killing the leader opens the stash, and both journals mark the place cleared, also for whoever didn't land the last hit
-- [ ] Each player gets their own loot from the stash, also with both of you looking in it at once. B can come back later for what they left
 - [ ] Clear a bandit camp, leave something in your stash, then walk 30 blocks or more away and use `/bobquest refill` (operators; without it, seven in-game days). Coming back, the leader and guards are there again and the stash is sealed. After killing the leader you find what you left plus new loot
 - [ ] It doesn't refill while one of you is still inside, and nobody sees the guards pop into view
 - [ ] The same in a YUNG's dungeon: opened main chests have new loot, and broken spawners are back
@@ -137,13 +110,11 @@ Regions and danger (new in 0.1.3):
 
 ## 6. Towns, journal and travel
 
-- [ ] A claims a village with a Town Charter: the name shows for both of you as you walk in and out
+- [ ] The town's name shows for both of you as you walk in and out
+- [ ] `/bobquest townupgrade` works up to level 5
 - [ ] A gives B a nickname on the charter screen: it shows over B's head, in chat and in the tab list while B is in town
 - [ ] B can't rename the town or break its charter (only testable on a server: `deop <name>` B first, and `op` them again after)
-- [ ] Both deliver to the same project, with the screen open at the same time: the count is right for both. Or use `/bobquest townupgrade`, up to level 5
 - [ ] The first town to reach level 3, and later level 5, is announced as a milestone
-- [ ] Mobs don't spawn or break things inside the border
-- [x] Set a waystone, name it, and travel between it and the tavern (waystones and the journal work, 2026-12-13)
 - [ ] A finds a waystone B has never been to: B can travel there too while you're in the same party, and can't rename it or take it down (the same: only without operator rights)
 - [ ] A level 3 town works as a travel point for both of you
 - [ ] With Easy NPC: Core, an innkeeper moves into a level 2 town and stands by a bounty board in it, or else by the charter
@@ -168,18 +139,14 @@ Regions and danger (new in 0.1.3):
 
 ## 7. The castle
 
-- [ ] In a brand-new world, hold the Old Castle Map right after joining: the game stays smooth, and the map fills in as the land loads
 - [ ] The Old Castle Map leads you to it. Once one of you finds it, the Castle tab shows it for both
-- [x] `/bobquest castle advance` a stage at a time: look at each wing as it's rebuilt (the wings look great, 2026-12-13)
-- [ ] The steward's table is clear about what's needed, and both of you can deliver to the same stage
-- [ ] Both open the vault at once: nothing is lost or doubled
+- [ ] The steward's table is clear about what's needed
 - [ ] The master's anvil, the vault and the Chapel's altars work
 - [ ] Changing furniture looks right
 - [ ] Artifacts: an older world gets six pedestals in front of the Great Hall, and using one shows its riddle
 - [ ] `/give @s bobquest:drowned_bell`, then use it on its pedestal (the one with green prismarine set into it): the statue rises and everyone is told
-- [ ] `/bobquest castle artifact bandit_kings_crown next`, then kill a bandit camp's leader (`/locate structure bobquest:bandit_camp`): they drop the crown, and it glows on the ground
-- [ ] Carry it home: waystones refuse you, but not your partner. Hand it over, and it's the other way round. Drop it, then use its pedestal: it says where it lies
-- [ ] The same with `gravekeepers_lantern` and a main chest in a YUNG's dungeon
+- [ ] Hand a carried artifact over: waystones now refuse your partner, but not you. Drop it, then use its pedestal: it says where it lies
+- [ ] `/bobquest castle artifact gravekeepers_lantern next` and a main chest in a YUNG's dungeon
 - [ ] The same with `drowned_bell` (a chest in an ocean ruin, or an elder guardian), `wayfarers_boot` (a chest in a tower 1000+ blocks from spawn), `cinder_heart` (a chest in a nether fortress) and `hollow_star` (a chest in an end city)
 - [ ] With the boot's statue up everyone is faster on paths, also while jumping, and stepping on and off them doesn't make the view jump too much
 - [ ] With the lantern's statue up, die with a blessing: you still have it. With the crown's, mobs drop more coins
@@ -197,15 +164,13 @@ Regions and danger (new in 0.1.3):
 - [ ] Names show through walls in role colors
 - [ ] Milestones turn up for 10 places discovered between all of you, and for 5 places cleared with at least two of you there. Are there too many, or too few?
 - [ ] A world that was played before milestones existed doesn't announce what you had already done
-- [ ] No lag or disconnects over a longer session
 
-Sections 9 to 14 need their mods on the server and for every player; the [install guide](INSTALL.md#who-needs-what) says which. Where a line says "the game starts", that means for everyone, and B can join.
+Sections 9 to 14 need their mods on the server and for every player; the [install guide](INSTALL.md#who-needs-what) says which. The whole modpack started for one player on 2026-12-14.
 
 ## 9. Extra: more places
 
 Only with Dungeons and Taverns, Towns and Towers and the two mods it needs (modpacks from 0.1.2 on include them), in a separate new world:
 
-- [ ] The game starts with all of them in
 - [ ] Their places show a proper name when you find them, for each of you the first time
 - [ ] Their villages can be claimed with a charter
 - [ ] Their chests hold coins
@@ -214,7 +179,6 @@ Only with Dungeons and Taverns, Towns and Towers and the two mods it needs (modp
 
 Only with Modern Minecarts (modpacks from 0.1.3 on include it):
 
-- [ ] The game starts with it in
 - [ ] Sneak and right-click minecarts with a chain to link them, and ride in one each
 - [ ] A furnace minecart pulls the others, also round corners and with two players riding
 - [ ] Copper rails are faster than powered rails
@@ -223,7 +187,6 @@ Only with Modern Minecarts (modpacks from 0.1.3 on include it):
 
 Only with Friends&Foes, Variants&Ventures, Creeper Overhaul and the two mods they need (modpacks from 0.1.3 on include them), in a separate new world:
 
-- [ ] The game starts with all of them in
 - [ ] Creepers, zombies and skeletons look right for their biome, and fights don't feel harder than before
 - [ ] The new hostile mobs give combat XP, also to a party member nearby, and drop coins
 - [ ] The new creepers don't spawn in a claimed town, and their explosions don't damage it
@@ -234,7 +197,6 @@ Only with Friends&Foes, Variants&Ventures, Creeper Overhaul and the two mods the
 
 Only with AstikorCarts Redux, Horseman, Callable Horses, Small Ships, Another Furniture and Cosmetic Armor Reworked Forked (modpacks from 0.1.3 on include them):
 
-- [ ] The game starts with all of them in
 - [ ] After joining a world, K, O, V, R and Z still do only what Bobquest and the magic mods use them for
 - [ ] U makes the horse you're on yours, H calls it from far away, and Y shows its stats. With a horse each, you each call only your own
 - [ ] Horseman's copper horn also calls a horse. Do we want both ways?
@@ -248,14 +210,11 @@ Only with AstikorCarts Redux, Horseman, Callable Horses, Small Ships, Another Fu
 
 Only with Terralith, Bounded Not Free, Farmer's Delight, Brewin' And Chewin' and Artifacts (modpacks from 0.1.4 on include them), in separate new worlds, two or three of them:
 
-- [ ] The game starts with all of them in
 - [ ] `/worldlayout validate` has nothing to report, and `/worldlayout compat` lists Lithostitched
 - [ ] B can join, and walking in different directions at once doesn't cause much lag
 - [ ] The starter tavern stands well on the new land, and the land around it is good to build on
 - [ ] Harsh biomes stay out: none of the dark or frozen ones within about 1000 blocks of the middle, no volcanoes or Yellowstone within 2000. Where one was held back there's taiga instead; does that look natural?
 - [ ] JourneyMap's danger colors fit the land: volcanic peaks and Yellowstone are 3, a volcanic crater 4
-- [x] Homesteads, hamlets and bandit camps turn up in the new biomes and stand well on the ground (built with `/bobquest spawn all`; steep land, but fine, 2026-12-14)
-- [ ] No heavy lag on reaching a new place. Seen once, at a homestead right after `/bobquest spawn all` in a new world; gone after rejoining, cause unknown (the server kept up, so look at the client). If it's back, before quitting: a screenshot with F3 open (FPS, memory, `ms ticks`), and whether a map was in hand
 - [ ] Terralith's places show their names; mage towers and the Frozen Spire have a leader and a stash, and aren't too hard with the mobs they bring themselves
 - [ ] The starter chest and tavern chests hold new food and drinks
 - [ ] Farmer's Delight has a cooking pot too. Is having two confusing?
@@ -265,7 +224,6 @@ Only with Terralith, Bounded Not Free, Farmer's Delight, Brewin' And Chewin' and
 
 Only with Naturalist, Critters and Companions and Modern Companions (modpacks from 0.1.4 on include them), in a new world:
 
-- [ ] The game starts with all of them in
 - [ ] Wild animals turn up in their own biomes, not too many of them, and there are still enough farm animals (Naturalist takes cows, sheep, pigs and chickens out of savannas, and pigs out of forests)
 - [ ] None of Modern Companions' houses in the world, and none of its coins or credit cards in chests
 - [ ] The starter chest holds two Summon Gems. Take one each: using it and feeding the companion what it asks for hires it
@@ -279,11 +237,10 @@ Only with Naturalist, Critters and Companions and Modern Companions (modpacks fr
 
 Only with Jade, Comforts, Corpse, Enchantment Descriptions, Inventory Profiles Next and Sophisticated Backpacks (plus their dependencies):
 
-- [ ] The game starts with all of them in, and B can join
 - [ ] **Keys:** K, O, J, Z, R, V, U and X still work as before; `;` opens Corpse's Death History, `B` opens a worn backpack, `C` uses its deposit or restock upgrade on a chest, and `'` adds a JourneyMap waypoint
 - [ ] **Jade:** looking at blocks, chests and mobs shows the Jade tooltip; numpad keys (`KP_0`–`KP_5`) and `Shift` work without clashing
 - [ ] **Comforts:** sleep in a sleeping bag away from home and die or use a waystone: your bed respawn doesn't move; hang and use a hammock during the day
-- [ ] **Corpse:** die inside a claimed town and outside one: a corpse spawns holding your inventory (note Curios/Cosmetic Armor items follow their own mod rules), skills/perks/attachments stay intact with no extra penalty, and non-player explosions in town don't destroy it
+- [ ] **Corpse:** explosions that aren't a player's don't destroy a corpse in a town
 - [ ] **Enchantment Descriptions:** hover over an enchanted item or book to read its description
 - [ ] **Inventory Profiles Next:** sorting (`R` in a chest or the inventory) works, and holding `R` in the game only picks spells. No purple arrows on the slots, and its buttons in a chest don't overlap our Sort button (which is hidden when this mod is installed)
 - [ ] **Sophisticated Backpacks:** wear and place a backpack; in a claimed town, creepers don't blow up placed backpacks. No monsters wear backpacks, none turn up in chests, the mob catcher upgrades can't be crafted, and an artifact can't be put in a backpack
