@@ -111,7 +111,12 @@ Nothing else waits for these.
 
 **Our own code, when someone feels like it**
 
-- [ ] Accessory slots (*Top Gear*) and a hat slot (*Macaroni Time*): rings, charms, belts and hats of our own, worn on the Curios screen that's already there
+- [ ] Accessory slots (*Top Gear*), worn on the Curios screen that's already there (picked 2026-12-14; see the [ideas page](IDEAS.md#single-features)). No hats: the Artifacts mod has them. Suggested order:
+  - [ ] Worn lantern, which also sets up our first slot
+  - [ ] Flask
+  - [ ] Relic with a button (overlaps with Shouts below, so build them as one)
+  - [ ] Guild badge (leave room for full guilds later)
+  - [ ] Pocket companion
 
 **Our own code, after the danger levels**
 

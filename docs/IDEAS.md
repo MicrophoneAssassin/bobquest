@@ -79,7 +79,12 @@ The original brainstorm list. "Fits with" is an expansion above that could inclu
 | Skill books and trainers | Books in dungeons grant a level; NPC trainers sell levels up to a cap | Easy | Lads on the Town |
 | Legendary resets | Reset a maxed skill for a permanent bonus or cosmetic | Easy | Macaroni Time |
 | Regions with danger levels | Named regions that get more dangerous further from spawn, shown on the map. Built | Easy | |
-| Accessory and hat slots | Rings, charms, belts and hats of our own, worn on the Curios screen | Easy to medium | Top Gear, Macaroni Time |
+| Accessory slots | Our own things to wear on the Curios screen: the five below. Iron's Spells already has rings and amulets, and the Artifacts mod has hats, gloves, shoes and belts | Easy to medium | Top Gear |
+| Worn lantern | Lights your way with both hands free. Better ones do more: a soul lantern keeps weak mobs back, another glows near hidden chests | Medium (the light has to move with you) | Top Gear |
+| Guild badge | Join hunters, miners, scholars or merchants and wear their badge, which ranks up as you do bounty jobs. A first step to guilds and factions | Medium | Re-questing Bobs |
+| Flask | Holds one of your own potions for several sips, and refills at a tavern or cooking pot | Easy to medium | Top Gear |
+| Relic with a button | One active power on a key with a long cooldown: a dash, a shout that knocks mobs back, a quick heal | Medium | Top Gear, Might and Magic |
+| Pocket companion | A tiny creature on your shoulder: a moth that glows, a magpie that picks up coins, a mole that finds ore | Medium to hard (models and animation) | Macaroni Time |
 | Journal pins and notes | Two more journal tabs: your own map pins, and notes. Built | Easy | |
 | Learning by breaking down items | Take apart enchanted gear to learn its enchantment | Easy to medium | Top Gear |
 | Artifacts for everyone | Six artifacts the whole server searches for and brings to the castle, each raising a statue that helps everyone. All six are built | Medium | Top Gear |
