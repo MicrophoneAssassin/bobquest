@@ -113,6 +113,9 @@ Take six each, then swap. One uses the item while the other watches: it has to l
 - [ ] `/locate structure bobquest:bandit_camp`: the camp sits well on the ground, and the fight is fair for two. Does it get too easy together?
 - [ ] Killing the leader opens the stash, and both journals mark the place cleared, also for whoever didn't land the last hit
 - [ ] Each player gets their own loot from the stash, also with both of you looking in it at once. B can come back later for what they left
+- [ ] Clear a bandit camp, leave something in your stash, then walk 30 blocks or more away and use `/bobquest refill` (operators; without it, seven in-game days). Coming back, the leader and guards are there again and the stash is sealed. After killing the leader you find what you left plus new loot
+- [ ] It doesn't refill while one of you is still inside, and nobody sees the guards pop into view
+- [ ] The same in a YUNG's dungeon: opened main chests have new loot, and broken spawners are back
 - [ ] The first place anyone clears is announced to everyone as a milestone, with a bell. After a restart, clearing another place doesn't announce it again
 - [ ] With Structory: `/locate structure structory:graveyard` has undead guards
 - [ ] With YUNG's: `/locate structure betterdungeons:zombie_dungeon`. Opening a main chest gives both of you a link back to the entrance. A uses it, B stays, and B's link still works after that

@@ -168,6 +168,7 @@
   "bobquest.unique.found": "Hidden in the chest, meant for you: %s",
   "bobquest.command.unique": "Gave %1$s unique item(s) to %2$s player(s)",
   "bobquest.command.unknown_unique": "Unknown unique: %s",
+  "bobquest.command.refill": "Cleared places that refill once nobody is near them: %s",
   "bobquest.command.bonus": "%s now has %s",
   "bobquest.command.no_bonus": "Hold a plain piece of gear that this bonus fits",
   "bobquest.quality.none": "Plain",

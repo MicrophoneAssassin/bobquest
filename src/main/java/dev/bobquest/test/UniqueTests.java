@@ -11,6 +11,7 @@ import dev.bobquest.gear.FoundGear;
 import dev.bobquest.gear.Unique;
 import dev.bobquest.gear.UniqueDrops;
 import dev.bobquest.perk.PerkSupport;
+import dev.bobquest.refill.Tries;
 import dev.bobquest.registry.ModAttachments;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -66,7 +67,7 @@ public class UniqueTests {
         SimpleContainer share = new SimpleContainer(27);
         PerkSupport.forcedRolls = lucky;
         try {
-            UniqueDrops.roll(share, player, List.of(), 0, player.getRandom());
+            share.setItem(UniqueDrops.SLOT, UniqueDrops.roll(player, new Tries(), List.of(), 0, player.getRandom()));
         } finally {
             PerkSupport.forcedRolls = null;
         }

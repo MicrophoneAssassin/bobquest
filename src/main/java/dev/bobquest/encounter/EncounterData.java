@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import dev.bobquest.Bobquest;
 import dev.bobquest.discovery.Place;
+import dev.bobquest.refill.Tries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -25,7 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 
-/** Every guarded place met so far and how it stands, saved with the overworld. A place is set up only once. */
+/** Every guarded place met so far and how it stands, saved with the overworld. */
 public final class EncounterData extends SavedData {
     private static final String NAME = "bobquest_encounters";
     public static final int STASH_SIZE = 27;
@@ -48,7 +49,11 @@ public final class EncounterData extends SavedData {
         BlockPos leaderPos = BlockPos.ZERO;
         String leaderName = "";
         UUID leader;
-        /** Each player's own share of the stash, filled the first time they open it. */
+        /** Game time before which refilling isn't tried again, after there was no room. Not saved. */
+        long retryAt;
+        /** Who has had loot since the guards were last put here, and who found a unique. Call {@code setDirty} after changing it. */
+        final Tries tries = new Tries();
+        /** Each player's own share of the stash. New loot comes in the first time they open it after each clear. */
         private final Map<UUID, SimpleContainer> shares = new HashMap<>();
 
         Site(Place place, ResourceLocation encounter, Status status) {
@@ -75,6 +80,10 @@ public final class EncounterData extends SavedData {
 
         public UUID leader() {
             return leader;
+        }
+
+        public Tries tries() {
+            return tries;
         }
 
         public SimpleContainer share(UUID player) {
@@ -170,7 +179,11 @@ public final class EncounterData extends SavedData {
                 for (int i = 0; i < STASH_SIZE; i++) {
                     container.setItem(i, items.get(i));
                 }
+                if (!c.contains("rolled")) {
+                    site.tries.take(share.getUUID("player")); // Saved before places refilled.
+                }
             }
+            site.tries.load(c);
         }
         data.setDirty(false);
         return data;
@@ -198,6 +211,7 @@ public final class EncounterData extends SavedData {
                 shares.add(share);
             });
             c.put("shares", shares);
+            site.tries.save(c);
             list.add(c);
         }
         tag.put("sites", list);

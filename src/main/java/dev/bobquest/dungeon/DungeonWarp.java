@@ -1,6 +1,7 @@
 package dev.bobquest.dungeon;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +17,7 @@ import dev.bobquest.gear.UniqueDrops;
 import dev.bobquest.history.History;
 import dev.bobquest.journal.Travel;
 import dev.bobquest.party.PartyService;
+import dev.bobquest.refill.Refills;
 import dev.bobquest.region.Regions;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -27,14 +29,17 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -44,7 +49,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * The quick way out of a big dungeon. Where each player walks in is remembered; opening one of the
@@ -58,6 +65,7 @@ public final class DungeonWarp {
     /** A spot just outside is used as the way in if the player stood there this recently, and this close. */
     private static final int OUTSIDE_SPOT_TICKS = 200;
     private static final int OUTSIDE_SPOT_RANGE = 16;
+    private static final int REFILL_CHECK_TICKS = 600;
 
     /**
      * The structures are YUNG's Better Dungeons'; ids not in the registry are skipped. Few of its
@@ -73,6 +81,10 @@ public final class DungeonWarp {
 
     /** The loot tables of a dungeon's chests that count, and the uniques likeliest there. */
     private record Kind(Set<ResourceLocation> chests, List<Unique> uniques) {
+        /** For a chest opened before loot tables were remembered: the first by name, in the catacombs the common one. */
+        ResourceLocation usualLoot() {
+            return chests.stream().min(Comparator.comparing(ResourceLocation::toString)).orElseThrow();
+        }
     }
 
     /** A dungeon in the world. */
@@ -82,8 +94,8 @@ public final class DungeonWarp {
     private record Spot(ResourceKey<Level> dimension, BlockPos pos, long time) {
     }
 
-    /** {@code unopened}: the chest still had its loot table, so nobody had opened it before. */
-    private record Click(Dungeon dungeon, BlockPos chest, boolean unopened, long time) {
+    /** {@code loot}: the loot table the chest still had, or null if somebody had opened it before. */
+    private record Click(Dungeon dungeon, BlockPos chest, ResourceLocation loot, long time) {
     }
 
     /** What's remembered about a player only while they're online. */
@@ -137,6 +149,9 @@ public final class DungeonWarp {
         Memory memory = memory(player);
         BlockPos pos = player.blockPosition();
         Dungeon dungeon = dungeonAt(level, pos);
+        if (dungeon != null && DungeonData.get(player.server).site(dungeon.place) instanceof DungeonData.Site known) {
+            known.restore(level);
+        }
         if (dungeon == null || !level.structureManager().structureHasPieceAt(pos, dungeon.start)) {
             // Between the pieces, or above them, isn't inside yet, but isn't away from the dungeon either.
             if (dungeon == null) {
@@ -194,11 +209,11 @@ public final class DungeonWarp {
         DungeonData.Site site = DungeonData.get(player.server).site(dungeon.place);
         boolean unopened = chest.getLootTable() != null && DUNGEONS.get(dungeon.place.structure()).chests.contains(chest.getLootTable().location());
         if (unopened || site != null && site.isChest(event.getPos())) {
-            memory(player).click = new Click(dungeon, event.getPos().immutable(), unopened, player.level().getGameTime());
+            memory(player).click = new Click(dungeon, event.getPos().immutable(), unopened ? chest.getLootTable().location() : null, player.level().getGameTime());
         }
     }
 
-    /** The chest did open: offer the trip, and give the player their one roll for a unique in this dungeon. */
+    /** The chest did open: offer the trip, and give the player their roll for a unique in this dungeon. */
     @SubscribeEvent
     static void onOpen(PlayerContainerEvent.Open event) {
         Memory memory = MEMORY.get(event.getEntity().getUUID());
@@ -209,19 +224,72 @@ public final class DungeonWarp {
         memory.click = null;
         if (click.time == player.level().getGameTime()) {
             DungeonData.Site site = DungeonData.get(player.server).orCreate(click.dungeon.place);
-            site.addChest(click.chest);
+            boolean full = click.loot != null;
+            DungeonData.Chest fresh = site.fresh(click.chest);
+            if (full) {
+                site.addChest(click.chest, click.loot, player.level().getBlockState(click.chest));
+            } else if (fresh != null && player.level().getBlockEntity(click.chest) instanceof Container chest) {
+                ResourceLocation loot = fresh.loot() != null ? fresh.loot() : DUNGEONS.get(click.dungeon.place.structure()).usualLoot();
+                Refills.addLoot(chest, player, click.chest, ResourceKey.create(Registries.LOOT_TABLE, loot), ItemStack.EMPTY, 0);
+                full = true;
+            }
+            site.filled(click.chest);
             offer(player, click.dungeon);
             if (site.rollUnique(player.getUUID())) {
-                UniqueDrops.rollInDungeon(player, DUNGEONS.get(click.dungeon.place.structure()).uniques,
+                UniqueDrops.rollInDungeon(player, site.tries(), DUNGEONS.get(click.dungeon.place.structure()).uniques,
                         Regions.danger(player.serverLevel(), click.chest), player.getRandom());
             }
             // One search per dungeon for the whole server. It goes to whoever opened the chest.
             if (ArtifactHunt.search(player.serverLevel(), Artifact.GRAVEKEEPERS_LANTERN, click.dungeon.place)) {
                 player.getInventory().placeItemBackInInventory(new ItemStack(Artifact.GRAVEKEEPERS_LANTERN.item()));
             }
-            if (click.unopened) {
+            if (full) {
                 History.clear(player.server, click.dungeon.place, PartyService.credited(player,
                         member -> click.dungeon.start.getBoundingBox().isInside(member.blockPosition())));
+            }
+        }
+    }
+
+    // ---- Refilling ----
+
+    @SubscribeEvent
+    static void onServerTick(ServerTickEvent.Post event) {
+        if (event.getServer().getTickCount() % REFILL_CHECK_TICKS == 0) {
+            refill(event.getServer());
+        }
+    }
+
+    /**
+     * Refills every dungeon that has been cleared for long enough and has nobody in it. The chests get
+     * their new loot when someone opens them; here only broken chests and spawners are put back.
+     */
+    public static void refill(MinecraftServer server) {
+        DungeonData data = DungeonData.get(server);
+        for (Place place : data.places()) {
+            ServerLevel level = server.getLevel(place.dimension());
+            if (level == null || !DUNGEONS.containsKey(place.structure())) {
+                continue;
+            }
+            DungeonData.Site site = data.site(place);
+            if (Refills.due(server, place)) {
+                StructureStart start = Refills.structure(level, place);
+                if (start != null && !Refills.blocked(level, start.getBoundingBox())) {
+                    site.refill();
+                    History.ready(server, place);
+                }
+            }
+            site.restore(level);
+        }
+    }
+
+    /** Remembers a spawner a player breaks in a dungeon, so that it can come back. */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    static void onBreak(BlockEvent.BreakEvent event) {
+        if (event.getLevel() instanceof ServerLevel level && level.getBlockEntity(event.getPos()) instanceof SpawnerBlockEntity spawner) {
+            Dungeon dungeon = dungeonAt(level, event.getPos());
+            if (dungeon != null) {
+                DungeonData.get(level.getServer()).orCreate(dungeon.place)
+                        .addSpawner(event.getPos(), event.getState(), spawner.saveWithoutMetadata(level.registryAccess()));
             }
         }
     }

@@ -21,6 +21,7 @@ import dev.bobquest.history.BobquestEvent;
 import dev.bobquest.history.History;
 import dev.bobquest.journal.Journal;
 import dev.bobquest.party.PartyService;
+import dev.bobquest.refill.Refills;
 import dev.bobquest.region.Regions;
 import dev.bobquest.registry.ModBlocks;
 import dev.bobquest.structure.gen.GeneratedBuildingPiece;
@@ -67,10 +68,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
-import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -85,8 +83,9 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 /**
  * Guarded places. Once a second each player's surroundings are checked for structures an
  * {@link Encounter} guards. The first time one is near and fully loaded, guards, a named leader and a
- * sealed stash are put in spots {@link SpotFinder} finds. That happens once per place and nothing comes
- * back. When the leader dies the stash opens, with a separate share of loot for every player.
+ * sealed stash are put in spots {@link SpotFinder} finds. When the leader dies the stash opens, with a
+ * separate share of loot for every player. Some time later (see {@link Refills}) the guards are back and
+ * the stash is sealed again.
  */
 @EventBusSubscriber(modid = Bobquest.MODID)
 public final class EncounterService {
@@ -100,6 +99,9 @@ public final class EncounterService {
     private static final int LEADER_LEASH = 8;
     /** Players this close to the stash see the place's name when it's cleared, and party members get credit. */
     private static final int CLEARED_RANGE = 64;
+
+    /** How long to wait after a refill found no room. */
+    private static final int RETRY_TICKS = 1200;
 
     private static final String GUARD_TAG = Bobquest.MODID + ":guard";
     private static final ResourceLocation HEALTH_ID = Bobquest.id("encounter_health");
@@ -141,7 +143,9 @@ public final class EncounterService {
                         Place place = new Place(level.dimension(), id, startChunk);
                         Site site = data.site(place);
                         if (site != null) {
-                            refresh(level, site);
+                            if (site.status != Status.CLEARED || !Refills.due(level.getServer(), place) || !refill(level, site)) {
+                                refresh(level, site);
+                            }
                         } else {
                             setUp(level, place, encounter, entry.getKey());
                         }
@@ -196,17 +200,65 @@ public final class EncounterService {
                 .setValue(StashBlock.FACING, facing(placement, site.stash)));
         int danger = dangerAt.applyAsInt(site.stash);
         spawnLeader(level, site, encounter, danger);
+        spawnGuards(level, site, encounter, placement.spots(), danger, encounter.guardCount(danger, random));
+        return site;
+    }
 
+    private static void spawnGuards(ServerLevel level, Site site, Encounter encounter, List<Spot> spots, int danger, int count) {
         List<BlockPos> taken = new ArrayList<>(List.of(site.leaderPos, site.stash));
-        int count = encounter.guardCount(danger, random);
         for (int i = 0; i < count; i++) {
-            Encounter.Fighter guard = encounter.pickGuard(random);
-            BlockPos pos = guardSpot(level, placement.spots(), taken, guard.type());
+            Encounter.Fighter guard = encounter.pickGuard(level.getRandom());
+            BlockPos pos = guardSpot(level, spots, taken, guard.type());
             if (pos != null && spawn(level, guard, pos, danger, GUARD_LEASH, null) != null) {
                 taken.add(pos);
             }
         }
-        return site;
+    }
+
+    /**
+     * Brings a cleared place's leader and missing guards back and seals its stash, which stays where it
+     * is. What players left in their shares stays too. Returns whether it happened; if not, a later check
+     * tries again.
+     */
+    private static boolean refill(ServerLevel level, Site site) {
+        Encounter encounter = Encounters.get(site.encounter);
+        if (encounter == null || level.getGameTime() < site.retryAt || level.getDifficulty() == Difficulty.PEACEFUL) {
+            return false;
+        }
+        StructureStart start = Refills.structure(level, site.place);
+        if (start == null) {
+            return false;
+        }
+        // Not the start's own bounds: those are 12 blocks wider for structures that shape the ground.
+        List<BoundingBox> pieces = start.getPieces().stream().map(StructurePiece::getBoundingBox).toList();
+        BoundingBox bounds = BoundingBox.encapsulatingBoxes(pieces).orElseThrow();
+        if (Refills.blocked(level, bounds) || !loaded(level, pieces) || !level.isLoaded(site.stash)
+                || bounds.intersectingChunks().anyMatch(chunk -> !level.areEntitiesLoaded(chunk.toLong()))) {
+            return false;
+        }
+        List<Spot> spots = new SpotFinder(level, pieces).find(site.stash);
+        BlockPos leaderPos = leaderSpot(level, spots, encounter.leader().type(), site.stash);
+        BlockState stash = level.getBlockState(site.stash);
+        if (leaderPos == null || !stash.is(ModBlocks.STASH.get()) && !stash.canBeReplaced()) {
+            site.retryAt = level.getGameTime() + RETRY_TICKS;
+            return false;
+        }
+        site.status = Status.GUARDED;
+        site.leaderPos = leaderPos;
+        site.leaderName = encounter.leaderNames().get(level.getRandom().nextInt(encounter.leaderNames().size()));
+        site.tries.next();
+        History.ready(level.getServer(), site.place);
+        level.setBlockAndUpdate(site.stash, (stash.is(ModBlocks.STASH.get()) ? stash : ModBlocks.STASH.get().defaultBlockState())
+                .setValue(StashBlock.LOCKED, true));
+        int danger = Regions.danger(level, site.stash);
+        // Guards nobody killed last time are still at their posts.
+        BoundingBox posts = bounds.inflatedBy(SpotFinder.MARGIN);
+        int left = level.getEntitiesOfClass(Mob.class, AABB.of(bounds).inflate(2 * GUARD_LEASH), mob -> mob.isAlive() && isGuard(mob)
+                && NbtUtils.readBlockPos(mob.getPersistentData().getCompound(GUARD_TAG), "home").filter(posts::isInside).isPresent()).size();
+        spawnLeader(level, site, encounter, danger);
+        spawnGuards(level, site, encounter, spots, danger, encounter.guardCount(danger, level.getRandom()) - left);
+        Journal.syncAll(level.getServer());
+        return true;
     }
 
     private static boolean loaded(ServerLevel level, Collection<BoundingBox> pieces) {
@@ -237,10 +289,8 @@ public final class EncounterService {
         Placement best = null;
         for (Spot stash : candidates) {
             List<Spot> left = finder.find(stash.pos());
-            BlockPos leaderPos = left.stream().map(Spot::pos)
-                    .filter(p -> p.distSqr(stash.pos()) >= 2 && fits(level, leader, p))
-                    .min(Comparator.comparingDouble(p -> p.distSqr(stash.pos()) + 8 * Mth.square(p.getY() - stash.pos().getY()))).orElse(null);
-            if (leaderPos != null && leaderPos.distSqr(stash.pos()) <= 100 && (best == null || left.size() > best.spots().size())) {
+            BlockPos leaderPos = leaderSpot(level, left, leader, stash.pos());
+            if (leaderPos != null && (best == null || left.size() > best.spots().size())) {
                 best = new Placement(stash.pos(), leaderPos, left);
                 if (left.size() >= all.size() * 0.95) {
                     break;
@@ -248,6 +298,14 @@ public final class EncounterService {
             }
         }
         return best;
+    }
+
+    /** The best free spot beside the stash, or null if there's none near it. */
+    private static BlockPos leaderSpot(ServerLevel level, List<Spot> spots, EntityType<?> leader, BlockPos stash) {
+        return spots.stream().map(Spot::pos)
+                .filter(p -> p.distSqr(stash) >= 2 && fits(level, leader, p))
+                .min(Comparator.comparingDouble(p -> p.distSqr(stash) + 8 * Mth.square(p.getY() - stash.getY())))
+                .filter(p -> p.distSqr(stash) <= 100).orElse(null);
     }
 
     private static int stashScore(ServerLevel level, Spot spot) {
@@ -457,7 +515,10 @@ public final class EncounterService {
 
     // ---- The stash ----
 
-    /** This player's share of a cleared place's stash, rolled the first time they open it; null while it is sealed. */
+    /**
+     * This player's share of a cleared place's stash; null while it is sealed. New loot comes in the first
+     * time they open it after each clear.
+     */
     public static SimpleContainer openShare(ServerLevel level, Site site, ServerPlayer player) {
         if (site.status != Status.CLEARED) {
             return null;
@@ -465,17 +526,14 @@ public final class EncounterService {
         UUID id = player.getUUID();
         SimpleContainer share = site.share(id);
         Encounter encounter = Encounters.get(site.encounter);
-        if (share == null && encounter != null) {
-            share = site.addShare(id);
-            LootParams params = new LootParams.Builder(level)
-                    .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(site.stash))
-                    .withParameter(LootContextParams.THIS_ENTITY, player)
-                    .withLuck(player.getLuck())
-                    .create(LootContextParamSets.CHEST);
+        if (encounter != null && site.tries.take(id)) {
+            if (share == null) {
+                share = site.addShare(id);
+            }
             int danger = Regions.danger(level, site.stash);
-            UniqueDrops.roll(share, player, encounter.uniques(), encounter.lootStep(danger), level.getRandom());
-            level.getServer().reloadableRegistries().getLootTable(encounter.lootAt(danger))
-                    .fill(share, params, level.getRandom().nextLong());
+            ItemStack unique = UniqueDrops.roll(player, site.tries, encounter.uniques(), encounter.lootStep(danger), level.getRandom());
+            Refills.addLoot(share, player, site.stash, encounter.lootAt(danger), unique, UniqueDrops.SLOT);
+            EncounterData.get(level.getServer()).setDirty();
         }
         return share;
     }

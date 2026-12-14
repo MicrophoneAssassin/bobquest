@@ -46,7 +46,7 @@ Still open: whether the first picks for the distances, and for which biomes and 
 ### 3. Mobs and refilling dungeons
 
 - [ ] Balance the mob mods chosen in step 1 against the danger levels.
-- [ ] Dungeons that refill (decided 2026-12-13). Some time after a clear, the mobs and the normal stash come back. Players who don't have that place's unique yet get another roll for it, with a lower chance than the first; players who have it don't, so uniques can't be farmed. Today each player gets one stash and one roll per place. Still open: how long a refill takes.
+- [x] Dungeons that refill (built 2026-12-13, not seen in-game yet). Seven in-game days after a clear (a setting), once nobody is there, the mobs and the normal stash or main chests come back. Players who don't have that place's unique yet get another roll for it, at half the chance; players who have it don't, so uniques can't be farmed.
 
 ### 4. Quests
 
@@ -54,7 +54,7 @@ Built ourselves (decided 2026-12-13), because quests have to know our places, co
 
 - [x] Quest tracking, a journal tab and credit for the whole party (built 2026-12-13 for bounty jobs, not seen in-game yet).
 - [x] A bounty board: a block that gives out jobs to kill mobs or hand in items (built 2026-12-13, not seen in-game yet). Each region has four jobs a day, the same for everyone, and more danger pays better. Boards are in taverns and can be crafted.
-- [ ] Radiant quests: generated jobs that send players to places already in the world. Better after refilling dungeons, so that there's always a place to send someone.
+- [ ] Radiant quests: generated jobs that send players to places already in the world.
 
 ### 5. Townspeople
 

@@ -38,6 +38,7 @@ Folders are under `src/main/java/dev/bobquest/`, apart from `tools/`. Folders wi
 - `artifact/`: the six artifacts the whole server brings to the castle (`Artifact`, `ArtifactItem`, `PedestalBlock`). Their statues, saving and placing are in `castle/`; finding them, the trip home and bonuses are here. Details in `artifact/CLAUDE.md`.
 - `encounter/`: guarded places, also in other mods' structures: guards, a named leader, a per-player stash. Details in `encounter/CLAUDE.md`.
 - `history/`: the events our systems post for others to listen to (`BobquestEvent`: place discovered, place cleared, leader killed, town leveled up), clears per place, and milestones. Details in `history/CLAUDE.md`.
+- `refill/`: cleared guarded places and big dungeons come back after a while, with another, smaller chance at a unique. Details in `refill/CLAUDE.md`.
 - `region/`: named regions made from the seed, and danger levels: `Regions.danger(level, pos)` is what coins, loot and guarded places scale with. Details in `region/CLAUDE.md`.
 - `gear/`: found gear (qualities and one bonus on gear in chests and stashes), extra chest loot by kind of place (`PlaceLoot`) and unique items (weapons, tools, armor). Details in `gear/CLAUDE.md`.
 - `dungeon/`: the trip back to the entrance of YUNG's big dungeons: each player's way in, main chests (also each player's roll for a unique), `/bobquest leave`. Details in `dungeon/CLAUDE.md`.
@@ -83,6 +84,7 @@ Agreed with the user on 2026-12-13, after measuring where the usage went. These 
 - Events often hand out copies: changing `ItemFishedEvent` drops or a crafted stack after the event has no effect. Spawn extras yourself, or find the real stack with `PerkSupport.later`.
 - To test structure code, generate a `StructureStart` with `Structure.generate` and record it in the chunk yourself (`/place structure` doesn't); see `DiscoveryTests.inStructure`, which also puts the chunk back.
 - `MockPlayers.join` fires `PlayerLoggedInEvent`, so login handlers (like `StarterTavern.welcome`) run on mock players too.
+- Stand-in players other tests left behind stay near the test areas. `EncounterTests.inTower` removes them, since players keep a place from refilling.
 - Test areas get a barrier ceiling, so heightmaps inside a test find the ceiling, not the ground.
 - Grant perks in tests with `SkillService.data(player).grantPerk(PerkList.X)`.
 - The `/bobquest xprate` test saves the config; `run/config/bobquest-common.toml` should read `skillXpMultiplier = 1.0`.

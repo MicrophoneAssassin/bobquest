@@ -9,8 +9,11 @@ import dev.bobquest.artifact.ArtifactHunt;
 import dev.bobquest.dungeon.DungeonData;
 import dev.bobquest.dungeon.DungeonWarp;
 import dev.bobquest.gear.Unique;
+import dev.bobquest.history.ServerHistory;
 import dev.bobquest.party.PartyService;
 import dev.bobquest.perk.PerkSupport;
+import dev.bobquest.refill.Refills;
+import dev.bobquest.refill.Tries;
 import dev.bobquest.registry.ModAttachments;
 import dev.bobquest.test.EncounterTests.Tower;
 import net.minecraft.core.BlockPos;
@@ -23,10 +26,12 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -189,6 +194,73 @@ public class DungeonTests {
             }
         });
         helper.succeed();
+    }
+
+    /** Chests get new loot without losing what's in them, and broken chests and spawners come back. */
+    @GameTest(template = "empty_camp", batch = "dungeonRefill")
+    public static void aClearedDungeonRefills(GameTestHelper helper) {
+        inDungeon(helper, (d, player) -> {
+            var level = helper.getLevel();
+            var server = level.getServer();
+            ServerHistory history = ServerHistory.get(server);
+            BlockPos spawner = d.inside().west();
+            BlockPos away = d.tower().door().offset(0, 0, -200);
+            try {
+                d.walkIn(player);
+                PerkSupport.forcedRolls = false;
+                BlockPos chest = d.open(player, MAIN);
+                ChestBlockEntity inside = (ChestBlockEntity) level.getBlockEntity(chest);
+                inside.clearContent();
+                inside.setItem(0, new ItemStack(Blocks.SPONGE, 3));
+                level.setBlockAndUpdate(spawner, Blocks.SPAWNER.defaultBlockState());
+                ((SpawnerBlockEntity) level.getBlockEntity(spawner)).setEntityId(EntityType.CAVE_SPIDER, level.getRandom());
+                player.gameMode.destroyBlock(spawner);
+                helper.assertFalse(level.getBlockState(spawner).is(Blocks.SPAWNER), "the spawner is broken");
+
+                Refills.skipWait(server);
+                DungeonWarp.refill(server);
+                helper.assertTrue(history.cleared(d.tower().place()), "not while somebody is inside");
+                d.stand(player, away);
+                DungeonWarp.refill(server);
+                helper.assertFalse(history.cleared(d.tower().place()), "ready to be cleared again");
+                helper.assertTrue(level.getBlockEntity(spawner) instanceof SpawnerBlockEntity s
+                        && s.saveWithoutMetadata(level.registryAccess()).toString().contains("cave_spider"), "the same spawner is back");
+                helper.assertTrue(inside.countItem(Blocks.SPONGE.asItem()) == 3, "the chest is left alone until someone opens it");
+                DungeonData saved = DungeonData.load(DungeonData.get(server).save(new CompoundTag(), level.registryAccess()), level.registryAccess());
+                helper.assertValueEqual(saved.site(d.tower().place()).tries().chance(player.getUUID()), Tries.LATER_CHANCE, "a second chance, after a restart");
+
+                PerkSupport.forcedRolls = true;
+                d.click(player, chest);
+                helper.assertTrue(inside.countItem(Blocks.SPONGE.asItem()) == 3 && inside.getItem(0).is(Blocks.SPONGE.asItem()), "what was left stays");
+                int full = full(inside);
+                helper.assertTrue(full > 1, "with new loot");
+                helper.assertValueEqual(history.clears(d.tower().place()).times(), 2, "clears");
+                helper.assertValueEqual(uniques(player), 1, "uniques after the second try");
+                d.click(player, chest);
+                helper.assertValueEqual(full(inside), full, "only one load of loot");
+
+                level.removeBlock(chest, false);
+                Refills.skipWait(server);
+                d.stand(player, away);
+                DungeonWarp.refill(server);
+                d.click(player, chest);
+                helper.assertTrue(level.getBlockEntity(chest) instanceof ChestBlockEntity again && full(again) > 0, "a broken chest is back, with loot");
+                helper.assertValueEqual(uniques(player), 1, "no more rolls for someone who found one here");
+            } finally {
+                PerkSupport.forcedRolls = null;
+                level.removeBlock(spawner, false);
+                history.forget(d.tower().place());
+            }
+        });
+        helper.succeed();
+    }
+
+    private static int full(ChestBlockEntity chest) {
+        int full = 0;
+        for (int i = 0; i < chest.getContainerSize(); i++) {
+            full += chest.getItem(i).isEmpty() ? 0 : 1;
+        }
+        return full;
     }
 
     /** The whole server searches a dungeon for the lantern once, whoever opens the chest. */

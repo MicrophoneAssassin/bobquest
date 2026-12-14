@@ -134,6 +134,14 @@ public final class ServerHistory extends SavedData {
         }
     }
 
+    /** For testing: as if every place lying cleared was cleared at this time. Returns how many there are. */
+    public int clearedBy(long time) {
+        List<Place> places = clears.keySet().stream().filter(this::cleared).toList();
+        places.forEach(place -> clears.put(place, new Clears(clears.get(place).times, time, true)));
+        setDirty();
+        return places.size();
+    }
+
     void discovered(Place place) {
         if (discovered.add(place)) {
             setDirty();

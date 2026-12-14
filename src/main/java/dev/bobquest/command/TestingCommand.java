@@ -20,6 +20,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 
 import dev.bobquest.Bobquest;
+import dev.bobquest.dungeon.DungeonWarp;
 import dev.bobquest.economy.Coins;
 import dev.bobquest.gear.FoundGear;
 import dev.bobquest.gear.GearBonus;
@@ -27,6 +28,7 @@ import dev.bobquest.gear.Unique;
 import dev.bobquest.perk.Perk;
 import dev.bobquest.perk.Perks;
 import dev.bobquest.perk.SmithingPerks;
+import dev.bobquest.refill.Refills;
 import dev.bobquest.skill.SkillData;
 import dev.bobquest.skill.SkillService;
 import net.minecraft.commands.CommandSourceStack;
@@ -57,6 +59,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * /bobquest unique <unique|all> [players]     hand out a unique item, without counting it as found
  * /bobquest coins <player> <amount>           give coins, worth that many copper
  * /bobquest bless <blessing> [player]         give a shrine blessing, replacing the current one
+ * /bobquest refill                            let every cleared place refill as soon as nobody is in it
  * /bobquest spawnshrines                      build the three starter tavern shrines (for worlds made before them)
  */
 @EventBusSubscriber(modid = Bobquest.MODID)
@@ -107,6 +110,14 @@ public final class TestingCommand {
                                 .executes(ctx -> kit(ctx, List.of(ctx.getSource().getPlayerOrException())))
                                 .then(Commands.argument("players", EntityArgument.players())
                                         .executes(ctx -> kit(ctx, EntityArgument.getPlayers(ctx, "players"))))))
+                .then(Commands.literal("refill")
+                        .requires(src -> src.hasPermission(2))
+                        .executes(ctx -> {
+                            int places = Refills.skipWait(ctx.getSource().getServer());
+                            DungeonWarp.refill(ctx.getSource().getServer());
+                            ctx.getSource().sendSuccess(() -> Component.translatable("bobquest.command.refill", places), true);
+                            return places;
+                        }))
                 .then(Commands.literal("bonus")
                         .requires(src -> src.hasPermission(2))
                         .then(Commands.argument("bonus", StringArgumentType.word())

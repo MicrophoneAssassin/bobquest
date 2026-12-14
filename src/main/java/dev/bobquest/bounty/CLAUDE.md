@@ -12,4 +12,4 @@ Rules: 3 jobs at once (`MAX_ACTIVE`) and `Config.BOUNTIES_PER_DAY` paid per day,
 
 `network/BountyStatePayload` carries the player's jobs, plus the board's offers when they're at one; `client/BountyScreen` and the journal's Jobs tab read it. Jobs are given up only in the journal.
 
-Not built: jobs that send players to a place ("radiant" quests). They should be a new sort of `BountyKind` listening to `history/`'s `PlaceCleared`, and need refilling dungeons first.
+Not built: jobs that send players to a place ("radiant" quests). They should be a new sort of `BountyKind` listening to `history/`'s `PlaceCleared`. Cleared places refill (`refill/CLAUDE.md`); `ServerHistory.cleared` says whether one is waiting to.

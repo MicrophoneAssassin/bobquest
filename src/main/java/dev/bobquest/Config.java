@@ -38,6 +38,10 @@ public class Config {
             .comment("The highest danger level. Coins are multiplied by the danger level, and guarded places get harder and richer with it.")
             .defineInRange("dangerMax", 4, 1, 100);
 
+    public static final ModConfigSpec.IntValue REFILL_DAYS = BUILDER
+            .comment("In-game days of server time (20 minutes each) until a cleared guarded place or big dungeon refills, once nobody is in it. 0 means never.")
+            .defineInRange("refillDays", 7, 0, 10000);
+
     public static final ModConfigSpec.BooleanValue STARTER_TAVERN = BUILDER
             .comment("Build a starter tavern at spawn when a new world is created, and start new players inside it.")
             .define("starterTavern", true);

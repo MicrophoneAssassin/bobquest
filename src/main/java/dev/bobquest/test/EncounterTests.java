@@ -19,7 +19,12 @@ import dev.bobquest.encounter.EncounterService;
 import dev.bobquest.encounter.Encounters;
 import dev.bobquest.encounter.SpotFinder;
 import dev.bobquest.encounter.StashBlock;
+import dev.bobquest.gear.Unique;
+import dev.bobquest.gear.UniqueDrops;
 import dev.bobquest.history.ServerHistory;
+import dev.bobquest.perk.PerkSupport;
+import dev.bobquest.refill.Refills;
+import dev.bobquest.refill.Tries;
 import dev.bobquest.network.JournalStatePayload;
 import dev.bobquest.registry.ModBlocks;
 import dev.bobquest.structure.gen.BuildingPlacer;
@@ -194,6 +199,66 @@ public class EncounterTests {
         helper.succeed();
     }
 
+    /** Guards, a new share for everyone and a smaller second chance at a unique, while what was left in the stash stays. */
+    @GameTest(template = "empty_pair", batch = "encounterRefill")
+    public static void aClearedPlaceRefills(GameTestHelper helper) {
+        inTower(helper, (tower, player) -> {
+            ServerLevel level = helper.getLevel();
+            ServerPlayer friend = MockPlayers.join(helper);
+            try {
+                EncounterService.check(player);
+                Site site = tower.site();
+                BlockPos stash = site.stash();
+                tower.guards().forEach(LivingEntity::kill);
+                PerkSupport.forcedRolls = false;
+                SimpleContainer mine = EncounterService.openShare(level, site, player);
+                mine.clearContent();
+                mine.setItem(UniqueDrops.SLOT, new ItemStack(Blocks.SPONGE, 3));
+                PerkSupport.forcedRolls = true;
+                helper.assertValueEqual(uniques(EncounterService.openShare(level, site, friend)), 1L, "the friend's first unique");
+                EncounterService.openShare(level, site, friend).clearContent();
+
+                BlockPos away = tower.door.north(26);
+                friend.setPos(away.getX(), away.getY(), away.getZ());
+                player.setPos(away.getX(), away.getY(), away.getZ());
+                EncounterService.check(player);
+                helper.assertValueEqual(site.status(), Status.CLEARED, "too early");
+                Refills.skipWait(level.getServer());
+                player.setPos(tower.door.getX(), tower.door.getY(), tower.door.getZ() - 5);
+                EncounterService.check(player);
+                helper.assertValueEqual(site.status(), Status.CLEARED, "not while somebody is there");
+                player.setPos(away.getX(), away.getY(), away.getZ());
+                EncounterService.check(player);
+                helper.assertValueEqual(site.status(), Status.GUARDED, "guarded again");
+                helper.assertTrue(tower.living() > Encounters.get(GRAVEYARD).minGuards(), "with guards and a leader, got " + tower.living());
+                helper.assertTrue(stash.equals(site.stash()) && level.getBlockState(stash).getValue(StashBlock.LOCKED), "the same stash, sealed");
+                helper.assertTrue(EncounterService.openShare(level, site, player) == null, "for everyone");
+
+                EncounterData data = EncounterData.get(level.getServer());
+                Site loaded = EncounterData.load(data.save(new CompoundTag(), level.registryAccess()), level.registryAccess()).site(tower.place);
+                helper.assertValueEqual(loaded.share(player.getUUID()).getItem(UniqueDrops.SLOT).getCount(), 3, "what was left, after a restart");
+                helper.assertValueEqual(loaded.tries().chance(player.getUUID()), Tries.LATER_CHANCE, "a second chance, after a restart");
+                helper.assertValueEqual(loaded.tries().chance(friend.getUUID()), 0.0, "none for the one who has it, after a restart");
+
+                tower.leader().kill();
+                helper.assertValueEqual(ServerHistory.get(level.getServer()).clears(tower.place).times(), 2, "clears");
+                SimpleContainer theirs = EncounterService.openShare(level, site, friend);
+                helper.assertTrue(!theirs.isEmpty() && uniques(theirs) == 0, "new loot for the friend, but no second unique");
+                mine = EncounterService.openShare(level, site, player);
+                helper.assertValueEqual(uniques(mine), 1L, "the unique found on the second try");
+                helper.assertValueEqual(mine.countItem(Blocks.SPONGE.asItem()) + player.getInventory().countItem(Blocks.SPONGE.asItem()), 3, "what was left is still there");
+            } finally {
+                PerkSupport.forcedRolls = null;
+                friend.discard();
+            }
+        });
+        helper.succeed();
+    }
+
+    private static long uniques(SimpleContainer share) {
+        return share.getItems().stream().filter(stack -> Unique.of(stack) != null).count();
+    }
+
     /** A closed hut and an open one: only the open one's floor counts, and neither roof does. */
     @GameTest(template = "empty_pair")
     public static void spotsCanBeWalkedTo(GameTestHelper helper) {
@@ -345,6 +410,8 @@ public class EncounterTests {
             oldReferences.put(touched, old);
         });
         Tower tower = new Tower(level, new Place(level.dimension(), WATCHTOWER, chunkPos.toLong()), piece, door);
+        // Stand-ins other tests left behind would keep the place from refilling. Every test here has a batch of its own.
+        List.copyOf(level.players()).stream().filter(p -> p.blockPosition().closerThan(door, 100)).forEach(ServerPlayer::discard);
         ServerPlayer player = MockPlayers.join(helper);
         try {
             chunk.setStartForStructure(structure, new StructureStart(structure, chunkPos, 0, new PiecesContainer(List.of(piece))));

@@ -22,7 +22,7 @@ The shared signal for things that happened, and what the server remembers of the
 
 A place is cleared when its main challenge is beaten: the leader of a guarded place dies, or the first unopened main chest of a dungeon (`DungeonWarp.DUNGEONS`) is opened. It then lies cleared, and nothing clears it again until `History.ready(server, place)` starts a new round. So a catacomb's many chests are one clear, and whoever opens a later chest isn't credited. A chest somebody already emptied never clears a dungeon.
 
-Refilling (not built) has to call `ready` when it brings a dungeon's chests back. For a guarded place `EncounterService.setUp` already calls it. Clears don't touch anyone's stash share or roll for a unique; those stay in `EncounterData` and `DungeonData`. `Clears.last` (overworld game time) is there for the refill timer. For clears from before the history it's the moment the world was first opened with it.
+Refilling calls `ready` (`refill/CLAUDE.md`), and so does `EncounterService.setUp`. Clears don't touch anyone's stash share or roll for a unique; those stay in `EncounterData` and `DungeonData`. `Clears.last` (overworld game time) is what the refill timer counts from. For clears from before the history it's the moment the world was first opened with it.
 
 ## Milestones
 
