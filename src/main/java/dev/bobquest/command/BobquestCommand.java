@@ -6,6 +6,7 @@ import dev.bobquest.discovery.Discovery;
 import java.util.List;
 import java.util.Arrays;
 
+import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -73,15 +74,15 @@ public final class BobquestCommand {
                 .then(Commands.literal("skill")
                         .requires(src -> src.hasPermission(2))
                         .then(Commands.literal("set")
-                                .then(Commands.argument("player", EntityArgument.player())
+                                .then(Commands.argument("player", EntityArgument.players())
                                         .then(skillArgument("all")
                                                 .then(Commands.argument("level", IntegerArgumentType.integer(1, SkillCurve.MAX_LEVEL))
-                                                        .executes(BobquestCommand::setLevel)))))
+                                                        .executes(forEach(BobquestCommand::setLevel))))))
                         .then(Commands.literal("addxp")
-                                .then(Commands.argument("player", EntityArgument.player())
+                                .then(Commands.argument("player", EntityArgument.players())
                                         .then(skillArgument()
                                                 .then(Commands.argument("xp", LongArgumentType.longArg(1))
-                                                        .executes(BobquestCommand::addXp))))))
+                                                        .executes(forEach(BobquestCommand::addXp)))))))
                 .then(Commands.literal("reset")
                         .requires(src -> src.hasPermission(2))
                         .then(Commands.argument("player", EntityArgument.player())
@@ -224,8 +225,23 @@ public final class BobquestCommand {
         return 1;
     }
 
-    private static int setLevel(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
+    /** Something a command does to one player. */
+    interface PlayerAction {
+        int run(CommandContext<CommandSourceStack> ctx, ServerPlayer player) throws CommandSyntaxException;
+    }
+
+    /** Runs the action on everyone the command's "player" argument picks, so that @a works. */
+    static Command<CommandSourceStack> forEach(PlayerAction action) {
+        return ctx -> {
+            int result = 0;
+            for (ServerPlayer player : EntityArgument.getPlayers(ctx, "player")) {
+                result += action.run(ctx, player);
+            }
+            return result;
+        };
+    }
+
+    private static int setLevel(CommandContext<CommandSourceStack> ctx, ServerPlayer player) throws CommandSyntaxException {
         int level = IntegerArgumentType.getInteger(ctx, "level");
         if ("all".equals(StringArgumentType.getString(ctx, "skill"))) {
             for (Skill each : Skill.values()) {
@@ -244,8 +260,7 @@ public final class BobquestCommand {
         return 1;
     }
 
-    private static int addXp(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
+    private static int addXp(CommandContext<CommandSourceStack> ctx, ServerPlayer player) throws CommandSyntaxException {
         Skill skill = getSkill(ctx);
         long xp = LongArgumentType.getLong(ctx, "xp");
         SkillData data = SkillService.data(player);

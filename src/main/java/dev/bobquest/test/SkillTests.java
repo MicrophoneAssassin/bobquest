@@ -167,6 +167,27 @@ public class SkillTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty")
+    public static void testingCommandsReachEveryPlayer(GameTestHelper helper) {
+        ServerPlayer one = survivalPlayer(helper, ItemStack.EMPTY);
+        ServerPlayer two = survivalPlayer(helper, ItemStack.EMPTY);
+        var spot = helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1, 1.5));
+        one.setPos(spot);
+        two.setPos(spot);
+        var server = helper.getLevel().getServer();
+        var source = one.createCommandSourceStack().withPermission(2).withSuppressedOutput();
+
+        // Only the two of them: other tests' players are online too.
+        String both = "@a[distance=..0.5]";
+        server.getCommands().performPrefixedCommand(source, "bobquest skill set " + both + " all 30");
+        server.getCommands().performPrefixedCommand(source, "bobquest perk grant " + both + " all");
+        for (ServerPlayer player : java.util.List.of(one, two)) {
+            helper.assertValueEqual(SkillService.data(player).level(Skill.MINING), 30, "skill set");
+            helper.assertTrue(SkillService.data(player).hasPerk(dev.bobquest.perk.PerkList.WOODCUTTING_TIMBER), "perk grant");
+        }
+        helper.succeed();
+    }
+
     // ---- Helpers ----
 
     private static ServerPlayer survivalPlayer(GameTestHelper helper, ItemStack mainHand) {

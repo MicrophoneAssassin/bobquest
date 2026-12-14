@@ -26,7 +26,7 @@ Press **Z** (changeable in Controls) to **ping** the block, mob, item or player 
 
 ## Hired companions
 
-With [Modern Companions](https://modrinth.com/mod/modern-companions) installed (it's in the modpack), you can hire companions that fight for you. They come from **Summon Gems**: use one, then feed the companion what it asks for. One gem is in the starter tavern's chest, and more turn up now and then in the chests of taverns, smithies and alchemists. From [danger level](exploring.md#regions-and-danger) 2, stashes and the extra finds in dangerous places can hold gems of better companions.
+With [Modern Companions](https://modrinth.com/mod/modern-companions) installed (it's in the modpack), you can hire companions that fight for you. They come from **Summon Gems**: use one, then feed the companion what it asks for. Two gems are in the starter tavern's chest, and more turn up now and then in the chests of taverns, smithies and alchemists. From [danger level](exploring.md#regions-and-danger) 2, stashes and the extra finds in dangerous places can hold gems of better companions.
 
 Companions, tamed animals and summoned creatures never hurt their owner's party, what fights for it, or the iron golems of a claimed town. A companion that dies leaves a Resurrection Scroll, which needs a **Nether Star** to bring it back. Besides the Wither's, stars are a rare find in stashes and chests at danger 3 and up.
 

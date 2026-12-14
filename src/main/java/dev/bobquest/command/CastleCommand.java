@@ -92,9 +92,12 @@ public final class CastleCommand {
                                                 .executes(ctx -> stage(ctx.getSource(), wing(ctx), IntegerArgumentType.getInteger(ctx, "stage"))))))
                         .then(Commands.literal("map")
                                 .executes(ctx -> map(ctx.getSource(), ctx.getSource().getPlayerOrException()))
-                                .then(Commands.argument("player", EntityArgument.player())
-                                        .executes(ctx -> map(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))))
-                        .then(Commands.literal("tp").executes(ctx -> tp(ctx.getSource())))
+                                .then(Commands.argument("player", EntityArgument.players())
+                                        .executes(BobquestCommand.forEach((ctx, player) -> map(ctx.getSource(), player)))))
+                        .then(Commands.literal("tp")
+                                .executes(ctx -> tp(ctx.getSource(), ctx.getSource().getPlayerOrException()))
+                                .then(Commands.argument("player", EntityArgument.players())
+                                        .executes(BobquestCommand.forEach((ctx, player) -> tp(ctx.getSource(), player)))))
                         .then(Commands.literal("artifact")
                                 .then(Commands.argument("artifact", StringArgumentType.word())
                                         .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
@@ -194,9 +197,8 @@ public final class CastleCommand {
         return 1;
     }
 
-    private static int tp(CommandSourceStack source) throws CommandSyntaxException {
+    private static int tp(CommandSourceStack source, ServerPlayer player) throws CommandSyntaxException {
         BlockPos to = castle(source).world(CastleBuilds.COURTYARD);
-        ServerPlayer player = source.getPlayerOrException();
         player.teleportTo(source.getServer().overworld(), to.getX() + 0.5, to.getY(), to.getZ() + 0.5, player.getYRot(), 0);
         return 1;
     }

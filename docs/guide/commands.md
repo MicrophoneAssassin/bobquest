@@ -2,11 +2,13 @@
 
 ## In-game commands
 
+Where a command takes `players`, `@a` picks everyone online.
+
 | Command | Who | What it does |
 | --- | --- | --- |
 | `/bobquest skills [player]` | Anyone (self), operators (others) | Show levels, progress and perk points |
-| `/bobquest skill set <player> <skill\|all> <level>` | Operators | Jump a skill (or every skill) to a level |
-| `/bobquest skill addxp <player> <skill> <xp>` | Operators | Add raw XP |
+| `/bobquest skill set <players> <skill\|all> <level>` | Operators | Jump a skill (or every skill) to a level |
+| `/bobquest skill addxp <players> <skill> <xp>` | Operators | Add raw XP |
 | `/bobquest reset <player>` | Operators | Wipe a player's skills |
 | `/bobquest places [player]` | Anyone (self), operators (others) | List discovered places |
 | `/bobquest places forget <player>` | Operators | Wipe a player's discovered places |
@@ -17,11 +19,11 @@
 | `/bobquest perk info <perk>` | Anyone | Show what a perk does and what it needs |
 | `/bobquest perk unlock <perk>` | Anyone | Spend a perk point |
 | `/bobquest perk reset [player]` | Operators | Refund all of a player's perk points |
-| `/bobquest perk points <player> <amount>` | Operators | Give perk points on top of those from levels (negative takes them back) |
-| `/bobquest perk grant <player> <perk\|all>` | Operators | Unlock a perk, or every perk, for free, ignoring level and order |
+| `/bobquest perk points <players> <amount>` | Operators | Give perk points on top of those from levels (negative takes them back) |
+| `/bobquest perk grant <players> <perk\|all>` | Operators | Unlock a perk, or every perk, for free, ignoring level and order |
 | `/bobquest kit <adventurer\|crafter\|iron\|mage\|wands\|artifacts\|test> [players]` | Operators | Hand out a kit: a starter pack, the same as the tavern chests, or `iron` (iron armor, weapons and tools, shield, bow, 128 arrows, food), `mage` (the starting spellbook and Fire Wand) `wands` (one of each), `artifacts` (all six; carrying one stops fast travel) or `test` (iron gear, the spellbook and named shulker boxes of uniques, magic, town things and coins, meals and crafting supplies). Armor goes on if the slot is free. `/bobquest kit iron @a` equips everyone online |
-| `/bobquest coins <player> <amount>` | Operators | Give coins worth that many copper |
-| `/bobquest bless <blessing> [player]` | Operators | Give a shrine blessing, replacing the current one |
+| `/bobquest coins <players> <amount>` | Operators | Give coins worth that many copper |
+| `/bobquest bless <blessing> [players]` | Operators | Give a shrine blessing, replacing the current one |
 | `/bobquest spawn all` | Operators | Build one of each of Bobquest's places on fitting ground near you, with links to them. Builds over whatever is there, so use a test world |
 | `/bobquest spawn <structure>` | Operators | Build one place, also from other mods. It can be discovered and gets its guards and stash, unlike with `/place structure` |
 | `/bobquest spawnshrines` | Operators | Build the three starter tavern shrines in a world made before them |
@@ -32,8 +34,8 @@
 | `/bobquest castle place [here]` | Operators | Build the castle near spawn, or with its gate in front of you |
 | `/bobquest castle advance [wing]` | Operators | Finish a wing's current stage (by default the first wing that isn't restored) |
 | `/bobquest castle stage <wing> <stage>` | Operators | Put a wing at a stage; 0 is the ruin, 3 the restored gatehouse, 2 any other restored wing |
-| `/bobquest castle map [player]` | Operators | Hand out another map to the castle |
-| `/bobquest castle tp` | Operators | Go to the castle's courtyard |
+| `/bobquest castle map [players]` | Operators | Hand out another map to the castle |
+| `/bobquest castle tp [players]` | Operators | Go to the castle's courtyard, or send players there |
 | `/bobquest castle artifact <artifact> [remove]` | Operators | Put an artifact on its pedestal, or take it off again |
 | `/bobquest castle artifact <artifact> next` | Operators | Start its search over, with the artifact in the next new place of the right kind |
 | `/bobquest castle forget` | Operators | Stop treating the castle as one (its blocks stay and the vault's contents drop), so another can be placed |

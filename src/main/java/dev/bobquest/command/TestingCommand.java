@@ -89,17 +89,17 @@ public final class TestingCommand {
                 .then(Commands.literal("perk")
                         .then(Commands.literal("points")
                                 .requires(src -> src.hasPermission(2))
-                                .then(Commands.argument("player", EntityArgument.player())
+                                .then(Commands.argument("player", EntityArgument.players())
                                         .then(Commands.argument("amount", IntegerArgumentType.integer(-1000, 1000))
-                                                .executes(TestingCommand::points))))
+                                                .executes(BobquestCommand.forEach(TestingCommand::points)))))
                         .then(Commands.literal("grant")
                                 .requires(src -> src.hasPermission(2))
-                                .then(Commands.argument("player", EntityArgument.player())
+                                .then(Commands.argument("player", EntityArgument.players())
                                         .then(Commands.argument("perk", StringArgumentType.string())
                                                 .suggests((ctx, b) -> SharedSuggestionProvider.suggest(java.util.stream.Stream.concat(
                                                         java.util.stream.Stream.of("all"),
                                                         java.util.stream.StreamSupport.stream(Perks.all().spliterator(), false).map(Perk::id)), b))
-                                                .executes(TestingCommand::grant)))))
+                                                .executes(BobquestCommand.forEach(TestingCommand::grant))))))
                 .then(Commands.literal("kit")
                         .requires(src -> src.hasPermission(2))
                         .then(Commands.argument("kit", StringArgumentType.word())
@@ -123,24 +123,23 @@ public final class TestingCommand {
                                         .executes(ctx -> unique(ctx, EntityArgument.getPlayers(ctx, "players"))))))
                 .then(Commands.literal("coins")
                         .requires(src -> src.hasPermission(2))
-                        .then(Commands.argument("player", EntityArgument.player())
+                        .then(Commands.argument("player", EntityArgument.players())
                                 .then(Commands.argument("amount", IntegerArgumentType.integer(1, 1_000_000))
-                                        .executes(TestingCommand::coins))))
+                                        .executes(BobquestCommand.forEach(TestingCommand::coins)))))
                 .then(Commands.literal("bless")
                         .requires(src -> src.hasPermission(2))
                         .then(Commands.argument("blessing", StringArgumentType.word())
                                 .suggests((ctx, b) -> SharedSuggestionProvider.suggest(
                                         java.util.Arrays.stream(Blessing.values()).map(Blessing::id), b))
                                 .executes(ctx -> bless(ctx, ctx.getSource().getPlayerOrException()))
-                                .then(Commands.argument("player", EntityArgument.player())
-                                        .executes(ctx -> bless(ctx, EntityArgument.getPlayer(ctx, "player"))))))
+                                .then(Commands.argument("player", EntityArgument.players())
+                                        .executes(BobquestCommand.forEach(TestingCommand::bless)))))
                 .then(Commands.literal("spawnshrines")
                         .requires(src -> src.hasPermission(2))
                         .executes(TestingCommand::spawnShrines)));
     }
 
-    private static int points(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
+    private static int points(CommandContext<CommandSourceStack> ctx, ServerPlayer player) throws CommandSyntaxException {
         int amount = IntegerArgumentType.getInteger(ctx, "amount");
         SkillData data = SkillService.data(player);
         data.addBonusPoints(amount);
@@ -150,8 +149,7 @@ public final class TestingCommand {
         return 1;
     }
 
-    private static int grant(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
+    private static int grant(CommandContext<CommandSourceStack> ctx, ServerPlayer player) throws CommandSyntaxException {
         String id = StringArgumentType.getString(ctx, "perk");
         int granted;
         if ("all".equals(id)) {
@@ -277,8 +275,7 @@ public final class TestingCommand {
         return altars.size();
     }
 
-    private static int coins(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
+    private static int coins(CommandContext<CommandSourceStack> ctx, ServerPlayer player) throws CommandSyntaxException {
         int amount = IntegerArgumentType.getInteger(ctx, "amount");
         Coins.give(player, amount);
         ctx.getSource().sendSuccess(() -> Component.translatable("bobquest.command.coins",

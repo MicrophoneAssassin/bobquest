@@ -37,7 +37,7 @@
       "entries": [{ "type": "minecraft:tag", "name": "bobquest:tavern_drinks", "expand": true }]
     },
     {
-      "rolls": 1,
+      "rolls": 2,
       "entries": [{ "type": "minecraft:tag", "name": "bobquest:companion_recruits", "expand": true }]
     }
   ]
