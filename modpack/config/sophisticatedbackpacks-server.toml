@@ -1,4 +1,9 @@
-# No monsters with backpacks: their loot doesn't follow our danger levels.
 # The mod fills in every setting that is missing here.
+
+# Nothing that shulker boxes refuse: an artifact in a backpack would get around the ban on fast travel.
+[server]
+	containerItemsDisallowed = true
+
+# No monsters with backpacks: their loot doesn't follow our danger levels.
 [server.entityBackpackAdditions]
 	chance = 0.0

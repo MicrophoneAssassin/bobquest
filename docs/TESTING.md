@@ -284,4 +284,4 @@ Only with Jade, Comforts, Corpse, Enchantment Descriptions, Inventory Profiles N
 - [ ] **Corpse:** die inside a claimed town and outside one: a corpse spawns holding your inventory (note Curios/Cosmetic Armor items follow their own mod rules), skills/perks/attachments stay intact with no extra penalty, and non-player explosions in town don't destroy it
 - [ ] **Enchantment Descriptions:** hover over an enchanted item or book to read its description
 - [ ] **Inventory Profiles Next:** sorting (`R` in a chest or the inventory) works, and holding `R` in the game only picks spells
-- [ ] **Sophisticated Backpacks:** wear and place a backpack; in a claimed town, creepers don't blow up placed backpacks. No monsters wear backpacks, none turn up in chests, and the mob catcher upgrades can't be crafted
+- [ ] **Sophisticated Backpacks:** wear and place a backpack; in a claimed town, creepers don't blow up placed backpacks. No monsters wear backpacks, none turn up in chests, the mob catcher upgrades can't be crafted, and an artifact can't be put in a backpack
