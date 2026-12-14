@@ -29,7 +29,7 @@ CLIENT_OPTIONAL = {"client": "optional", "server": "unsupported"}
 MODS = [
     ("Gzh2DpBL", "irons_spellbooks-1.21.1-3.16.4.jar", BOTH),
     ("LCz9eJnc", "irons_lib-1.21.1-2.1.1.jar", BOTH),
-    ("QEqpUJ1G", "geckolib-neoforge-1.21.1-4.7.5.1.jar", BOTH),
+    ("k7D9pAsm", "geckolib-neoforge-1.21.1-4.9.6.jar", BOTH),
     ("yohfFbgD", "curios-neoforge-9.5.1+1.21.1.jar", BOTH),
     ("q60QWuOK", "player-animation-lib-forge-2.0.1+1.21.1.jar", BOTH),
     ("D6aZn0Em", "YungsBetterDungeons-1.21.1-NeoForge-5.1.4.jar", BOTH),
@@ -47,7 +47,7 @@ MODS = [
     ("x99nCLTm", "resourcefullib-neoforge-1.21-3.0.12.jar", BOTH),  # the two above need it
     ("lSbyRD6v", "resourcefulconfig-neoforge-1.21-3.0.11.jar", BOTH),  # Creeper Overhaul needs it
     ("U6kExSSz", "cosmeticarmorreworkedforked-neoforge-1.21.1-0.0.4.jar", BOTH),
-    ("xGfBrBzj", "architectury-13.0.12-neoforge.jar", BOTH),  # Cosmetic Armor Reworked Forked needs it
+    ("xGfBrBzj", "architectury-13.0.12-neoforge.jar", BOTH),  # Cosmetic Armor Reworked Forked and Critters and Companions need it
     ("cugGiMKt", "another_furniture-neoforge-4.0.3.jar", BOTH),
     ("JtPCk233", "astikorcartsredux-1.2.4.jar", BOTH),
     ("DIRZhymX", "horseman-neoforge-1.21.1-1.5.15.jar", BOTH),
@@ -58,6 +58,10 @@ MODS = [
     ("XTVZDOol", "FarmersDelight-1.21.1-1.3.4.jar", BOTH),
     ("MbcR48Ou", "BrewinAndChewin-neoforge-4.5.0+1.21.1.jar", BOTH),
     ("lMfuK0o7", "artifacts-neoforge-13.2.5.jar", BOTH),
+    ("9Yn8ig4c", "naturalist-2.0.7-neoforge-1.21.1.jar", BOTH),
+    ("zEJAY7PW", "crittersandcompanions-neoforge-1.21.1-2.7.1.jar", BOTH),
+    ("7TVdVtxF", "yet_another_config_lib_v3-3.8.2+1.21.1-neoforge.jar", BOTH),  # Critters and Companions needs it
+    ("Tm7MSuJT", "ModernCompanions-4.45.jar", BOTH),
     ("qolm27Hq", "journeymap-neoforge-1.21.1-6.0.11.jar", CLIENT_OPTIONAL),
 ]
 

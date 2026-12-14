@@ -213,3 +213,17 @@ Only with Terralith, Bounded Not Free, Farmer's Delight, Brewin' And Chewin' and
 - [ ] The starter chest and tavern chests hold new food and drinks
 - [ ] Farmer's Delight has a cooking pot too. Is having two confusing?
 - [ ] No underground campsites or mimic chests from Artifacts
+
+## 14. Extra: wildlife and hired companions
+
+Only with Naturalist, Critters and Companions and Modern Companions (modpacks after 0.1.3 include them), in a new world:
+
+- [ ] The game starts with all of them in
+- [ ] Wild animals turn up in their own biomes, not too many of them, and there are still enough farm animals (Naturalist takes cows, sheep, pigs and chickens out of savannas, and pigs out of forests)
+- [ ] None of Modern Companions' houses in the world, and none of its coins or credit cards in chests
+- [ ] The starter chest holds one Summon Gem. Using it and feeding the companion what it asks for hires it
+- [ ] Two players in a party with a companion each: neither companion turns on the other player or their companion, also after an arrow or a spell hits the wrong one
+- [ ] In a town of level 3 or higher, companions leave the iron golems alone, also when you hit one
+- [ ] A companion fights with a Fine or Superior weapon and wears improved armor; a mage casts from an Iron's Spells spellbook
+- [ ] Companions don't make fights too easy, and finding better ones in dangerous places feels worth it
+- [ ] A fallen companion leaves a Resurrection Scroll, which needs a Nether Star. Is that too hard?

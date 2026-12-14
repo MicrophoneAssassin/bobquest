@@ -31,7 +31,7 @@ Versions for other Minecraft releases won't work, so use the links below: they g
 | [Bobquest](https://github.com/MicrophoneAssassin/bobquest/releases) (newest release at the top, under **Assets**) | `bobquest-<version>.jar` |
 | [Iron's Spells 'n Spellbooks 1.21.1-3.16.4](https://modrinth.com/mod/irons-spells-n-spellbooks/version/Gzh2DpBL) | `irons_spellbooks-1.21.1-3.16.4.jar` |
 | [Iron's Lib 1.21.1-2.1.1](https://modrinth.com/mod/irons-lib/version/LCz9eJnc) | `irons_lib-1.21.1-2.1.1.jar` |
-| [GeckoLib 4.7.5.1](https://modrinth.com/mod/geckolib/version/QEqpUJ1G) | `geckolib-neoforge-1.21.1-4.7.5.1.jar` |
+| [GeckoLib 4.9.6](https://modrinth.com/mod/geckolib/version/k7D9pAsm) | `geckolib-neoforge-1.21.1-4.9.6.jar` |
 | [Curios API 9.5.1](https://modrinth.com/mod/curios/version/yohfFbgD) | `curios-neoforge-9.5.1+1.21.1.jar` |
 | [playerAnimator 2.0.1](https://modrinth.com/mod/playeranimator/version/q60QWuOK) | `player-animation-lib-forge-2.0.1+1.21.1.jar` |
 
@@ -79,6 +79,15 @@ Versions for other Minecraft releases won't work, so use the links below: they g
 | [Creeper Overhaul 4.0.6](https://modrinth.com/mod/creeper-overhaul/version/HNrAYCLH) | `CreeperOverhaul-neoforge-1.21.1-4.0.6.jar` | A different creeper for each biome, in place of the usual one |
 | [Resourceful Lib 3.0.12](https://modrinth.com/mod/resourceful-lib/version/x99nCLTm) | `resourcefullib-neoforge-1.21-3.0.12.jar` | Nothing by itself; Variants&Ventures and Creeper Overhaul need it |
 | [Resourceful Config 3.0.11](https://modrinth.com/mod/resourceful-config/version/lSbyRD6v) | `resourcefulconfig-neoforge-1.21-3.0.11.jar` | Nothing by itself; Creeper Overhaul needs it |
+
+**Optional: wildlife and hired companions** (packs after 0.1.3 include these, but nobody has tried them in-game yet)
+
+| Download | File | Adds |
+|---|---|---|
+| [Naturalist 2.0.7](https://modrinth.com/mod/naturalist/version/9Yn8ig4c) | `naturalist-2.0.7-neoforge-1.21.1.jar` | Wild animals that fit their biome |
+| [Critters and Companions 2.7.1](https://modrinth.com/mod/critters-and-companions/version/zEJAY7PW) | `crittersandcompanions-neoforge-1.21.1-2.7.1.jar` | Small animals, some of them pets; also needs GeckoLib 4.9.1 or newer and Architectury (under cosmetic armor below) |
+| [YetAnotherConfigLib 3.8.2](https://modrinth.com/mod/yacl/version/7TVdVtxF) | `yet_another_config_lib_v3-3.8.2+1.21.1-neoforge.jar` | Nothing by itself; Critters and Companions needs it |
+| [Modern Companions 4.45](https://modrinth.com/mod/modern-companions/version/Tm7MSuJT) | `ModernCompanions-4.45.jar` | Companions to hire, from Summon Gems in tavern chests and dangerous places. The pack's `config/modern_companions-common.toml` turns off its own money ([copy it from here](../modpack/config/modern_companions-common.toml)) |
 
 **Optional: horses, carts, ships, furniture and cosmetic armor** (packs from 0.1.3 on include these, but nobody has tried them with Bobquest in-game yet; only Cosmetic Armor needs another mod, Architectury API, which the 0.1.3 pack left out by mistake)
 

@@ -81,8 +81,10 @@ public final class SmithingPerks {
         return stack.getItem() instanceof ArmorItem;
     }
 
+    /** Simply Swords' blades are only in the tag for what takes weapon enchantments. Staffs have qualities of their own. */
     public static boolean isWeapon(ItemStack stack) {
-        return stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES) || stack.is(Items.MACE) || stack.is(Items.TRIDENT);
+        return stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES) || stack.is(Items.MACE) || stack.is(Items.TRIDENT)
+                || stack.is(ItemTags.WEAPON_ENCHANTABLE) && !Focuses.isFocus(stack);
     }
 
     public static boolean isGear(ItemStack stack) {

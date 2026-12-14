@@ -27,9 +27,10 @@ The mods that change the world were locked on 2026-12-13, then opened again the 
 - [x] **Decide on roads between towns.** None for now (2026-12-13); see [On hold](#on-hold).
 - [x] **Choose the mob mods**, since one of them adds places (2026-12-13): [Friends&Foes](https://modrinth.com/mod/friends-and-foes-forge), [Variants&Ventures](https://modrinth.com/mod/variants-and-ventures) and [Creeper Overhaul](https://modrinth.com/mod/creeper-overhaul). They're in the modpack, not tried in-game yet.
 - [x] **Add the world mods** (2026-12-13): [Terralith](https://modrinth.com/mod/terralith), with harsh biomes kept out of the calmer regions by [Bounded Not Free](https://www.curseforge.com/minecraft/mc-mods/bounded-not-free), plus Farmer's Delight, Brewin' And Chewin' and Artifacts. Not seen in-game yet.
+- [x] **Add wildlife and hired companions** (built 2026-12-13, not seen in-game yet): [Naturalist](https://modrinth.com/mod/naturalist), [Critters and Companions](https://modrinth.com/mod/critters-and-companions) and [Modern Companions](https://modrinth.com/mod/modern-companions). Companions come from Summon Gems in our own loot, and spare the party and town golems.
 - [ ] Look at two or three test worlds; see the [testing checklist](TESTING.md#13-extra-new-landscapes-food-and-trinkets).
 - [ ] Add the handy mods: Jade, Comforts, Corpse, Enchantment Descriptions, Inventory Profiles Next and Sophisticated Backpacks.
-- [ ] Add and fit in the gear mods: Lootr, Simply Swords and Immersive Armors. Artifacts' trinkets move into our own loot by danger level here too.
+- [ ] Add and fit in the gear mods: Lootr, Simply Swords and Immersive Armors. Artifacts' trinkets move into our own loot by danger level here too. Simply Swords puts its weapons in every chest by itself, so that needs turning off or fitting in; so do Modern Companions' legendary weapons.
 - [ ] Start the long-term world, but only once the pack is tested.
 
 ### 2. Events and danger levels

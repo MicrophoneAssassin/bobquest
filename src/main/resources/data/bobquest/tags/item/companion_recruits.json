@@ -1,0 +1,24 @@
+{
+  "values": [
+    {
+      "id": "modern_companions:knight_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "modern_companions:archer_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "modern_companions:axeguard_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "modern_companions:arbalist_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "modern_companions:scout_spawn_egg",
+      "required": false
+    }
+  ]
+}

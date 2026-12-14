@@ -1,0 +1,10 @@
+# Only what differs from the mod's own settings; it fills in the rest at the first start.
+# Its houses are turned off by Bobquest itself (data/modern_companions/worldgen/structure_set), since no setting here does it.
+
+[companion]
+	friendlyFireCompanions = false
+	friendlyFirePlayer = false
+
+# Bobquest has coins of its own.
+[currencies]
+	enabled = false

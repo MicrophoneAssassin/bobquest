@@ -276,6 +276,11 @@
           "weight": 1
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [{ "condition": "minecraft:random_chance", "chance": 0.2 }],
+      "entries": [{ "type": "minecraft:tag", "name": "bobquest:companion_veterans", "expand": true }]
     }
   ]
 }

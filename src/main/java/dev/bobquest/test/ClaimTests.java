@@ -154,6 +154,9 @@ public class ClaimTests {
         helper.assertTrue(golem != null, "a golem came");
         helper.assertTrue(golem.isPlayerCreated(), "it never turns on players");
         helper.assertTrue(TownUpkeep.keepGolems(server, town) == null, "the next one waits");
+        var wolf = CompanionTests.wolf(helper, player);
+        helper.assertTrue(dev.bobquest.party.Companions.spares(wolf, golem), "companions leave it alone");
+        wolf.discard();
         golem.discard();
         done(helper);
     }

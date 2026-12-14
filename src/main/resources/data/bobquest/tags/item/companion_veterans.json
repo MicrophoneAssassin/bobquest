@@ -1,0 +1,76 @@
+{
+  "values": [
+    {
+      "id": "modern_companions:vanguard_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "modern_companions:berserker_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "modern_companions:beastmaster_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "modern_companions:cleric_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "modern_companions:alchemist_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "modern_companions:stormcaller_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "modern_companions:fire_mage_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "modern_companions:lightning_mage_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "modern_companions:necromancer_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "modern_companions:wizard_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "modern_companions:sorcerer_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "modern_companions:warlock_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "modern_companions:witch_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "modern_companions:hag_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "modern_companions:cryomancer_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "modern_companions:druid_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "modern_companions:illusionist_spawn_egg",
+      "required": false
+    },
+    {
+      "id": "modern_companions:battlemage_spawn_egg",
+      "required": false
+    }
+  ]
+}
