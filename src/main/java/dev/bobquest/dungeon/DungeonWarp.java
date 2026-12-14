@@ -114,6 +114,11 @@ public final class DungeonWarp {
         return ResourceLocation.fromNamespaceAndPath("betterdungeons", path);
     }
 
+    /** Whether this kind of structure is one of the big dungeons, so opening a main chest clears it. */
+    public static boolean isDungeon(ResourceLocation structure) {
+        return DUNGEONS.containsKey(structure);
+    }
+
     /** For GameTests: treats a structure as a dungeon, or stops when {@code chests} is null. */
     public static void attach(ResourceLocation structure, Set<ResourceLocation> chests) {
         if (chests == null) {

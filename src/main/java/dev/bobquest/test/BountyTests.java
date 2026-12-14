@@ -2,6 +2,7 @@ package dev.bobquest.test;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import dev.bobquest.Bobquest;
@@ -10,14 +11,22 @@ import dev.bobquest.bounty.Bounties;
 import dev.bobquest.bounty.BountyData;
 import dev.bobquest.bounty.BountyJob;
 import dev.bobquest.bounty.BountyKind;
+import dev.bobquest.bounty.BountyPlaces;
+import dev.bobquest.discovery.Place;
 import dev.bobquest.economy.Coins;
+import dev.bobquest.history.History;
+import dev.bobquest.history.ServerHistory;
+import dev.bobquest.region.Region;
 import dev.bobquest.region.Regions;
 import dev.bobquest.skill.Skill;
 import dev.bobquest.skill.SkillService;
+import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -25,6 +34,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -116,6 +126,66 @@ public class BountyTests {
         helper.assertValueEqual(loaded.paidOn(Bounties.today(level)), List.of(paid.id()), "paid today");
         helper.assertTrue(loaded.paidOn(Bounties.today(level) + 1).isEmpty(), "a new day starts over");
         helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void placeJobsNeedThatPlaceCleared(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        MinecraftServer server = level.getServer();
+        ServerPlayer leader = player(helper);
+        ServerPlayer friend = player(helper);
+        ServerPlayer stranger = player(helper);
+        BlockPos board = helper.absolutePos(SPOT);
+        long today = Bounties.today(level);
+        Region region = Regions.at(level, board);
+        Place place = camp(level, 300_001);
+        Place other = camp(level, 300_002);
+        BountyPlaces.set(region, today, place);
+        try {
+            BountyJob job = placeJob(level, board);
+            helper.assertTrue(job != null && job.place().equals(Optional.of(place)), "offered");
+            for (ServerPlayer player : List.of(leader, friend, stranger)) {
+                helper.assertTrue(Bounties.take(player, board, job.id()), "taken");
+                helper.assertFalse(Bounties.take(player, board, job.id()), "only once");
+            }
+
+            // Saved and loaded, and sent to the client.
+            var saved = BountyData.CODEC.encodeStart(NbtOps.INSTANCE, Bounties.data(leader)).getOrThrow();
+            helper.assertValueEqual(BountyData.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow().active(), Bounties.data(leader).active(), "saved jobs");
+            FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+            BountyJob.write(buf, job);
+            helper.assertValueEqual(BountyJob.read(buf), job, "sent job");
+
+            History.clear(server, other, List.of(leader, friend));
+            helper.assertFalse(Bounties.turnIn(leader, job.id()), "another camp doesn't count");
+            History.clear(server, place, List.of(leader, friend));
+            int coins = Coins.total(friend);
+            helper.assertTrue(Bounties.turnIn(leader, job.id()), "done for who cleared it");
+            helper.assertTrue(Bounties.turnIn(friend, job.id()), "and for who helped");
+            helper.assertValueEqual(Coins.total(friend) - coins, job.pay(), "pay");
+            helper.assertFalse(Bounties.turnIn(stranger, job.id()), "not for a stranger");
+
+            helper.assertTrue(placeJob(level, board) == null, "not offered while it lies cleared");
+            History.ready(server, place);
+            helper.assertTrue(placeJob(level, board) != null, "offered once it has refilled");
+            helper.assertFalse(Bounties.take(leader, board, job.id()), "not twice in a day");
+            History.clear(server, place, List.of(stranger));
+            helper.assertTrue(Bounties.turnIn(stranger, job.id()), "a kept job can be done after a refill");
+        } finally {
+            BountyPlaces.set(region, today, null);
+            ServerHistory.get(server).forget(place);
+            ServerHistory.get(server).forget(other);
+        }
+        helper.succeed();
+    }
+
+    /** A made-up bandit camp, far from where tests run. */
+    private static Place camp(ServerLevel level, int chunkX) {
+        return new Place(level.dimension(), Bobquest.id("bandit_camp"), ChunkPos.asLong(chunkX, 0));
+    }
+
+    private static BountyJob placeJob(ServerLevel level, BlockPos board) {
+        return Bounties.offers(level, board, Bounties.today(level)).stream().filter(job -> job.kind() == BountyKind.PLACE).findFirst().orElse(null);
     }
 
     private static void kill(GameTestHelper helper, ServerPlayer killer) {

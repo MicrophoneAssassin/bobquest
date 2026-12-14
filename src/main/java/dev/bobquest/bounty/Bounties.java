@@ -2,12 +2,16 @@ package dev.bobquest.bounty;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import dev.bobquest.Bobquest;
 import dev.bobquest.Config;
+import dev.bobquest.discovery.Place;
 import dev.bobquest.economy.Coins;
+import dev.bobquest.history.BobquestEvent;
 import dev.bobquest.magic.Spells;
 import dev.bobquest.network.BountyStatePayload;
 import dev.bobquest.party.PartyEvents;
@@ -62,7 +66,7 @@ public final class Bounties {
         return level.getGameTime() / DAY_TICKS;
     }
 
-    /** What boards at this spot offer on a day. */
+    /** What boards at this spot offer on a day: kill jobs, hand-in jobs and, if there's one near, a place to clear. */
     public static List<BountyJob> offers(ServerLevel level, BlockPos pos, long day) {
         Region region = Regions.at(level, pos);
         int x = region == null ? 0 : region.cellX();
@@ -74,7 +78,7 @@ public final class Bounties {
             seed = RandomSupport.mixStafford13(seed + part);
         }
         RandomSource random = RandomSource.create(seed);
-        List<BountyKind> kinds = new ArrayList<>(Arrays.stream(BountyKind.values()).filter(k -> k.minDanger <= danger).toList());
+        List<BountyKind> kinds = new ArrayList<>(Arrays.stream(BountyKind.values()).filter(k -> k != BountyKind.PLACE && k.minDanger <= danger).toList());
         Util.shuffle(kinds, random);
         List<BountyJob> jobs = new ArrayList<>();
         for (boolean kill : new boolean[] {true, false}) {
@@ -82,7 +86,18 @@ public final class Bounties {
                 jobs.add(job(day + "/" + dimension + "/" + x + "," + z + "/" + jobs.size(), kind, danger, random));
             }
         }
+        Place place = region == null ? null : BountyPlaces.of(level, region, day, random);
+        if (place != null) {
+            jobs.add(placeJob(level, day, place));
+        }
         return jobs;
+    }
+
+    /** The job to clear a place. Regions next to each other may name the same one, and then it's the same job. */
+    private static BountyJob placeJob(ServerLevel level, long day, Place place) {
+        int danger = Regions.danger(level, place.approximatePos());
+        String id = day + "/" + place.dimension().location() + "/" + place.structure() + "/" + place.startChunk();
+        return new BountyJob(id, BountyKind.PLACE, 1, BountyKind.PLACE.pay * danger, danger, Optional.of(place));
     }
 
     /** More danger pays better: kill jobs because the mobs have to die there, hand-in jobs because they ask for more. */
@@ -112,11 +127,11 @@ public final class Bounties {
     public static boolean take(ServerPlayer player, BlockPos board, String id) {
         ServerLevel level = player.serverLevel();
         BountyData data = data(player);
-        if (canTake(player) <= 0 || data.find(id) != null || data.paidOn(today(level)).contains(id)) {
+        if (canTake(player) <= 0 || data.paidOn(today(level)).contains(id)) {
             return false;
         }
         for (BountyJob job : offers(level, board, today(level))) {
-            if (job.id().equals(id)) {
+            if (job.id().equals(id) && !data.isOn(job)) {
                 data.add(job);
                 level.playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0f, 1.0f);
                 return true;
@@ -133,7 +148,7 @@ public final class Bounties {
             return false;
         }
         BountyJob job = active.job();
-        if (!job.kind().kill()) {
+        if (job.kind().handIn()) {
             int given = takeItems(player, job.kind(), job.count() - active.progress());
             active = new BountyData.Active(job, active.progress() + given, active.skill());
             data.update(active);
@@ -144,7 +159,7 @@ public final class Bounties {
         data.remove(id);
         data.recordPaid(today(player.serverLevel()), id);
         Coins.give(player, job.pay());
-        Skill skill = job.kind().kill() ? active.skill().orElse(Skill.DEFENSE) : job.kind().skill();
+        Skill skill = job.kind().handIn() ? job.kind().skill() : active.skill().orElse(Skill.DEFENSE);
         if (SkillEvents.earnsXp(player)) {
             SkillService.grant(player, skill, job.xp());
         }
@@ -207,18 +222,49 @@ public final class Bounties {
             if (before.done() || danger < job.danger() || !job.kind().matches(mob)) {
                 continue;
             }
-            BountyData.Active now = new BountyData.Active(job, before.progress() + 1, Optional.of(PartyEvents.sharedSkill(player)));
-            data.update(now);
+            advance(player, before);
             changed = true;
-            if (now.done()) {
-                player.sendSystemMessage(Component.translatable("bobquest.bounty.done", job.title()).withStyle(ChatFormatting.GREEN));
-                player.playNotifySound(SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8f, 0.8f);
-            } else {
-                player.displayClientMessage(Component.translatable("bobquest.bounty.progress", job.title(), now.progress(), job.count()), true);
-            }
         }
         if (changed) {
             sync(player);
+        }
+    }
+
+    /** One more towards a job that takes fighting, and tells the player. */
+    private static void advance(ServerPlayer player, BountyData.Active before) {
+        BountyJob job = before.job();
+        BountyData.Active now = new BountyData.Active(job, before.progress() + 1, Optional.of(PartyEvents.sharedSkill(player)));
+        data(player).update(now);
+        if (now.done()) {
+            player.sendSystemMessage(Component.translatable("bobquest.bounty.done", job.title()).withStyle(ChatFormatting.GREEN));
+            player.playNotifySound(SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8f, 0.8f);
+        } else {
+            player.displayClientMessage(Component.translatable("bobquest.bounty.progress", job.title(), now.progress(), job.count()), true);
+        }
+    }
+
+    // ---- Places ----
+
+    /**
+     * Finishes the jobs for a place for everyone credited with clearing it. Others who are on one hear that
+     * somebody was there first: theirs stays, to be done once the place refills.
+     */
+    @SubscribeEvent
+    static void onPlaceCleared(BobquestEvent.PlaceCleared event) {
+        Set<ServerPlayer> players = new LinkedHashSet<>(event.players());
+        players.addAll(event.server().getPlayerList().getPlayers());
+        for (ServerPlayer player : players) {
+            for (BountyData.Active active : data(player).active()) {
+                if (active.done() || !active.job().place().equals(Optional.of(event.place()))) {
+                    continue;
+                }
+                if (event.players().contains(player) && SkillEvents.earnsXp(player)) {
+                    advance(player, active);
+                    sync(player);
+                } else {
+                    player.sendSystemMessage(Component.translatable("bobquest.bounty.missed", event.place().name()).withStyle(ChatFormatting.YELLOW));
+                }
+            }
         }
     }
 

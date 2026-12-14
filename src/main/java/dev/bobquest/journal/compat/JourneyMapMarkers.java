@@ -4,6 +4,7 @@ import dev.bobquest.Bobquest;
 import dev.bobquest.discovery.Place;
 import dev.bobquest.journal.PagesData;
 import dev.bobquest.journal.TravelPoint;
+import dev.bobquest.network.BountyStatePayload;
 import dev.bobquest.network.JournalPagesPayload;
 import dev.bobquest.network.JournalStatePayload;
 import journeymap.api.v2.client.IClientAPI;
@@ -18,8 +19,8 @@ import net.minecraft.resources.ResourceLocation;
 /**
  * Client side, only touched when JourneyMap is installed: shows the journal on JourneyMap's
  * minimap and full map as markers (places as target points, towns as green banners, known travel
- * points as light blue banners, the player's pins as banners in other colors). They're overlays, not saved waypoints, and are redrawn whenever
- * the server sends a new journal or new pins.
+ * points as light blue banners, places to clear for a job as red crosses, the player's pins as banners in other colors). They're overlays, not saved waypoints, and are redrawn whenever
+ * the server sends a new journal, new pins or new jobs.
  */
 public final class JourneyMapMarkers {
     static volatile IClientAPI api;
@@ -44,6 +45,12 @@ public final class JourneyMapMarkers {
             for (JournalStatePayload.PointEntry p : state.points()) {
                 if (p.kind() != TravelPoint.Kind.TOWN && p.kind() != TravelPoint.Kind.CASTLE) {
                     show(jm, "point/" + p.key(), p.dimension(), p.pos(), "light_blue_banner", p.name());
+                }
+            }
+            for (BountyStatePayload.Active active : BountyStatePayload.latest.active()) {
+                Place place = active.job().place().orElse(null);
+                if (place != null && !active.done()) {
+                    show(jm, "job/" + active.job().id(), place.dimension().location(), place.approximatePos(), "red_x", active.job().title().getString());
                 }
             }
             for (PagesData.Pin p : JournalPagesPayload.latest.pins()) {

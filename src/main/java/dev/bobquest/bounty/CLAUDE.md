@@ -1,6 +1,6 @@
 # Notes for `bounty/`
 
-Bounty boards: daily jobs to kill mobs or hand in items, for coins and skill XP.
+Bounty boards: daily jobs to kill mobs, hand in items or clear a place, for coins and skill XP.
 
 - `BountyKind`: what jobs can ask for, with the usual count and pay at danger 1. Mobs go by class, so variants from other mods count. Ids are saved and are the lang keys (`bobquest.bounty.<id>`).
 - `BountyJob`: one offered job. XP is pay × `XP_PER_COPPER`. Whoever takes it keeps the whole job, so retuning `BountyKind` doesn't change jobs already taken.
@@ -12,4 +12,10 @@ Rules: 3 jobs at once (`MAX_ACTIVE`) and `Config.BOUNTIES_PER_DAY` paid per day,
 
 `network/BountyStatePayload` carries the player's jobs, plus the board's offers when they're at one; `client/BountyScreen` and the journal's Jobs tab read it. Jobs are given up only in the journal.
 
-Not built: jobs that send players to a place ("radiant" quests). They should be a new sort of `BountyKind` listening to `history/`'s `PlaceCleared`. Cleared places refill (`refill/CLAUDE.md`); `ServerHistory.cleared` says whether one is waiting to.
+## Jobs to clear a place
+
+- `BountyKind.PLACE`, one per region per day on top of the four, with the `Place` in `BountyJob.place`. Never picked with the other kinds. The id names the day and the place, so two regions offering the same place offer the same job, and `BountyData.isOn` also stops a second day's job for it.
+- `BountyPlaces` finds the place: guarded places (`Encounters.guarding`) and big dungeons (`DungeonWarp.isDungeon`) within `RANGE` chunks of the region's middle, not lying cleared, not in a claimed town. It asks the seed the way `/locate` does, so it makes no land, but a search can take 0.2 s (measured 2026-12-13). That's why it's capped (`MAX_CHECKS`, `MAX_LOOKS`) and kept in memory for the day. Nothing found means no such job. After a restart the same day, a region whose place was cleared can offer another.
+- It's done when `PlaceCleared` is posted for that place, for the credited players. Anyone else on the job is told, keeps it, and can do it once the place refills.
+- The GameTest world has no structures: tests put a place in with `BountyPlaces.set`. To try the search itself, open a board in a normal world.
+- Maps mark the place with a red cross (`MapMarkers`, `JourneyMapMarkers`).

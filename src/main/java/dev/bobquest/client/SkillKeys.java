@@ -102,6 +102,7 @@ public final class SkillKeys {
             askedForRole = false;
             dev.bobquest.network.CharterStatePayload.latest = null;
             dev.bobquest.network.JournalStatePayload.latest = dev.bobquest.network.JournalStatePayload.EMPTY;
+            dev.bobquest.network.BountyStatePayload.latest = dev.bobquest.network.BountyStatePayload.empty();
             if (net.neoforged.fml.ModList.get().isLoaded("journeymap")) {
                 dev.bobquest.journal.compat.JourneyMapMarkers.refresh(dev.bobquest.network.JournalStatePayload.EMPTY);
                 dev.bobquest.journal.compat.JourneyMapRegions.clear();

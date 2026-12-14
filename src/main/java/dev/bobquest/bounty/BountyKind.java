@@ -32,6 +32,9 @@ public enum BountyKind implements StringRepresentable {
     WITCHES("witches", 2, 14, 2, Items.GLASS_BOTTLE, mob -> mob instanceof Witch),
     ILLAGERS("illagers", 5, 20, 2, Items.CROSSBOW, mob -> mob instanceof AbstractIllager),
 
+    /** Clear the place the job names. Never picked like the others, see {@link BountyPlaces}. */
+    PLACE("place", 1, 36, 1, Items.FILLED_MAP, null, null, null),
+
     LOGS("logs", 32, 10, Skill.WOODCUTTING, Items.OAK_LOG, stack -> stack.is(ItemTags.LOGS)),
     COAL("coal", 16, 10, Skill.MINING, Items.COAL, stack -> stack.is(ItemTags.COALS)),
     IRON("iron", 10, 16, Skill.MINING, Items.IRON_INGOT, stack -> stack.is(Items.IRON_INGOT)),
@@ -79,6 +82,11 @@ public enum BountyKind implements StringRepresentable {
         return mob != null;
     }
 
+    /** Whether the job is to bring items. */
+    public boolean handIn() {
+        return item != null;
+    }
+
     public boolean matches(LivingEntity entity) {
         return mob != null && mob.test(entity);
     }
@@ -87,7 +95,7 @@ public enum BountyKind implements StringRepresentable {
         return item != null && !stack.isEmpty() && item.test(stack);
     }
 
-    /** The skill a hand-in job teaches; null for kill jobs, which teach the skill of the weapon used. */
+    /** The skill a hand-in job teaches; null for the others, which teach the skill of the weapon used. */
     public Skill skill() {
         return skill;
     }

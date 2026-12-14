@@ -4,18 +4,22 @@ import java.util.ArrayList;
 import java.util.List;
 
 import dev.bobquest.bounty.BountyJob;
+import dev.bobquest.discovery.Place;
 import dev.bobquest.economy.Coins;
 import dev.bobquest.network.BountyActionPayload;
 import dev.bobquest.network.BountyActionPayload.Action;
 import dev.bobquest.network.BountyStatePayload;
 import dev.bobquest.network.BountyStatePayload.Status;
+import dev.bobquest.network.JournalStatePayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
@@ -26,7 +30,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public class BountyScreen extends BobquestScreen {
     static final int GREEN = 0xFF7FD67F;
     private static final int DIM_TEXT = 0xFF707070;
-    private static final int ROW = 23;
+    private static final int ROW = 22;
     private static final int BUTTON = 62;
 
     private record Text(int x, int y, Component text, int color) {
@@ -59,6 +63,9 @@ public class BountyScreen extends BobquestScreen {
             screen.rebuildWidgets();
         } else if (minecraft.screen instanceof JournalScreen journal) {
             journal.jobsChanged();
+        }
+        if (ModList.get().isLoaded("journeymap")) {
+            dev.bobquest.journal.compat.JourneyMapMarkers.refresh(JournalStatePayload.latest);
         }
     }
 
@@ -96,8 +103,8 @@ public class BountyScreen extends BobquestScreen {
         for (BountyStatePayload.Active active : state.active()) {
             BountyJob job = active.job();
             row(y, job, progress(active), SkillsScreen.WHITE);
-            Button turnIn = button(y, job.kind().kill() ? "bobquest.screen.bounty.collect" : "bobquest.screen.bounty.hand_in", Action.TURN_IN, job);
-            turnIn.active = active.done() || !job.kind().kill();
+            Button turnIn = button(y, job.kind().handIn() ? "bobquest.screen.bounty.hand_in" : "bobquest.screen.bounty.collect", Action.TURN_IN, job);
+            turnIn.active = active.done() || job.kind().handIn();
             turnIn.setTooltip(Tooltip.create(about(job)));
             y += ROW;
         }
@@ -116,20 +123,32 @@ public class BountyScreen extends BobquestScreen {
                 .bounds(left + panelWidth - BUTTON, y, BUTTON, 18).build());
     }
 
-    /** "2s, 270 XP, danger 2+". */
+    /** "2s, 270 XP, danger 2+", or for a place "8s, 1080 XP, danger 2, 640 m NE". */
     static Component reward(BountyJob job) {
         MutableComponent line = Component.translatable("bobquest.screen.bounty.reward", Coins.describe(job.pay()), job.xp());
+        if (job.place().isPresent()) {
+            Place place = job.place().get();
+            BlockPos pos = place.approximatePos();
+            return line.append(Component.translatable("bobquest.screen.bounty.place", job.danger(),
+                    JournalScreen.where(place.dimension().location(), pos.getX(), pos.getZ())));
+        }
         return job.kind().kill() && job.danger() > 1
                 ? line.append(Component.translatable("bobquest.screen.bounty.danger", job.danger())) : line;
     }
 
     /** The reward after how far the job is, e.g. "3 / 10: 2s, 270 XP". */
     static Component progress(BountyStatePayload.Active active) {
+        if (active.job().place().isPresent()) {
+            return reward(active.job());
+        }
         return Component.translatable("bobquest.screen.bounty.progress", active.progress(), active.job().count(), reward(active.job()));
     }
 
     /** What counts for the job and which skill gets the XP. */
     static Component about(BountyJob job) {
+        if (job.place().isPresent()) {
+            return Component.translatable("bobquest.screen.bounty.about_place");
+        }
         return job.kind().kill() ? Component.translatable("bobquest.screen.bounty.about_kill", job.danger())
                 : Component.translatable("bobquest.screen.bounty.about_items", Component.translatable("skill.bobquest." + job.kind().skill().id()));
     }

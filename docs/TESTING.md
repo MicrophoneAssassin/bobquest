@@ -150,11 +150,15 @@ Regions and danger (new in 0.1.3):
 - [ ] Journal, Notes tab: write a long note, scroll it, close the journal halfway through typing and find it saved. Typing a "j" doesn't close the journal
 - [ ] JourneyMap (M) shows the same ones
 - [ ] Bounty board: there's one in front of the starter tavern in a new world, facing the door, and one inside generated taverns. It looks like a notice board, also in your hand
-- [ ] Both open the same board: you see the same four jobs, and both can take the same one. The screen fits at your GUI scale
+- [ ] Both open the same board: you see the same four or five jobs, and both can take the same one. The screen fits at your GUI scale, also with five jobs offered and three taken
 - [ ] Both take a kill job, then only A kills: it counts for B too while you're close together in the party, and both get paid at a board
 - [ ] Hand in part of an item job, then the rest. The pay feels right for the work
 - [ ] Journal, Jobs tab: your progress shows, and giving up a job asks first
 - [ ] A board in a more dangerous region has other jobs that pay more, and kills near spawn don't count for them
+- [ ] Many boards also have a "Clear this place" job. Both take it: the distance and direction are right, and a held map and JourneyMap (M) mark the place with a red cross
+- [ ] Go there and beat the leader (or open the main chest of a big dungeon) together: the job is done for both, the cross is gone, and the pay feels right for the trip
+- [ ] Only A takes such a job and stays away while B clears the place: A is told, and keeps the job until the place refills (`/bobquest refill`) or gives it up
+- [ ] Opening a board doesn't make the game stutter, also the first time in a region that day
 
 ## 7. The castle
 

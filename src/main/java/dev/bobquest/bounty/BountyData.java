@@ -14,7 +14,7 @@ public class BountyData {
     /**
      * A job someone is on.
      *
-     * @param skill for kill jobs, the skill of the weapon held at the last kill, which gets the XP
+     * @param skill for jobs that take fighting, the skill of the weapon held when one last counted, which gets the XP
      */
     public record Active(BountyJob job, int progress, Optional<Skill> skill) {
         static final Codec<Active> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -60,6 +60,11 @@ public class BountyData {
             }
         }
         return null;
+    }
+
+    /** Whether the player is on this job, or on another day's job for the same place. */
+    public boolean isOn(BountyJob job) {
+        return active.stream().map(Active::job).anyMatch(a -> a.id().equals(job.id()) || a.place().isPresent() && a.place().equals(job.place()));
     }
 
     /** Ids of the jobs paid out on {@code today}. */

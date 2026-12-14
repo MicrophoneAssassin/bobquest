@@ -596,22 +596,32 @@ public class JournalScreen extends BobquestScreen {
     }
 
     private double distance(Row row) {
-        double dx = row.x() + 0.5 - minecraft.player.getX();
-        double dz = row.z() + 0.5 - minecraft.player.getZ();
+        return distance(row.x(), row.z());
+    }
+
+    private static double distance(int x, int z) {
+        Minecraft minecraft = Minecraft.getInstance();
+        double dx = x + 0.5 - minecraft.player.getX();
+        double dz = z + 0.5 - minecraft.player.getZ();
         return Math.sqrt(dx * dx + dz * dz);
     }
 
     /** "312 m NE" in this dimension, or the dimension's name elsewhere. */
     private Component where(Row row) {
-        if (!row.dimension().equals(minecraft.player.level().dimension().location())) {
-            return dimensionName(row.dimension());
+        return where(row.dimension(), row.x(), row.z());
+    }
+
+    static Component where(ResourceLocation dimension, int x, int z) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!dimension.equals(minecraft.player.level().dimension().location())) {
+            return dimensionName(dimension);
         }
-        int dist = (int) Math.round(distance(row));
+        int dist = (int) Math.round(distance(x, z));
         if (dist < 16) {
             return Component.translatable("bobquest.screen.journal.nearby");
         }
-        double dx = row.x() + 0.5 - minecraft.player.getX();
-        double dz = row.z() + 0.5 - minecraft.player.getZ();
+        double dx = x + 0.5 - minecraft.player.getX();
+        double dz = z + 0.5 - minecraft.player.getZ();
         return Component.translatable("bobquest.screen.journal.away", dist, Component.translatable("bobquest.direction." + direction(dx, dz)));
     }
 

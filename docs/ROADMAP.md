@@ -14,7 +14,7 @@ How the order was picked:
 | ⬜ | [1. Modpack and world](#1-modpack-and-world) | A settled set of mods and a world worth keeping | |
 | ✅ | [2. Events and danger levels](#2-events-and-danger-levels) | Two small systems nearly everything else uses | |
 | ⬜ | [3. Mobs and refilling dungeons](#3-mobs-and-refilling-dungeons) | More to fight, and reasons to go back | Steps 1 and 2 |
-| ⬜ | [4. Quests](#4-quests) | Jobs, bounties and rewards | Step 2; better after step 3 |
+| ✅ | [4. Quests](#4-quests) | Jobs, bounties and rewards | Step 2; better after step 3 |
 | ⬜ | [5. Townspeople](#5-townspeople) | Trainers, shopkeepers, quest givers, guards | Step 4 for quest givers |
 | ⬜ | [6. The big ideas](#6-the-big-ideas) | Story quests, guilds, sieges, raids and more | Depends on the idea |
 
@@ -54,7 +54,7 @@ Built ourselves (decided 2026-12-13), because quests have to know our places, co
 
 - [x] Quest tracking, a journal tab and credit for the whole party (built 2026-12-13 for bounty jobs, not seen in-game yet).
 - [x] A bounty board: a block that gives out jobs to kill mobs or hand in items (built 2026-12-13, not seen in-game yet). Each region has four jobs a day, the same for everyone, and more danger pays better. Boards are in taverns and can be crafted.
-- [ ] Radiant quests: generated jobs that send players to places already in the world.
+- [x] Radiant quests (built 2026-12-13, not seen in-game yet). Most regions have a fifth job each day: clear a guarded place or big dungeon within about 1000 blocks. Maps mark it, the whole party gets credit, and more danger pays better.
 
 ### 5. Townspeople
 

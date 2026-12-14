@@ -28,7 +28,11 @@ public record BountyStatePayload(List<Active> active, int canTake, Optional<Boar
     public static final Type<BountyStatePayload> TYPE = new Type<>(Bobquest.id("bounty_state"));
 
     /** The newest state this client received. Only set on the client. */
-    public static volatile BountyStatePayload latest = new BountyStatePayload(List.of(), 0, Optional.empty(), false);
+    public static volatile BountyStatePayload latest = empty();
+
+    public static BountyStatePayload empty() {
+        return new BountyStatePayload(List.of(), 0, Optional.empty(), false);
+    }
 
     public record Active(BountyJob job, int progress) {
         public boolean done() {
@@ -89,7 +93,7 @@ public record BountyStatePayload(List<Active> active, int canTake, Optional<Boar
         long left = Bounties.DAY_TICKS - level.getGameTime() % Bounties.DAY_TICKS;
         return new Board(pos, region == null ? "" : Regions.name(level, region), (int) Math.ceilDiv(left, 1200L),
                 Bounties.offers(level, pos, today).stream().map(job -> new Offer(job,
-                        data.find(job.id()) != null ? Status.TAKEN : paid.contains(job.id()) ? Status.PAID : Status.OPEN)).toList());
+                        data.isOn(job) ? Status.TAKEN : paid.contains(job.id()) ? Status.PAID : Status.OPEN)).toList());
     }
 
     @Override

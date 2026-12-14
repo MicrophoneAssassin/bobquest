@@ -3,6 +3,8 @@ package dev.bobquest.journal;
 import java.util.HashMap;
 import java.util.Map;
 
+import dev.bobquest.bounty.Bounties;
+import dev.bobquest.bounty.BountyData;
 import dev.bobquest.discovery.Discovery;
 import dev.bobquest.discovery.Place;
 import dev.bobquest.town.Town;
@@ -22,7 +24,7 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 /**
  * Markers on vanilla filled maps: while a player holds a map, it shows the places they've
  * discovered, every town (green banner), the travel points they know (light blue banner) and
- * their own pins (banners in other colors).
+ * their own pins (banners in other colors) and the places their jobs send them to (a red cross).
  * Markers are kept in the map's live data, not saved; they're refreshed once a second and
  * follow whoever holds the map. Places that have a vanilla map icon use it.
  */
@@ -64,6 +66,12 @@ public final class MapMarkers {
             for (TravelPoint p : Travel.known(player)) {
                 if (p.dimension().equals(data.dimension) && p.kind() != TravelPoint.Kind.TOWN && p.kind() != TravelPoint.Kind.CASTLE) {
                     wanted.put(PREFIX + "point/" + p.key(), new Marker(MapDecorationTypes.LIGHT_BLUE_BANNER, p.pos(), Component.literal(p.name())));
+                }
+            }
+            for (BountyData.Active active : Bounties.data(player).active()) {
+                Place place = active.job().place().orElse(null);
+                if (place != null && !active.done() && place.dimension().equals(data.dimension)) {
+                    wanted.put(PREFIX + "job/" + active.job().id(), new Marker(MapDecorationTypes.RED_X, place.approximatePos(), active.job().title()));
                 }
             }
             for (PagesData.Pin pin : Pages.data(player).pins()) {
