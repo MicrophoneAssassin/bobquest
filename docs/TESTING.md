@@ -254,7 +254,8 @@ Only with Terralith, Bounded Not Free, Farmer's Delight, Brewin' And Chewin' and
 - [ ] The starter tavern stands well on the new land, and the land around it is good to build on
 - [ ] Harsh biomes stay out: none of the dark or frozen ones within about 1000 blocks of the middle, no volcanoes or Yellowstone within 2000. Where one was held back there's taiga instead; does that look natural?
 - [ ] JourneyMap's danger colors fit the land: volcanic peaks and Yellowstone are 3, a volcanic crater 4
-- [ ] Homesteads, hamlets and bandit camps turn up in the new biomes and stand well on the ground
+- [x] Homesteads, hamlets and bandit camps turn up in the new biomes and stand well on the ground (built with `/bobquest spawn all`; steep land, but fine, 2026-12-14)
+- [ ] No heavy lag on reaching a new place. Seen once, at a homestead right after `/bobquest spawn all` in a new world; gone after rejoining, cause unknown (the server kept up, so look at the client). If it's back, before quitting: a screenshot with F3 open (FPS, memory, `ms ticks`), and whether a map was in hand
 - [ ] Terralith's places show their names; mage towers and the Frozen Spire have a leader and a stash, and aren't too hard with the mobs they bring themselves
 - [ ] The starter chest and tavern chests hold new food and drinks
 - [ ] Farmer's Delight has a cooking pot too. Is having two confusing?
@@ -284,5 +285,5 @@ Only with Jade, Comforts, Corpse, Enchantment Descriptions, Inventory Profiles N
 - [ ] **Comforts:** sleep in a sleeping bag away from home and die or use a waystone: your bed respawn doesn't move; hang and use a hammock during the day
 - [ ] **Corpse:** die inside a claimed town and outside one: a corpse spawns holding your inventory (note Curios/Cosmetic Armor items follow their own mod rules), skills/perks/attachments stay intact with no extra penalty, and non-player explosions in town don't destroy it
 - [ ] **Enchantment Descriptions:** hover over an enchanted item or book to read its description
-- [ ] **Inventory Profiles Next:** sorting (`R` in a chest or the inventory) works, and holding `R` in the game only picks spells
+- [ ] **Inventory Profiles Next:** sorting (`R` in a chest or the inventory) works, and holding `R` in the game only picks spells. No purple arrows on the slots, and its buttons in a chest don't overlap our Sort button (which is hidden when this mod is installed)
 - [ ] **Sophisticated Backpacks:** wear and place a backpack; in a claimed town, creepers don't blow up placed backpacks. No monsters wear backpacks, none turn up in chests, the mob catcher upgrades can't be crafted, and an artifact can't be put in a backpack
