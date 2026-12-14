@@ -33,7 +33,7 @@ Handy commands: `/bobquest kit test` (nearly everything at once: iron gear, spel
 - [X] Hold R to pick Firebolt, then cast it with V, and by right-clicking with the wand
 - [X] Press Z while looking at a block: a bell, and a diamond with the block's name
 - [X] Log out and back in: no second wand or spellbook
-- [NO] The name and danger of the region you're in show above the hotbar
+- [ ] The name and danger of the region you're in show above the hotbar for about 5 seconds once the loading screen is gone (needs a build newer than 0.1.3, where it ran out behind the loading screen)
 - [N/A] A world from 0.1.2 opens, with its skills, towns, waystones and castle as they were
 
 ## 2. Pings (Z)

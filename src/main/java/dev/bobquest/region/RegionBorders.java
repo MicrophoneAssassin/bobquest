@@ -4,7 +4,11 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import org.jetbrains.annotations.Nullable;
+
 import dev.bobquest.Bobquest;
+import dev.bobquest.network.RegionEnteredPayload;
+import dev.bobquest.town.TownService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -14,8 +18,9 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Tells players the name and danger of the region they walk into, above the hotbar, and when they join. */
+/** Tells players the name and danger of the region they walk into, and of the one they join in. {@code client/RegionBanner} shows it. */
 @EventBusSubscriber(modid = Bobquest.MODID)
 public final class RegionBorders {
     private static final int CHECK_EVERY_TICKS = 20;
@@ -33,14 +38,23 @@ public final class RegionBorders {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % CHECK_EVERY_TICKS != 5 || player.isSpectator()) {
             return;
         }
-        Region now = Regions.at(player.serverLevel(), player.blockPosition());
+        RegionEnteredPayload entered = entered(player, player.blockPosition());
+        if (entered != null && TownService.canSend(player)) {
+            PacketDistributor.sendToPlayer(player, entered);
+        }
+    }
+
+    /** What to tell a player who is now at {@code pos}, or null if they already know. Remembers that they were told. */
+    @Nullable
+    public static RegionEnteredPayload entered(ServerPlayer player, BlockPos pos) {
+        Region now = Regions.at(player.serverLevel(), pos);
         if (now == null) {
             LAST.remove(player.getUUID());
-        } else if (crossed(LAST.get(player.getUUID()), now, player.blockPosition())) {
+        } else if (crossed(LAST.get(player.getUUID()), now, pos)) {
             LAST.put(player.getUUID(), now);
-            player.displayClientMessage(Component.translatable("bobquest.region.entering",
-                    Component.literal(Regions.name(player.serverLevel(), now)).withStyle(ChatFormatting.GOLD), danger(now.danger())), true);
+            return new RegionEnteredPayload(Regions.name(player.serverLevel(), now), now.danger());
         }
+        return null;
     }
 
     @SubscribeEvent

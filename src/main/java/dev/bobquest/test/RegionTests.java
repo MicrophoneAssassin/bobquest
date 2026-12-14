@@ -6,6 +6,7 @@ import java.util.Set;
 
 import dev.bobquest.Bobquest;
 import dev.bobquest.Config;
+import dev.bobquest.network.RegionEnteredPayload;
 import dev.bobquest.network.RegionMapPayload;
 import dev.bobquest.region.Region;
 import dev.bobquest.region.RegionBorders;
@@ -20,6 +21,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biomes;
@@ -112,6 +114,22 @@ public class RegionTests {
         helper.assertFalse(RegionBorders.crossed(west, east, border.east(5)), "nor do a few steps over the border");
         helper.assertTrue(RegionBorders.crossed(west, east, border.east(20)), "well past it does");
         helper.assertTrue(RegionBorders.crossed(new Region(Level.NETHER, 0, 0, 0, 0, 2), west, BlockPos.ZERO), "another dimension does");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void playersAreToldOncePerRegion(GameTestHelper helper) {
+        ServerPlayer player = MockPlayers.join(helper);
+        BlockPos home = new BlockPos(0, 64, 0);
+        BlockPos away = new BlockPos(5000, 64, 0);
+        Region region = Regions.at(helper.getLevel(), home);
+        RegionEnteredPayload first = RegionBorders.entered(player, home);
+        helper.assertValueEqual(first, new RegionEnteredPayload(Regions.name(helper.getLevel(), region), region.danger()), "told on joining");
+        helper.assertTrue(RegionBorders.entered(player, home) == null, "staying says nothing");
+        helper.assertTrue(RegionBorders.entered(player, away) != null, "told in the next region");
+        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        RegionEnteredPayload.STREAM_CODEC.encode(buf, first);
+        helper.assertValueEqual(RegionEnteredPayload.STREAM_CODEC.decode(buf), first, "the message after the trip to the client");
         helper.succeed();
     }
 
