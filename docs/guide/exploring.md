@@ -34,11 +34,12 @@ The modpack adds Terralith's biomes, and Bobquest's homesteads, hamlets and band
 
 ## Journal and travel
 
-Press **J** for the journal. It has six tabs, and lines about places say how far away they are and which way (or which dimension they're in):
+Press **J** for the journal. It has seven tabs, and lines about places say how far away they are and which way (or which dimension they're in):
 
 - **Places:** everything you've discovered, with "(cleared)" after a guarded place whose leader is dead. Discoveries are your own; party members don't share them.
 - **Towns:** every claimed town on the server and its level.
 - **Castle:** who found the castle, where it is, and what each wing needs.
+- **Jobs:** the [bounty board](#bounty-boards) jobs you're on and your progress. This is where you give one up.
 - **Travel:** the travel points you can travel to.
 - **Pins:** spots you marked yourself. Stand somewhere, type a name, pick a color and press **Pin here**; without a name it becomes "Pin 1" and so on. **Edit** renames, recolors or deletes one. Up to 100.
 - **Notes:** your own notes, with the last edited on top. A note's first line is its title. Up to 50, of 1,000 characters each.
@@ -54,9 +55,9 @@ Pins and notes are yours alone, and dying doesn't lose them. Closing the journal
 
 You can travel to a point once you've stood next to it ("Travel point found"), or once anyone in your party has. To travel, stand by a waystone or a level 3 charter, open the journal (J, or use the waystone) and press **Go** on the Travel tab.
 
-**Maps:** hold a filled map and it shows your discovered places (villages, mansions, monuments, jungle temples, witch huts and trial chambers with their usual map icons, others as a small target), every town as a green banner, the waystones you know as light blue banners and your pins as banners in their own colors, with their names. The markers follow whoever holds the map.
+**Maps:** hold a filled map and it shows your discovered places (villages, mansions, monuments, jungle temples, witch huts and trial chambers with their usual map icons, others as a small target), every town as a green banner, the waystones you know as light blue banners, the places your bounty jobs want cleared as red crosses, and your pins as banners in their own colors, with their names. The markers follow whoever holds the map.
 
-**Map mods (optional):** with [JourneyMap](https://www.curseforge.com/minecraft/mc-mods/journeymap) installed on the client, the same places, towns, waystones and pins show on its full map (and minimap), and so do the [regions](#regions-and-danger) and their danger. The first time you join a world with both mods, Bobquest hides the minimap and moves the full map from J to **M**, unless you had already picked another key; after that your own settings stay (Ctrl+J shows the minimap again). With [squaremap](https://modrinth.com/plugin/squaremap) on the server, its web map gets a Towns layer (each border as a green circle) and a Waystones layer; discovered places stay off it since they're personal. Bobquest works without either.
+**Map mods (optional):** with [JourneyMap](https://www.curseforge.com/minecraft/mc-mods/journeymap) installed on the client, the same places, towns, waystones, pins and job places show on its full map (and minimap), and so do the [regions](#regions-and-danger) and their danger. The first time you join a world with both mods, Bobquest hides the minimap and moves the full map from J to **M**, unless you had already picked another key; after that your own settings stay (Ctrl+J shows the minimap again). With [squaremap](https://modrinth.com/plugin/squaremap) on the server, its web map gets a Towns layer (each border as a green circle) and a Waystones layer; discovered places stay off it since they're personal. Bobquest works without either.
 
 ## Structures
 
@@ -67,6 +68,18 @@ Buildings can also be generated from scratch: code builds a cottage, two-story h
 Structures are defined in `tools/structures.py`; run `python tools/structures.py` after editing it to regenerate the worldgen files. [docs/STRUCTURES.md](../STRUCTURES.md) explains how to build and save one, and lists the biome palettes and the current structures. Towns are laid out by code too: the Abandoned Hamlet is a square with a well and lamp posts, two to four roads that follow the ground (some with side roads), and buildings along them with roles, each with its own rooms: a tavern (tables and chairs, a kitchen with a cooking pot, beds to rent) and a smithy (forge, anvil, smithing table, grindstone) nearest the square, often an alchemist (brewing stands, a cauldron, shelves of books), half the time a shrine, homes, fields further out, and sometimes a lookout tower at the end of a road. Role buildings' chests hold loot for their trade. Every building fits its own patch of dry, gentle ground with its door on the road. `/bobquest town [seed]` builds one in front of you.
 
 New worlds start with a **starter tavern** at spawn: the ground is levelled, the tavern is built in the biome's materials, its chest holds a small starter kit, and two named chests by the door hold the **Adventurer's Pack** (iron weapons and armor, bow, shield, food, torches, a bed) and the **Crafter's Pack** (iron tools, fishing rod, and what you need to try smithing, enchanting, alchemy, cooking and farming). Each chest fills once, for whoever opens it first; `/bobquest kit` hands out the same packs any time. New players appear inside it, and so does anyone who dies without a bed. It's built once, when the world is created, so existing worlds don't get one; the `starterTavern` config option turns it off. Its build is also a placeholder.
+
+## Bounty boards
+
+Bounty boards offer paid jobs. There's one in front of the starter tavern (in worlds created from now on), one inside generated taverns, and you can craft your own: 3 planks over 3 paper over 2 sticks. Right-click a board to take jobs and collect your pay.
+
+Each [region](#regions-and-danger) offers new jobs every in-game day, the same ones to everyone:
+
+- **Two hunting jobs:** kill zombies, skeletons, spiders or creepers, and from danger 2 also endermen, witches or pillagers and their kind. A kill only counts somewhere at least as dangerous as the job's region, and mobs from spawners don't count. If a party member on the same kind of job is within range of shared kill XP, it counts for both.
+- **Two delivery jobs:** bring logs, coal, iron ingots, wheat, potatoes, raw cod or salmon, bread or arrows. Hand in what you carry, all at once or bit by bit.
+- **Sometimes a job to clear a place:** a guarded place or big dungeon within about 1,000 blocks. It's marked on your maps with a red cross. Beat the leader there, or open a main chest of the dungeon; party members who share the clear get credit. If someone else clears it first, you keep the job and can do it once the place [refills](loot.md#places-that-refill), or give it up.
+
+Jobs pay in coins and skill XP, more in dangerous regions. Delivery jobs give XP in the matching skill, and the others in the skill of the weapon you use. You can be on 3 jobs at once and be paid for 5 a day (`bountiesPerDay` in `config/bobquest-common.toml`). A job you've taken stays yours until you finish it or give it up in the journal (J, **Jobs** tab), and you can collect at any board.
 
 ## Milestones
 

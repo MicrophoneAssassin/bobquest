@@ -182,6 +182,13 @@ On a Mac the folder is `~/Library/Application Support/minecraft`, and on Linux i
 2. Delete the old Bobquest jar from `mods` and put the new one in. Two versions at once will stop the game from starting.
 3. Do the same on the server and for every player.
 
+### Updating from 0.1.4
+
+Version 0.1.5 needs no new mods, and worlds carry over. Replace the Bobquest jar on the server and for every player, or import the new modpack.
+
+- The bounty board and the second Summon Gem at the starter tavern only come with new worlds. In an existing one, craft a board (3 planks over 3 paper over 2 sticks) and place it anywhere.
+- Places cleared before the update refill too, once seven in-game days have passed since they were cleared.
+
 ### Updating from 0.1.3
 
 Version 0.1.4 needs no new mods. If you install by hand, update GeckoLib to 4.9.6, on the server and for every player; Critters and Companions won't work with the old one.

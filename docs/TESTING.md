@@ -1,6 +1,6 @@
 # Testing checklist
 
-For version 0.1.4 (`bobquest-0.1.4.jar`). Nothing here has been seen in-game yet unless it's ticked or says so. The automated tests cover the rules; what's needed from you is how things look and feel.
+For version 0.1.5 (`bobquest-0.1.5.jar`). Nothing here has been seen in-game yet unless it's ticked or says so. The automated tests cover the rules; what's needed from you is how things look and feel.
 
 **This list is for at least two people playing together.** **A** is whoever hosts, **B** is everyone else. Where a line names A or B, do it that way round, then swap if you like. Where it doesn't, do it side by side and tick it once it's right for everyone.
 
@@ -8,10 +8,11 @@ When something is off, note what you did, what happened and what you expected. A
 
 **Short on time?** These matter most:
 
-1. The whole 0.1.4 modpack starts (sections 9 to 14). Please do this first: it has more mods than the 0.1.3 one.
+1. The whole 0.1.5 modpack starts (sections 9 to 14). Please do this first: nobody has started all of it together.
 2. The new landscapes, in two or three new worlds (section 13).
 3. Wildlife and hired companions (section 14).
-4. From 0.1.3: regions and danger (end of section 5), also on JourneyMap, pins and notes (section 6) and milestones (sections 5, 6 and 8).
+4. From 0.1.5: bounty boards and places that refill.
+5. From 0.1.3: regions and danger (end of section 5), also on JourneyMap, pins and notes (section 6) and milestones (sections 5, 6 and 8).
 
 After those, gear, towns, artifacts, wands and staffs from earlier versions are still waiting.
 
@@ -22,18 +23,18 @@ Play on a [server](INSTALL.md#running-a-server), or, on the same home network, A
 - [ ] Everyone is in the same world at the same time, and everyone can use `/bobquest kit iron`
 - [ ] Everyone and the server have the same Bobquest jar and the five magic mods ([install guide](INSTALL.md))
 - [ ] Old worlds are backed up
-- [ ] With the modpack: import `Bobquest-0.1.4.mrpack` as its own instance
+- [ ] With the modpack: import `Bobquest-0.1.5.mrpack` as its own instance
 - [ ] Make a **new** world with **Allow Commands** on: new places only show up in new land, and the castle and tavern are built when a world is made
 - [X] Play in survival: skills earn no XP in creative
 
-Handy commands, where `@a` means everyone online: `/bobquest kit test @a` (nearly everything at once: iron gear, spellbook, and named shulker boxes of uniques, magic, town things and coins, meals and crafting supplies; start with an empty inventory), `/bobquest kit artifacts` (all six, for one person only, since the castle needs each once; carrying one stops fast travel), `/bobquest kit iron @a` (gear for everyone), `/bobquest skill set @a all 50`, `/bobquest perk grant @a all`, `/bobquest coins @a 500`, `/bobquest castle tp @a`, `/bobquest xprate 10` (put it back with `/bobquest xprate 1`). `/bobquest spawn all` builds one of each of our places near you (camp with its guards, hamlet, homestead, watchtower, shrine) and gives links to them; `/bobquest spawn <structure>` builds one, also from other mods. It builds over whatever stands there, so use a test world. To bring everyone to you, use `/tp @a @s`. (`@a` with the skill, perk, coin, bless and castle commands needs a build newer than 0.1.4; in 0.1.4, run them once per player name.) To judge how places sit on the land, use generated ones: `/locate structure` gives coordinates you can click to teleport.
+Handy commands, where `@a` means everyone online: `/bobquest kit test @a` (nearly everything at once: iron gear, spellbook, and named shulker boxes of uniques, magic, town things and coins, meals and crafting supplies; start with an empty inventory), `/bobquest kit artifacts` (all six, for one person only, since the castle needs each once; carrying one stops fast travel), `/bobquest kit iron @a` (gear for everyone), `/bobquest skill set @a all 50`, `/bobquest perk grant @a all`, `/bobquest coins @a 500`, `/bobquest castle tp @a`, `/bobquest xprate 10` (put it back with `/bobquest xprate 1`). `/bobquest spawn all` builds one of each of our places near you (camp with its guards, hamlet, homestead, watchtower, shrine) and gives links to them; `/bobquest spawn <structure>` builds one, also from other mods. It builds over whatever stands there, so use a test world. To bring everyone to you, use `/tp @a @s`. To judge how places sit on the land, use generated ones: `/locate structure` gives coordinates you can click to teleport.
 
 ## 1. Quick check (10 minutes, everyone)
 
 The ticks are from one player. Everyone checks these on their own screen, B most of all: joining someone else's world is where things go wrong.
 
 - [ ] B joins A's world without an error, and gets a wand and spellbook too
-- [ ] The starter chest holds two Summon Gems, one each for two players (needs a build newer than 0.1.4)
+- [ ] The starter chest holds two Summon Gems, one each for two players
 - [X] The game starts and the world loads
 - [X] You start in the tavern with a Fire Wand in your pack and a spellbook already worn
 - [X] The chat message about magic names the right keys
@@ -260,7 +261,7 @@ Only with Naturalist, Critters and Companions and Modern Companions (modpacks fr
 - [ ] The game starts with all of them in
 - [ ] Wild animals turn up in their own biomes, not too many of them, and there are still enough farm animals (Naturalist takes cows, sheep, pigs and chickens out of savannas, and pigs out of forests)
 - [ ] None of Modern Companions' houses in the world, and none of its coins or credit cards in chests
-- [ ] The starter chest holds two Summon Gems (needs a build newer than 0.1.4). Take one each: using it and feeding the companion what it asks for hires it
+- [ ] The starter chest holds two Summon Gems. Take one each: using it and feeding the companion what it asks for hires it
 - [ ] Two players in a party with a companion each: neither companion turns on the other player or their companion, also after an arrow or a spell hits the wrong one
 - [ ] In a town of level 3 or higher, companions leave the iron golems alone, also when you hit one
 - [ ] A companion fights with a Fine or Superior weapon and wears improved armor; a mage casts from an Iron's Spells spellbook

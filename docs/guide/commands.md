@@ -41,6 +41,7 @@ Where a command takes `players`, `@a` picks everyone online.
 | `/bobquest castle forget` | Operators | Stop treating the castle as one (its blocks stay and the vault's contents drop), so another can be placed |
 | `/bobquest bonus <bonus>` | Operators | Make the plain gear in your hand Superior, with that bonus |
 | `/bobquest unique <unique\|all> [players]` | Operators | Hand out a unique item, or all twelve; doesn't count as finding them |
+| `/bobquest refill` | Operators | Refill cleared places now instead of waiting. A place still waits until nobody is in or near it |
 | `/bobquest party` | Anyone | Show your party, role and invites |
 | `/bobquest party invite\|accept\|decline <player>` | Anyone | Invite someone, or answer their invite |
 | `/bobquest party leave` | Anyone | Leave your party |

@@ -31,6 +31,7 @@ There are three coins: **copper**, **silver** (9 copper) and **gold** (9 silver)
 - **Chests:** every generated chest holds 4 to 16 copper.
 - **Mobs:** hostile mobs you kill have a 30% chance to drop 1 or 2 copper. Mobs from spawners drop none.
 - **Danger:** both are multiplied by the [danger level](exploring.md#regions-and-danger), from 1x to 4x.
+- **Bounty boards:** [jobs](exploring.md#bounty-boards) pay coins, up to 5 a day.
 - **Coin exchange:** crafted from 2 gold ingots, an emerald and 3 planks. Right-click it with emeralds to sell them for 3 copper each, up to 16 emeralds per player per day (32 once the castle's Treasury is restored); right-click with a coin to buy an emerald for 9 copper (sneak to buy up to a stack). Right-click empty-handed to see the rates and what you can still sell today.
 
 All of these numbers are in `bobquest-common.toml`. The coin art is placeholder.

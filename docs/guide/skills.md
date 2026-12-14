@@ -25,6 +25,8 @@ Where XP comes from:
 | Sorcery | Damage from your spells, plus a kill bonus |
 | Mending | Health your healing spells give back to players (yourself included), mob damage stopped by your Shield, Fortify and Oakskin, and half the usual combat XP for what your summoned creatures hurt and kill |
 
+Paid [bounty board jobs](exploring.md#bounty-boards) give skill XP too.
+
 Blocks placed by players or made by lava and water give no XP, mobs from spawners give a quarter, and creative mode gives none.
 
 ## Perks

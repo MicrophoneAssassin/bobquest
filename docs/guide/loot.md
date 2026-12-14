@@ -2,7 +2,7 @@
 
 ## Guarded places
 
-Some places hold a fight. The first time anyone comes near one, guards take up posts inside, with a named leader beside a sealed **stash**. Kill the leader and the stash opens, the place's name shows with "Cleared", and everyone's journal marks it cleared. Each player finds their own share of loot in the stash, once, and can come back later for what they left. Guards don't respawn.
+Some places hold a fight. The first time anyone comes near one, guards take up posts inside, with a named leader beside a sealed **stash**. Kill the leader and the stash opens, the place's name shows with "Cleared", and everyone's journal marks it cleared. Each player finds their own share of loot in the stash, once per clear, and can come back later for what they left. Guards don't respawn until the place [refills](#places-that-refill).
 
 For every [danger level](exploring.md#regions-and-danger) above 1 there is one more guard, and they all have more health (+35%) and hit harder (+20%). The stash gets richer too.
 
@@ -59,7 +59,17 @@ Twelve named items can turn up in the stashes of guarded places and, with YUNG's
 | Gossamer | Boots | Cobwebs, berry bushes and powder snow don't slow you | Spider caves |
 | Long Way Down | Boots | Falling hurts enemies within 4 blocks instead of you, for up to 10 hearts | Pillager lookouts |
 
-Each player's share of a stash has a 15% chance to hold one at [danger level](exploring.md#regions-and-danger) 1, 30% at 2 and 45% from 3. In a big dungeon you get one roll with the same chances, the first time you open one of its main chests. Other players share that chest, so your unique goes straight into your inventory, with a chat message; everyone who opens a main chest gets their own roll. A place's own uniques are three times as likely as the others, but any of them can be anywhere. You only find ones you haven't found before until you have had all twelve; after that they can repeat. Shares that were already opened keep what they had.
+Each player's share of a stash has a 15% chance to hold one at [danger level](exploring.md#regions-and-danger) 1, 30% at 2 and 45% from 3. In a big dungeon you get one roll with the same chances, the first time you open one of its main chests. A place that [refills](#places-that-refill) can give another roll. Other players share that chest, so your unique goes straight into your inventory, with a chat message; everyone who opens a main chest gets their own roll. A place's own uniques are three times as likely as the others, but any of them can be anywhere. You only find ones you haven't found before until you have had all twelve; after that they can repeat. Shares that were already opened keep what they had.
+
+## Places that refill
+
+Cleared guarded places and YUNG's big dungeons come back after 7 in-game days of server time, about two and a third hours (`refillDays` in `config/bobquest-common.toml`; 0 turns it off).
+
+- **Guarded places:** the next time someone comes near, the guards are back under a newly named leader and the stash is sealed again. Beating the leader adds new loot, on top of anything you left.
+- **Big dungeons:** the main chests get new loot, and chests and spawners that players broke are put back. Spawners lost to an explosion stay gone, and torches left around a spawner keep it quiet.
+- **Uniques:** your first try at a place has the full chance. Later ones have half, and once you've found a unique at a place you don't roll there again.
+
+A place doesn't refill while anyone is inside or within 16 blocks, while it's in a claimed town, or while the bed or spawn point of someone online is inside it. Artifacts aren't searched for again. In a world from before refills, nobody's earlier finds are remembered, so everyone gets one more roll at half the chance.
 
 ## Leaving a dungeon
 
