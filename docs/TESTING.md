@@ -19,7 +19,7 @@ After those, gear, towns, artifacts, wands and staffs from earlier versions are 
 
 ## Before you start
 
-Play on a [server](INSTALL.md#running-a-server), or, on the same home network, A opens a world and picks **Open to LAN** with **Allow Commands: ON**. On a server, type `op <name>` in its console for every tester, so everyone can use the commands below.
+Play on a [server](INSTALL.md#running-a-server), or, on the same home network, A opens a world and picks **Open to LAN** with **Allow Commands: ON**. On a server, type `op <name>` in its console for every tester, so everyone can use the commands below. The handiest ones are on one page: [testing commands](TESTING-COMMANDS.md).
 
 - [ ] Everyone is in the same world at the same time, and everyone can use `/bobquest kit iron`
 - [ ] Everyone and the server have the same Bobquest jar and the five magic mods ([install guide](INSTALL.md))
