@@ -168,6 +168,7 @@ Regions and danger (new in 0.1.3):
 
 ## 7. The castle
 
+- [ ] In a brand-new world, hold the Old Castle Map right after joining: the game stays smooth, and the map fills in as the land loads
 - [ ] The Old Castle Map leads you to it. Once one of you finds it, the Castle tab shows it for both
 - [x] `/bobquest castle advance` a stage at a time: look at each wing as it's rebuilt (the wings look great, 2026-12-13)
 - [ ] The steward's table is clear about what's needed, and both of you can deliver to the same stage

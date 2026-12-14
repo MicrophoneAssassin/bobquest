@@ -191,6 +191,46 @@ public class JournalTests {
         helper.succeed();
     }
 
+    /** Waiting for land that isn't generated yet froze new worlds when someone opened the castle map. */
+    @GameTest(template = "empty", batch = "journal_map")
+    public static void heldMapsDontLoadLand(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = ClaimTests.player(helper);
+        BlockPos here = player.blockPosition();
+        helper.assertTrue(fillsIn(level, player), "a map fills in land that's loaded");
+
+        BlockPos far = here.offset(40000, 0, 40000);
+        player.setPos(far.getX(), far.getY(), far.getZ());
+        // Moving there loads the chunk under the player, so count what the map adds to that.
+        int before = loadedAround(level, player);
+        fillsIn(level, player);
+        int after = loadedAround(level, player);
+        player.setPos(here.getX() + 0.5, here.getY(), here.getZ() + 0.5);
+        helper.assertValueEqual(after, before, "loaded chunks around someone holding a map");
+        helper.succeed();
+    }
+
+    private static int loadedAround(ServerLevel level, ServerPlayer player) {
+        ChunkPos middle = player.chunkPosition();
+        return (int) ChunkPos.rangeClosed(middle, 9)
+                .filter(chunk -> level.getChunkSource().getChunkNow(chunk.x, chunk.z) != null).count();
+    }
+
+    /** Updates a new map around the player until every column had its turn. */
+    private static boolean fillsIn(ServerLevel level, ServerPlayer player) {
+        ItemStack map = MapItem.create(level, player.getBlockX(), player.getBlockZ(), (byte) 0, true, false);
+        MapItemSavedData data = MapItem.getSavedData(map, level);
+        for (int i = 0; i < 16; i++) {
+            ((MapItem) map.getItem()).update(level, player, data);
+        }
+        for (byte color : data.colors) {
+            if (color != 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @GameTest(template = "empty", batch = "journal_map")
     public static void heldMapsShowMarkers(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
