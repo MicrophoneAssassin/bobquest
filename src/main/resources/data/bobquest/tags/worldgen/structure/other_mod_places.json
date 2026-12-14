@@ -201,6 +201,86 @@
       "required": false
     },
     {
+      "id": "terralith:spire",
+      "required": false
+    },
+    {
+      "id": "terralith:mage_complex",
+      "required": false
+    },
+    {
+      "id": "terralith:underground/frosted_dungeon",
+      "required": false
+    },
+    {
+      "id": "terralith:mage_tower",
+      "required": false
+    },
+    {
+      "id": "terralith:mage_tower_spring",
+      "required": false
+    },
+    {
+      "id": "terralith:mage_tower_summer",
+      "required": false
+    },
+    {
+      "id": "terralith:mage_tower_autumn",
+      "required": false
+    },
+    {
+      "id": "terralith:mage_tower_winter",
+      "required": false
+    },
+    {
+      "id": "terralith:underground/sunken_tower",
+      "required": false
+    },
+    {
+      "id": "terralith:fortified_village",
+      "required": false
+    },
+    {
+      "id": "terralith:fortified_desert_village",
+      "required": false
+    },
+    {
+      "id": "terralith:desert_outpost",
+      "required": false
+    },
+    {
+      "id": "terralith:glacial_hut",
+      "required": false
+    },
+    {
+      "id": "terralith:igloo",
+      "required": false
+    },
+    {
+      "id": "terralith:valley_lodge",
+      "required": false
+    },
+    {
+      "id": "terralith:witch_hut",
+      "required": false
+    },
+    {
+      "id": "terralith:underground/giant_bee_hive",
+      "required": false
+    },
+    {
+      "id": "terralith:underground/mining_outpost",
+      "required": false
+    },
+    {
+      "id": "terralith:underground/oak_cabin",
+      "required": false
+    },
+    {
+      "id": "terralith:underground/old_refinery",
+      "required": false
+    },
+    {
       "id": "nova_structures:badlands_miner_outpost",
       "required": false
     },

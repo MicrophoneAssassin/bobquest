@@ -13,7 +13,8 @@ python tools/uniques.py            # redraw the unique items' textures and model
 python tools/wands.py              # redraw the wands' textures and models
 python tools/artifacts.py          # redraw the artifacts' textures, models and pedestals
 python tools/structures.py         # regenerate worldgen JSON, place names and docs/STRUCTURES.md
-python tools/modpack.py            # after build: the .mrpack modpack in build/modpack; its mod list is in the script
+python tools/world_layout.py       # after changing a biome's danger: the modpack's world layout (Bounded Not Free)
+python tools/modpack.py            # after build: the .mrpack modpack in build/modpack; its mod list is in the script, other mods' settings in modpack/
 ```
 
 Minecraft sources for looking up vanilla code: `build/moddev/artifacts/neoforge-21.1.268-sources.jar`.

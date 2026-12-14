@@ -27,6 +27,14 @@
         { "type": "minecraft:item", "name": "minecraft:apple", "functions": [{ "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 2, "max": 4 } }] },
         { "type": "minecraft:item", "name": "minecraft:cooked_cod", "functions": [{ "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 2, "max": 4 } }] }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [{ "type": "minecraft:tag", "name": "bobquest:tavern_food", "expand": true }]
+    },
+    {
+      "rolls": 1,
+      "entries": [{ "type": "minecraft:tag", "name": "bobquest:tavern_drinks", "expand": true }]
     }
   ]
 }

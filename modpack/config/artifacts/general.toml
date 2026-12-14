@@ -1,0 +1,5 @@
+# No underground campsites or mimic chests: their chests would sit outside our danger levels.
+# The mod fills in every setting that is missing here.
+[campsite]
+	campsiteCount = 0
+	mimicChance = 0.0

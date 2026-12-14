@@ -7,6 +7,14 @@
     "minecraft:village_taiga",
     "bobquest:hamlet",
     {
+      "id": "terralith:fortified_village",
+      "required": false
+    },
+    {
+      "id": "terralith:fortified_desert_village",
+      "required": false
+    },
+    {
       "id": "nova_structures:village_birch",
       "required": false
     },

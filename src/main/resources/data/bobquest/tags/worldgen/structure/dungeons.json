@@ -54,6 +54,18 @@
       "required": false
     },
     {
+      "id": "terralith:spire",
+      "required": false
+    },
+    {
+      "id": "terralith:mage_complex",
+      "required": false
+    },
+    {
+      "id": "terralith:underground/frosted_dungeon",
+      "required": false
+    },
+    {
       "id": "nova_structures:badlands_miner_outpost",
       "required": false
     },

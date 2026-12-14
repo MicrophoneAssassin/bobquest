@@ -61,7 +61,8 @@ PALETTES = [
 # pools as bobquest:<structure>/<pool>. size is how many jigsaw steps deep it goes (max 20),
 # reach how far from the start pieces may go (max 128). start_y -1 sinks the start piece into the
 # ground by one block, so its bottom layer replaces the ground instead of sitting on it.
-# biomes may also be a list; the script then writes the tag bobquest:has_structure/<name>.
+# biomes may also be a list; the script then writes the tag bobquest:has_structure/<name>. Prefer biome
+# tags to single biomes, so places also generate in the biomes other mods add.
 #
 # Places made of one generated building (see GENERATED below) use buildings instead of pieces:
 # [(type, weight)], one picked per copy. weathering is then picked per copy in code, and above 0.5
@@ -85,9 +86,9 @@ STRUCTURES = [
          palette=True, loot="bobquest:chests/ruins", exclusion=("minecraft:villages", 4), discoverable=True),
     dict(name="homestead", title="Abandoned Homestead",
          buildings=[("cottage", 4), ("house", 1), ("longhouse", 1)], weathering=(0.2, 0.75), max_slope=3,
-         biomes=["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:forest",
-                 "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:savanna", "minecraft:taiga",
-                 "minecraft:snowy_plains", "minecraft:cherry_grove", "minecraft:dark_forest"],
+         biomes=["#c:is_plains", "#minecraft:is_forest", "#minecraft:is_taiga", "#minecraft:is_savanna",
+                 "#minecraft:has_structure/village_plains", "#minecraft:has_structure/village_snowy",
+                 "minecraft:meadow", "minecraft:cherry_grove"],
          spacing=28, separation=9, terrain="beard_thin",
          palette=True, loot="bobquest:chests/hamlet", exclusion=("minecraft:villages", 6), discoverable=True),
     dict(name="wayside_shrine", title="Wayside Shrine",
@@ -97,16 +98,16 @@ STRUCTURES = [
     # Forests are the lighter kinds only, so the palisade isn't buried in trees. The camp also has an encounter file.
     dict(name="bandit_camp", title="Bandit Camp",
          buildings=[("bandit_camp", 1)], weathering=(0.0, 0.15), max_slope=3,
-         biomes=["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:savanna",
-                 "minecraft:forest", "minecraft:birch_forest", "minecraft:taiga", "minecraft:snowy_plains",
-                 "minecraft:desert"],
+         biomes=["#c:is_plains", "#minecraft:is_savanna", "#c:is_desert",
+                 "#minecraft:has_structure/village_plains", "minecraft:meadow", "minecraft:forest",
+                 "minecraft:birch_forest", "minecraft:taiga", "minecraft:snowy_plains"],
          spacing=34, separation=12, terrain="beard_thin",
          palette=True, loot="bobquest:chests/bandit_camp", exclusion=("minecraft:villages", 8), discoverable=True),
     dict(name="hamlet", kind="settlements", title="Abandoned Hamlet",
          town=True, weathering=(0.1, 0.5), max_slope=3, min_buildings=4,
          biomes=["#minecraft:has_structure/village_plains", "#minecraft:has_structure/village_savanna",
                  "#minecraft:has_structure/village_snowy", "#minecraft:has_structure/village_taiga",
-                 "#minecraft:has_structure/village_desert", "minecraft:meadow", "minecraft:forest",
+                 "#minecraft:has_structure/village_desert", "#c:is_plains", "minecraft:meadow", "minecraft:forest",
                  "minecraft:birch_forest", "minecraft:cherry_grove"],
          spacing=36, separation=12, terrain="none", exclusion=("minecraft:villages", 10),
          palette=True, loot="bobquest:chests/hamlet", discoverable=True),
@@ -253,6 +254,37 @@ OTHER_MODS = {
             "structory_towers:overgrown_mangrove": "Overgrown Mangrove",
             "structory_towers:sacred_relic_temple": "Sacred Relic Temple",
             "structory_towers:warped_greatsword": "Warped Greatsword",
+        },
+    },
+    # Left out: its rubble piles, and two structures it has but never generates.
+    "Terralith": {
+        "dungeons": {
+            "terralith:spire": "Frozen Spire",
+            "terralith:mage_complex": "Mage Complex",
+            "terralith:underground/frosted_dungeon": "Frosted Dungeon",
+        },
+        "towers": {
+            "terralith:mage_tower": "Mage Tower",
+            "terralith:mage_tower_spring": "Spring Mage Tower",
+            "terralith:mage_tower_summer": "Summer Mage Tower",
+            "terralith:mage_tower_autumn": "Autumn Mage Tower",
+            "terralith:mage_tower_winter": "Winter Mage Tower",
+            "terralith:underground/sunken_tower": "Sunken Tower",
+        },
+        "settlements": {
+            "terralith:fortified_village": "Fortified Village",
+            "terralith:fortified_desert_village": "Fortified Desert Village",
+        },
+        None: {
+            "terralith:desert_outpost": "Desert Outpost",
+            "terralith:glacial_hut": "Glacial Hut",
+            "terralith:igloo": "Highland Igloo",
+            "terralith:valley_lodge": "Valley Lodge",
+            "terralith:witch_hut": "Witch Hut",
+            "terralith:underground/giant_bee_hive": "Giant Bee Hive",
+            "terralith:underground/mining_outpost": "Underground Mining Outpost",
+            "terralith:underground/oak_cabin": "Buried Cabin",
+            "terralith:underground/old_refinery": "Old Refinery",
         },
     },
     "Dungeons and Taverns": {

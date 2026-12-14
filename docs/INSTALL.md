@@ -53,6 +53,17 @@ Versions for other Minecraft releases won't work, so use the links below: they g
 | [Cristel Lib 3.1.7](https://modrinth.com/mod/cristel-lib/version/Sduz0AWP) | `cristellib-neoforge-1.21.1-3.1.7.jar` | Nothing by itself; Towns and Towers needs it |
 | [Cloth Config 15.0.140](https://modrinth.com/mod/cloth-config/version/izKINKFg) | `cloth-config-15.0.140-neoforge.jar` | Nothing by itself; Cristel Lib needs it |
 
+**Optional: new landscapes, food and trinkets** (packs after 0.1.3 include these, but nobody has tried them in-game yet; the first three change the world, so use a new one)
+
+| Download | File | Adds |
+|---|---|---|
+| [Terralith 2.6.2](https://modrinth.com/mod/terralith/version/IY93YaEe) | `Terralith_1.21.1_v2.6.2_Neoforge.jar` | Almost 100 biomes, and some new places |
+| [Lithostitched 1.8.1](https://modrinth.com/mod/lithostitched/version/cZu4cHY3) | `lithostitched-1.8.1-neoforge-21.1.jar` | Nothing by itself; Terralith needs it |
+| [Bounded Not Free 1.3.5](https://www.curseforge.com/minecraft/mc-mods/bounded-not-free/files/8859916) by CappleApple | `boundednotfree-1.3.5.jar` | Keeps harsh biomes away from spawn, but only with the pack's `config/boundednotfree/world-layout.json` ([copy it from here](../modpack/config/boundednotfree/world-layout.json)) |
+| [Farmer's Delight 1.3.4](https://modrinth.com/mod/farmers-delight/version/XTVZDOol) | `FarmersDelight-1.21.1-1.3.4.jar` | More crops and meals |
+| [Brewin' And Chewin' 4.5.0](https://modrinth.com/mod/brewin-and-chewin/version/MbcR48Ou) | `BrewinAndChewin-neoforge-4.5.0+1.21.1.jar` | Kegs, drinks and cheese; needs Farmer's Delight |
+| [Artifacts 13.2.5](https://modrinth.com/mod/artifacts/version/lMfuK0o7) | `artifacts-neoforge-13.2.5.jar` | Trinkets to find and wear |
+
 **Optional: minecart trains** (packs from 0.1.3 on include it, but nobody has tried it with Bobquest in-game yet)
 
 | Download | File | Adds |
@@ -69,7 +80,7 @@ Versions for other Minecraft releases won't work, so use the links below: they g
 | [Resourceful Lib 3.0.12](https://modrinth.com/mod/resourceful-lib/version/x99nCLTm) | `resourcefullib-neoforge-1.21-3.0.12.jar` | Nothing by itself; Variants&Ventures and Creeper Overhaul need it |
 | [Resourceful Config 3.0.11](https://modrinth.com/mod/resourceful-config/version/lSbyRD6v) | `resourcefulconfig-neoforge-1.21-3.0.11.jar` | Nothing by itself; Creeper Overhaul needs it |
 
-**Optional: horses, carts, ships, furniture and cosmetic armor** (packs from 0.1.3 on include these, but nobody has tried them with Bobquest in-game yet; none of them needs another mod or changes the world)
+**Optional: horses, carts, ships, furniture and cosmetic armor** (packs from 0.1.3 on include these, but nobody has tried them with Bobquest in-game yet; only Cosmetic Armor needs another mod, Architectury API, which the 0.1.3 pack left out by mistake)
 
 | Download | File | Adds |
 |---|---|---|
@@ -79,6 +90,7 @@ Versions for other Minecraft releases won't work, so use the links below: they g
 | [Small Ships 2.0.2](https://modrinth.com/mod/small-ships/version/2iLK0Wz6) | `smallships-neoforge-1.21.1-2.0.2.jar` | Ships that sail and carry several players, with cannons |
 | [Another Furniture 4.0.3](https://modrinth.com/mod/another-furniture/version/cugGiMKt) | `another_furniture-neoforge-4.0.3.jar` | Furniture that looks vanilla |
 | [Cosmetic Armor Reworked Forked 0.0.4](https://modrinth.com/mod/cosmetic-armor-reworked-forked/version/U6kExSSz) | `cosmeticarmorreworkedforked-neoforge-1.21.1-0.0.4.jar` | A second set of armor slots, only for looks |
+| [Architectury API 13.0.12](https://modrinth.com/mod/architectury-api/version/xGfBrBzj) | `architectury-13.0.12-neoforge.jar` | Nothing by itself; Cosmetic Armor Reworked Forked needs it |
 
 **Optional: maps**
 
@@ -99,7 +111,9 @@ Versions for other Minecraft releases won't work, so use the links below: they g
 | Towns and Towers, Cristel Lib and Cloth Config | Optional | No | Optional |
 | Modern Minecarts | Optional | If the server has it | Optional |
 | Friends&Foes, Variants&Ventures, Creeper Overhaul, Resourceful Lib and Resourceful Config | Optional | If the server has them | Optional |
-| AstikorCarts Redux, Horseman, Callable Horses, Small Ships, Another Furniture and Cosmetic Armor | Optional | If the server has them | Optional |
+| Terralith, Lithostitched and Bounded Not Free | Optional | No | Optional |
+| Farmer's Delight, Brewin' And Chewin' and Artifacts | Optional | If the server has them | Optional |
+| AstikorCarts Redux, Horseman, Callable Horses, Small Ships, Another Furniture, Cosmetic Armor and Architectury API | Optional | If the server has them | Optional |
 | JourneyMap | Optional | Optional | No |
 | squaremap | No | No | Optional |
 

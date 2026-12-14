@@ -20,12 +20,16 @@ How the order was picked:
 
 ### 1. Modpack and world
 
-The mods that change the world are locked as they are for now (2026-12-13). There's no rush to start the long-term world, and fewer of them keeps it close to vanilla.
+The mods that change the world were locked on 2026-12-13, then opened again the same day for Terralith. There's no rush to start the long-term world.
 
 - [ ] Start the whole modpack together, and work through the [testing checklist](TESTING.md) for gear, uniques and towns.
 - [x] **Pick the structure mods.** No new ones for now (2026-12-13); see [On hold](#on-hold).
 - [x] **Decide on roads between towns.** None for now (2026-12-13); see [On hold](#on-hold).
 - [x] **Choose the mob mods**, since one of them adds places (2026-12-13): [Friends&Foes](https://modrinth.com/mod/friends-and-foes-forge), [Variants&Ventures](https://modrinth.com/mod/variants-and-ventures) and [Creeper Overhaul](https://modrinth.com/mod/creeper-overhaul). They're in the modpack, not tried in-game yet.
+- [x] **Add the world mods** (2026-12-13): [Terralith](https://modrinth.com/mod/terralith), with harsh biomes kept out of the calmer regions by [Bounded Not Free](https://www.curseforge.com/minecraft/mc-mods/bounded-not-free), plus Farmer's Delight, Brewin' And Chewin' and Artifacts. Not seen in-game yet.
+- [ ] Look at two or three test worlds; see the [testing checklist](TESTING.md#13-extra-new-landscapes-food-and-trinkets).
+- [ ] Add the handy mods: Jade, Comforts, Corpse, Enchantment Descriptions, Inventory Profiles Next and Sophisticated Backpacks.
+- [ ] Add and fit in the gear mods: Lootr, Simply Swords and Immersive Armors. Artifacts' trinkets move into our own loot by danger level here too.
 - [ ] Start the long-term world, but only once the pack is tested.
 
 ### 2. Events and danger levels

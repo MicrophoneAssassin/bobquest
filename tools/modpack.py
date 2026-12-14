@@ -4,7 +4,9 @@
     python tools/modpack.py
 
 Writes build/modpack/Bobquest-<version>.mrpack. Other mods are only linked: the launcher downloads them from
-Modrinth, so their jars are never redistributed. Bobquest's own jar is inside the pack.
+Modrinth, so their jars are not redistributed. Bobquest's own jar is inside the pack, and so are the mods in
+BUNDLED, which aren't on Modrinth and whose licenses allow it. Everything in modpack/ (the other mods' settings)
+is copied into the game folder; the world layout there comes from tools/world_layout.py.
 
 MODS is the pack's mod list. Keep the versions the same as in docs/INSTALL.md and gradle.properties.
 """
@@ -45,12 +47,25 @@ MODS = [
     ("x99nCLTm", "resourcefullib-neoforge-1.21-3.0.12.jar", BOTH),  # the two above need it
     ("lSbyRD6v", "resourcefulconfig-neoforge-1.21-3.0.11.jar", BOTH),  # Creeper Overhaul needs it
     ("U6kExSSz", "cosmeticarmorreworkedforked-neoforge-1.21.1-0.0.4.jar", BOTH),
+    ("xGfBrBzj", "architectury-13.0.12-neoforge.jar", BOTH),  # Cosmetic Armor Reworked Forked needs it
     ("cugGiMKt", "another_furniture-neoforge-4.0.3.jar", BOTH),
     ("JtPCk233", "astikorcartsredux-1.2.4.jar", BOTH),
     ("DIRZhymX", "horseman-neoforge-1.21.1-1.5.15.jar", BOTH),
     ("oMjJlMk8", "callablehorses-neoforge-1.21.1-2.0.0.jar", BOTH),
     ("2iLK0Wz6", "smallships-neoforge-1.21.1-2.0.2.jar", BOTH),
+    ("IY93YaEe", "Terralith_1.21.1_v2.6.2_Neoforge.jar", BOTH),
+    ("cZu4cHY3", "lithostitched-1.8.1-neoforge-21.1.jar", BOTH),  # Terralith needs it
+    ("XTVZDOol", "FarmersDelight-1.21.1-1.3.4.jar", BOTH),
+    ("MbcR48Ou", "BrewinAndChewin-neoforge-4.5.0+1.21.1.jar", BOTH),
+    ("lMfuK0o7", "artifacts-neoforge-13.2.5.jar", BOTH),
     ("qolm27Hq", "journeymap-neoforge-1.21.1-6.0.11.jar", CLIENT_OPTIONAL),
+]
+
+# Address, file name, sha256. Only mods that aren't on Modrinth and may be shared in a modpack.
+BUNDLED = [
+    # CC BY-NC-SA 4.0 with a permission for modpacks; the license is inside the jar. github.com/CappleApple/boundednotfree
+    ("https://edge.forgecdn.net/files/8859/916/boundednotfree-1.3.5.jar", "boundednotfree-1.3.5.jar",
+     "0f7544ba9a9d4a3a49ee4a1a2a71fdd9093fb984d18754e930ee895924315f81"),
 ]
 
 
@@ -81,6 +96,18 @@ def linked_files():
     return files
 
 
+def bundled_files():
+    files = {}
+    for url, name, sha256 in BUNDLED:
+        request = urllib.request.Request(url, headers={"User-Agent": "modpack-builder"})
+        with urllib.request.urlopen(request, timeout=60) as response:
+            data = response.read()
+        if hashlib.sha256(data).hexdigest() != sha256:
+            sys.exit(f"{name} isn't the file it was when it was added to the pack")
+        files[name] = data
+    return files
+
+
 def main():
     props = properties()
     version = props["mod_version"]
@@ -101,7 +128,12 @@ def main():
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as pack:
         pack.writestr("modrinth.index.json", json.dumps(index, indent=2))
         pack.write(jar, f"overrides/mods/{jar.name}")
-    print(f"{out.relative_to(ROOT)}: {len(MODS)} linked mods and {jar.name}")
+        for name, data in bundled_files().items():
+            pack.writestr(f"overrides/mods/{name}", data)
+        for file in sorted((ROOT / "modpack").rglob("*")):
+            if file.is_file():
+                pack.write(file, f"overrides/{file.relative_to(ROOT / 'modpack').as_posix()}")
+    print(f"{out.relative_to(ROOT)}: {len(MODS)} linked mods, {len(BUNDLED)} bundled and {jar.name}")
     print(f"{jar.name} sha256 {hashlib.sha256(jar.read_bytes()).hexdigest()}")
 
 

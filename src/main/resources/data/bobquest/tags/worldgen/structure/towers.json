@@ -75,6 +75,30 @@
       "required": false
     },
     {
+      "id": "terralith:mage_tower",
+      "required": false
+    },
+    {
+      "id": "terralith:mage_tower_spring",
+      "required": false
+    },
+    {
+      "id": "terralith:mage_tower_summer",
+      "required": false
+    },
+    {
+      "id": "terralith:mage_tower_autumn",
+      "required": false
+    },
+    {
+      "id": "terralith:mage_tower_winter",
+      "required": false
+    },
+    {
+      "id": "terralith:underground/sunken_tower",
+      "required": false
+    },
+    {
       "id": "nova_structures:firewatch_tower_birch",
       "required": false
     },

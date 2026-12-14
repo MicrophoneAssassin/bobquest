@@ -5,6 +5,7 @@
     "#minecraft:has_structure/village_snowy",
     "#minecraft:has_structure/village_taiga",
     "#minecraft:has_structure/village_desert",
+    "#c:is_plains",
     "minecraft:meadow",
     "minecraft:forest",
     "minecraft:birch_forest",

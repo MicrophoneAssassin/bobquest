@@ -198,3 +198,18 @@ Only with AstikorCarts Redux, Horseman, Callable Horses, Small Ships, Another Fu
 - [ ] A magic ring and cosmetic armor can be worn at the same time, and both screens are easy to find
 - [ ] Furniture fits the look of the tavern and the castle
 - [ ] Another player's horse, cart or ship inside a claimed town isn't a problem; a player's cannonballs do break blocks there, like their TNT does
+
+## 13. Extra: new landscapes, food and trinkets
+
+Only with Terralith, Bounded Not Free, Farmer's Delight, Brewin' And Chewin' and Artifacts (modpacks after 0.1.3 include them), in separate new worlds, two or three of them:
+
+- [ ] The game starts with all of them in
+- [ ] `/worldlayout validate` has nothing to report, and `/worldlayout compat` lists Lithostitched
+- [ ] The starter tavern stands well on the new land, and the land around it is good to build on
+- [ ] Harsh biomes stay out: none of the dark or frozen ones within about 1000 blocks of the middle, no volcanoes or Yellowstone within 2000. Where one was held back there's taiga instead; does that look natural?
+- [ ] JourneyMap's danger colors fit the land: volcanic peaks and Yellowstone are 3, a volcanic crater 4
+- [ ] Homesteads, hamlets and bandit camps turn up in the new biomes and stand well on the ground
+- [ ] Terralith's places show their names; mage towers and the Frozen Spire have a leader and a stash, and aren't too hard with the mobs they bring themselves
+- [ ] The starter chest and tavern chests hold new food and drinks
+- [ ] Farmer's Delight has a cooking pot too. Is having two confusing?
+- [ ] No underground campsites or mimic chests from Artifacts

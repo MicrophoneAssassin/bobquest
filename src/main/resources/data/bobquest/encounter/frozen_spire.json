@@ -1,0 +1,50 @@
+{
+  "structures": [
+    "terralith:spire"
+  ],
+  "guards": [
+    {
+      "type": "minecraft:stray",
+      "weight": 3,
+      "equipment": {
+        "head": "minecraft:leather_helmet",
+        "mainhand": "minecraft:bow"
+      }
+    },
+    {
+      "type": "minecraft:skeleton",
+      "weight": 1,
+      "equipment": {
+        "head": "minecraft:leather_helmet",
+        "mainhand": "minecraft:bow"
+      }
+    }
+  ],
+  "min_guards": 3,
+  "max_guards": 5,
+  "leader": {
+    "type": "minecraft:stray",
+    "health": 3.0,
+    "equipment": {
+      "head": "minecraft:iron_helmet",
+      "chest": "minecraft:chainmail_chestplate",
+      "mainhand": "minecraft:bow"
+    }
+  },
+  "leader_names": [
+    "Old Rime",
+    "The Pale Warden",
+    "Hoarfrost Hob",
+    "Lady Icicle"
+  ],
+  "loot": [
+    "bobquest:chests/stash_near",
+    "bobquest:chests/stash_mid",
+    "bobquest:chests/stash_far"
+  ],
+  "uniques": [
+    "vesper",
+    "lychgate",
+    "longwatch"
+  ]
+}

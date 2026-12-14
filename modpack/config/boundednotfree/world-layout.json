@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "requiredContentFailurePolicy": "WARN",
+  "dimensions": {
+    "minecraft:overworld": {
+      "enabled": true,
+      "centerX": 0,
+      "centerZ": 0,
+      "radius": 1000000,
+      "boundaryShape": "CIRCLE",
+      "outsideMode": "NORMAL",
+      "gameplayBorder": "NONE",
+      "biomeLayout": "VANILLA",
+      "invalidBiomeBehavior": "FALLBACK",
+      "fallbackBiome": "minecraft:taiga",
+      "biomeRules": [
+        {
+          "selector": "minecraft:dark_forest",
+          "minDistance": 1000
+        },
+        {
+          "selector": "minecraft:ice_spikes",
+          "minDistance": 1000
+        },
+        {
+          "selector": "terralith:wintry_forest",
+          "minDistance": 1000
+        },
+        {
+          "selector": "terralith:ashen_savanna",
+          "minDistance": 1000
+        },
+        {
+          "selector": "terralith:gravel_desert",
+          "minDistance": 1000
+        },
+        {
+          "selector": "terralith:basalt_cliffs",
+          "minDistance": 1000
+        },
+        {
+          "selector": "terralith:frozen_cliffs",
+          "minDistance": 1000
+        },
+        {
+          "selector": "terralith:caldera",
+          "minDistance": 1000
+        },
+        {
+          "selector": "terralith:volcanic_peaks",
+          "minDistance": 2000
+        },
+        {
+          "selector": "terralith:yellowstone",
+          "minDistance": 2000
+        },
+        {
+          "selector": "terralith:warped_mesa",
+          "minDistance": 2000
+        },
+        {
+          "selector": "terralith:glacial_chasm",
+          "minDistance": 2000
+        },
+        {
+          "selector": "terralith:volcanic_crater",
+          "minDistance": 3000
+        }
+      ],
+      "lockLayoutAfterWorldCreation": true
+    },
+    "minecraft:the_nether": {
+      "enabled": false
+    },
+    "minecraft:the_end": {
+      "enabled": false
+    }
+  }
+}

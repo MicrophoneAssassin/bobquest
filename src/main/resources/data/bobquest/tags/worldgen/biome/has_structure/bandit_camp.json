@@ -1,13 +1,13 @@
 {
   "values": [
-    "minecraft:plains",
-    "minecraft:sunflower_plains",
+    "#c:is_plains",
+    "#minecraft:is_savanna",
+    "#c:is_desert",
+    "#minecraft:has_structure/village_plains",
     "minecraft:meadow",
-    "minecraft:savanna",
     "minecraft:forest",
     "minecraft:birch_forest",
     "minecraft:taiga",
-    "minecraft:snowy_plains",
-    "minecraft:desert"
+    "minecraft:snowy_plains"
   ]
 }

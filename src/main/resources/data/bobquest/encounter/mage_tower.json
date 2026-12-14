@@ -1,0 +1,48 @@
+{
+  "structures": [
+    "terralith:mage_complex",
+    "terralith:mage_tower",
+    "terralith:mage_tower_spring",
+    "terralith:mage_tower_summer",
+    "terralith:mage_tower_autumn",
+    "terralith:mage_tower_winter"
+  ],
+  "guards": [
+    {
+      "type": "minecraft:pillager",
+      "weight": 2,
+      "equipment": {
+        "mainhand": "minecraft:crossbow"
+      }
+    },
+    {
+      "type": "minecraft:vindicator",
+      "weight": 1,
+      "equipment": {
+        "mainhand": "minecraft:iron_axe"
+      }
+    }
+  ],
+  "min_guards": 1,
+  "max_guards": 2,
+  "leader": {
+    "type": "minecraft:witch",
+    "health": 3.0
+  },
+  "leader_names": [
+    "Magister Pell",
+    "Sister Ashwort",
+    "Orrin the Unlicensed",
+    "Madam Quillon"
+  ],
+  "loot": [
+    "bobquest:chests/stash_near",
+    "bobquest:chests/stash_mid",
+    "bobquest:chests/stash_far"
+  ],
+  "uniques": [
+    "candlejack",
+    "long_way_down",
+    "near_miss"
+  ]
+}

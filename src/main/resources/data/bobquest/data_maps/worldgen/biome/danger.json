@@ -4,6 +4,9 @@
     "minecraft:ice_spikes": 2,
     "minecraft:soul_sand_valley": 3,
     "minecraft:basalt_deltas": 3,
-    "minecraft:deep_dark": 4
+    "minecraft:deep_dark": 4,
+    "#bobquest:danger_2": 2,
+    "#bobquest:danger_3": 3,
+    "#bobquest:danger_4": 4
   }
 }
