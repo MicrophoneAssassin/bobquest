@@ -205,6 +205,13 @@ On a Mac the folder is `~/Library/Application Support/minecraft`, and on Linux i
 2. Delete the old Bobquest jar from `mods` and put the new one in. Two versions at once will stop the game from starting.
 3. Do the same on the server and for every player.
 
+### Updating from 0.1.6
+
+Version 0.1.7 needs no new mods, and worlds carry over. Replace the Bobquest jar on the server and for every player, or import the new modpack.
+
+- The modpack has the same mods as before, but two changed settings files. If you update by hand, or run a server with Sophisticated Backpacks, replace `config/sophisticatedbackpacks-server.toml` with [the new one](../modpack/config/sophisticatedbackpacks-server.toml) while the game or server is stopped. The old one lets artifacts go into backpacks.
+- Take any artifact out of its backpack before updating.
+
 ### Updating from 0.1.5
 
 Version 0.1.6 needs no new mods, and worlds carry over. Replace the Bobquest jar on the server and for every player, or import the new modpack.

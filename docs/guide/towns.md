@@ -30,7 +30,7 @@ Nothing can hurt the innkeeper. They leave if the charter is broken.
 
 ## Sorting chests
 
-Chests, barrels, ender chests and shulker boxes have a **Sort** button in the top-right corner. It merges partial stacks and orders the container by item; your own inventory is left alone.
+Chests, barrels, ender chests and shulker boxes have a **Sort** button in the top-right corner. It merges partial stacks and orders the container by item; your own inventory is left alone. With Inventory Profiles Next, which is in the modpack, its own sort buttons take that place.
 
 ## Coins
 

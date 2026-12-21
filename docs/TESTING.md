@@ -1,6 +1,6 @@
 # Testing checklist
 
-For version 0.1.6 (`bobquest-0.1.6.jar`). Nothing here has been seen in-game yet unless it says so. The automated tests cover the rules; what's needed from you is how things look and feel.
+For version 0.1.7 (`bobquest-0.1.7.jar`). Nothing here has been seen in-game yet unless it says so. The automated tests cover the rules; what's needed from you is how things look and feel.
 
 **This list is for at least two people playing together.** **A** is whoever hosts, **B** is everyone else. Where a line names A or B, do it that way round, then swap if you like. Where it doesn't, do it side by side; it's done once it's right for everyone.
 
@@ -15,7 +15,7 @@ Play on a [server](INSTALL.md#running-a-server), or, on the same home network, A
 - Everyone is in the same world at the same time, and everyone can use `/bobquest kit iron`
 - Everyone and the server have the same Bobquest jar and the five magic mods ([install guide](INSTALL.md))
 - Old worlds are backed up
-- With the modpack: import `Bobquest-0.1.6.mrpack` as its own instance
+- With the modpack: import `Bobquest-0.1.7.mrpack` as its own instance
 - Make a **new** world with **Allow Commands** on: new places only show up in new land, and the castle and tavern are built when a world is made
 - Play in survival: skills earn no XP in creative
 
