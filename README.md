@@ -8,6 +8,17 @@ Design plan: https://claude.ai/artifact/EJcJthC91JSrahH1BfvGC3
 
 **Want to play?** The [install guide](docs/INSTALL.md) has step-by-step instructions and links to every mod file. Helping test? Use the [testing checklist](docs/TESTING.md).
 
+## Gallery
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/castle-ruin.jpg" width="400" alt="The ruin"><br>The ruin</td>
+    <td align="center"><img src="docs/screenshots/castle-restored.jpg" width="400" alt="Every wing restored"><br>Every wing restored</td>
+  </tr>
+</table>
+
+[See places to find, skills and perks in the gallery](GALLERY.md)
+
 ## Guide
 
 How everything in Bobquest works:
