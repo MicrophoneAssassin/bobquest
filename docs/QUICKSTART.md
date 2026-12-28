@@ -13,83 +13,19 @@ Bobquest adds skills, perks, magic, parties, towns and places to explore to Mine
 
 ## Keybinds
 
-These are the modpack's defaults. Change any of them in **Options > Controls > Key Binds**. A key you've already changed stays as you set it.
-
-### Bobquest
+The ones you'll use most. Change any of them in **Options > Controls > Key Binds**.
 
 | Key | Does |
 | --- | --- |
 | **K** | Skills and perks |
-| **J** | Journal: places, jobs, pins, fast travel |
+| **J** | Journal: places, jobs, fast travel |
 | **O** | Party |
 | **Z** | Ping what you're looking at |
-
-Menus also work with the arrow keys and Enter. In the journal, Page Up and Page Down scroll.
-
-### Magic
-
-| Key | Does |
-| --- | --- |
-| **R** (hold) | Spell wheel |
-| **V** | Cast the picked spell |
-| **Right-click** | Cast with a wand or staff |
-| **Left Alt** | Spell bar modifier |
-
-### Map (JourneyMap)
-
-| Key | Does |
-| --- | --- |
-| **M** | Full map |
-| **Ctrl+J** | Show or hide the minimap (hidden at first) |
-| **=** / **-** | Zoom in / out |
-| **\\** | Switch minimap preset |
-| **[** | Switch minimap type |
-| **N** | Waypoint list |
-| **'** | New waypoint |
-| **B** (on the full map) | New waypoint |
-
-### Bags and gear
-
-| Key | Does |
-| --- | --- |
+| **R** (hold) | Pick a spell |
+| **V** | Cast it |
+| **M** | Map |
 | **B** | Open your backpack |
-| **C** | Move items between your backpack and the chest you're looking at |
-| **G** | Trinket slots (Curios) |
-| **Middle-click** (in a backpack) | Sort |
-
-### Horses, carts and ships
-
-| Key | Does |
-| --- | --- |
 | **H** | Call your horse |
-| **U** | Set your horse |
-| **Y** | Horse stats |
-| **N** | Cart action (hitch or unhitch) |
-| **I** | Cart: go slow |
-| **X** | Ship sail |
-| **F** | Enter a cannon barrel |
-
-### Other
-
-| Key | Does |
-| --- | --- |
-| **;** | Your death history (to find your corpse) |
-| **Numpad 1** | Show or hide the block info box (Jade) |
-| **Numpad 0** | Block info settings |
-
-### Minecraft basics
-
-| Key | Does |
-| --- | --- |
-| **W A S D** | Move |
-| **Space** | Jump |
-| **Left Shift** | Sneak |
-| **Left Ctrl** | Sprint |
-| **E** | Inventory |
-| **Q** | Drop item |
-| **F** | Swap hands |
-| **T** / **/** | Chat / command |
-| **L** | Advancements |
 
 ## Things worth knowing
 
