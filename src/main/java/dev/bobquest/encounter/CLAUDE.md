@@ -24,4 +24,4 @@ Strength and loot go by the danger level at the stash (`Regions.danger`, 1 to 4;
 - The leader vanishing without dying (peaceful, zombie to drowned) sets `leader` to null and the next check puts it back. Any death counts as clearing, not only by a player.
 - `canSeeSky` reads light, which is stale right after blocks are placed; roofs are checked with the heightmap.
 - `EncounterTests.inTower` records the tower in every chunk it touches: tests land anywhere on the chunk grid. `DungeonTests` uses it too.
-- `EncounterTests` guards our own watchtower through `Encounters.attach`, since other mods aren't in the test run. On 2026-12-11 the three shipped encounters were also tried once on the real Structory 1.3.14 and Towers 1.0.15 pieces with a throwaway test on flat ground; not seen in-game.
+- `EncounterTests` guards our own watchtower through `Encounters.attach`, since other mods aren't in the test run. On 2026-12-11 the three encounters for other mods shipped then (camp, graveyard, lookout) were also tried once on the real Structory 1.3.14 and Towers 1.0.15 pieces with a throwaway test on flat ground; not seen in-game.
