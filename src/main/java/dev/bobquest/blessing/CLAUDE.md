@@ -1,0 +1,3 @@
+# Notes for `blessing/`
+
+Shrine blessings. `Blessing` (8, each a `BlessingEffect` mob effect with no cures, registered in `registry/ModEffects`; attribute ones carry their modifiers there), `Blessings` (bless/current, the numbers, Hunt damage; Fortune is read in `CoinDrops`/`CoinLootModifier`, Learning in `SkillService.grant`), `ShrineBlock` (blockstate `blessing`, unbreakable, use = pray). Shrine builds are `structure/gen/Shrines` (`BuildingType.SHRINE`, town role `SHRINE`); `Shrines.seed` re-picks near the world centre so rare blessings only generate 1000+ blocks out. `StarterTavern.buildShrines` puts Stone, Ward and Hearth in front of the tavern.

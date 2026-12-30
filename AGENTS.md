@@ -5,8 +5,8 @@ Bobquest is a Minecraft 1.21.1 RPG mod: NeoForge 21.1.268, Java 21, mod id `bobq
 ## Before you change code
 
 1. Read this whole file.
-2. In the root `CLAUDE.md`, read the "Layout" entry for the folder you will change, plus "Rules for new skill work" and "GameTest quirks" if they apply.
-3. If that folder has its own `CLAUDE.md`, read it too.
+2. Read the root `CLAUDE.md`. Its "Layout" lists the folders.
+3. Read the `CLAUDE.md` in the folder you will change (under `src/main/java/dev/bobquest/`), if it has one. For skill or perk work also read `skill/CLAUDE.md` there, and before writing a test `test/CLAUDE.md`.
 4. Read the existing code you will touch, and one similar feature, and copy how they do it.
 
 The `CLAUDE.md` files describe the project for every agent, but two of their rules are only for the owner's agent. **Ignore** "work goes straight onto `main`" and the `Co-Authored-By: Claude` commit line.
@@ -57,6 +57,9 @@ The first run downloads Minecraft and can take several minutes.
 | `PerkList.java`, perk text, `docs/PERKS.md` | `python tools/perks.py` |
 | Generated worldgen JSON, place names, `docs/STRUCTURES.md` | `python tools/structures.py` |
 | Unique items' textures and models | `python tools/uniques.py` |
+| Wands' textures and models | `python tools/wands.py` |
+| Artifacts' textures, models and pedestals | `python tools/artifacts.py` |
+| The modpack's world layout | `python tools/world_layout.py` |
 
 These rewrite many files, so check with the owner before starting on them: two people doing it at once causes merge conflicts.
 
